@@ -118,7 +118,8 @@ export function App() {
 			window.history.replaceState(
 				{ tab: activeTab },
 				"",
-				window.location.pathname,
+				// keep the hash so deep links such as /research#tokens still land on their section
+				window.location.pathname + window.location.hash,
 			)
 		} else if (window.history.state.tab !== activeTab) {
 			let path = "/"
@@ -154,6 +155,8 @@ export function App() {
 	useEffect(() => {
 		const lenis = new Lenis({
 			autoRaf: true,
+			// In-page links such as the hero's "#benchmarks" scroll smoothly
+			anchors: true,
 		})
 		lenisRef.current = lenis
 
@@ -189,7 +192,10 @@ export function App() {
 						</div>
 
 						<main className="flex-1 w-full flex flex-col items-center justify-center relative z-10 my-auto">
-							<Hero onOpenConsole={() => setIsConsoleOpen(true)} />
+							<Hero
+								onOpenConsole={() => setIsConsoleOpen(true)}
+								onOpenResearch={() => setActiveTab("research")}
+							/>
 						</main>
 					</section>
 
@@ -203,7 +209,9 @@ export function App() {
 						<MemoryParadigmSection
 							onOpenConsole={() => setIsConsoleOpen(true)}
 						/>
-						<DifferentApproachSection />
+						<DifferentApproachSection
+							onOpenResearch={() => setActiveTab("research")}
+						/>
 						<WorkflowsSection />
 						<CodeIntegrationSection />
 						<SecurityComplianceSection />
@@ -250,6 +258,7 @@ export function App() {
 						>
 							<ResearchArticlePage
 								onNavigateBlog={() => setActiveTab("blog")}
+								onOpenConsole={() => setIsConsoleOpen(true)}
 							/>
 						</Suspense>
 					</main>

@@ -55,10 +55,11 @@ export const TryPiyApiModal: React.FC<TryPiyApiModalProps> = ({
 						</div>
 						<div>
 							<h3 className="text-sm font-semibold text-neutral-900">
-								PiyAPI Live Console
+								PiyAPI Console
 							</h3>
+							{/* The responses below are samples generated in the browser, not live API calls */}
 							<p className="text-[11px] text-neutral-500 font-mono">
-								cluster: us-east-1 • latency: 11ms
+								interactive demo • sample responses
 							</p>
 						</div>
 					</div>

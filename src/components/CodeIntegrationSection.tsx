@@ -22,1171 +22,265 @@ interface CategoryInfo {
 	code: Record<LangType, CodeBlock>
 }
 
+/*
+ * Every sample below runs against the published packages: `@piyapi/sdk` 1.0.0 on npm
+ * (PiyAPIClient: memories.create / batchCreate, search.semantic, context.retrieve),
+ * `piyapi-memory` 0.2.0 on PyPI (PiyAPIClient: create_memory, hybrid_search) and
+ * `@piyapi/mcp-server` 2.2.0 (whose installer supports 19 apps). Check a sample against
+ * those packages before changing it: the copy button hands it to developers as is.
+ */
+const MCP_SAMPLE = `# Give your coding agent a memory, in one line
+npx -y @piyapi/mcp-server install cursor --api-key YOUR_PIYAPI_API_KEY
+
+# The same for Claude Code, Codex, VS Code, Windsurf, Zed and 13 more apps
+npx -y @piyapi/mcp-server install claude-code --api-key YOUR_PIYAPI_API_KEY
+npx -y @piyapi/mcp-server install --list
+
+# See the change to an app's config before it is made
+npx -y @piyapi/mcp-server install codex --dry-run`
+
+const SAMPLES: Record<CategoryType, Record<LangType, string>> = {
+	sdk: {
+		python: `# pip install piyapi-memory
+from piyapi_memory import PiyAPIClient
+
+client = PiyAPIClient(api_key="YOUR_API_KEY")
+
+# Remember: one memory per fact, scoped to the user
+client.create_memory(
+    content="User prefers concise answers",
+    namespace="user_123",
+)
+
+# Recall: hybrid search over that user's memories
+results = client.hybrid_search(
+    query="How should I format replies?",
+    namespace="user_123",
+    limit=5,
+)
+for r in results:
+    print(f"{r.score:.2f}  {r.content}")`,
+		node: `// npm install @piyapi/sdk
+import { PiyAPIClient } from "@piyapi/sdk";
+
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY! });
+
+// Remember: one memory per fact, scoped to the user
+await client.memories.create({
+  content: "User prefers concise answers",
+  namespace: "user_123",
+});
+
+// Recall: semantic search over that user's memories
+const { results } = await client.search.semantic("How should I format replies?", {
+  namespace: "user_123",
+  limit: 5,
+});
+results.forEach((r) => console.log(r.similarity.toFixed(2), r.memory.content));`,
+	},
+	agents: {
+		python: `from openai import OpenAI
+from piyapi_memory import PiyAPIClient
+
+memory = PiyAPIClient(api_key="YOUR_API_KEY")
+llm = OpenAI()
+
+def reply(user_id: str, message: str) -> str:
+    # 1. Recall only what this message needs
+    hits = memory.hybrid_search(query=message, namespace=user_id, limit=8)
+    known = "\\n".join(h.content for h in hits)
+
+    # 2. Any model answers with it
+    answer = llm.chat.completions.create(
+        model="gpt-5-mini",
+        messages=[
+            {"role": "system", "content": f"What you know about this user:\\n{known}"},
+            {"role": "user", "content": message},
+        ],
+    ).choices[0].message.content
+
+    # 3. Remember the turn for next time
+    memory.create_memory(content=f"User said: {message}", namespace=user_id)
+    return answer`,
+		node: `import OpenAI from "openai";
+import { PiyAPIClient } from "@piyapi/sdk";
+
+const memory = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY! });
+const llm = new OpenAI();
+
+export async function reply(userId: string, message: string) {
+  // 1. Context for this message, held to a token budget
+  const context = await memory.context.retrieve(message, {
+    namespace: userId,
+    maxTokens: 4000,
+    format: "text",
+  });
+
+  // 2. Any model answers with it
+  const res = await llm.chat.completions.create({
+    model: "gpt-5-mini",
+    messages: [
+      { role: "system", content: \`What you know about this user:\\n\${context.content}\` },
+      { role: "user", content: message },
+    ],
+  });
+
+  // 3. Remember the turn for next time
+  await memory.memories.create({ content: \`User said: \${message}\`, namespace: userId });
+  return res.choices[0].message.content;
+}`,
+	},
+	connectors: {
+		python: `from piyapi_memory import PiyAPIClient
+
+client = PiyAPIClient(api_key="YOUR_API_KEY")
+
+# Bring existing knowledge in, with where and when it happened
+records = [
+    {"text": "Refund approved for order 4417", "source": "zendesk", "at": "2026-11-02T10:14:00Z"},
+    {"text": "Customer moved to the Pro plan", "source": "stripe", "at": "2026-11-05T08:30:00Z"},
+]
+for rec in records:
+    client.create_memory(
+        content=rec["text"],
+        namespace="acct_981",
+        metadata={"source": rec["source"]},
+        event_time=rec["at"],
+    )
+
+# Every app and every model now reads the same memory
+results = client.hybrid_search(query="What plan is this account on?", namespace="acct_981")`,
+		node: `import { PiyAPIClient } from "@piyapi/sdk";
+
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY! });
+
+// Bring existing knowledge in, with where it came from
+const result = await client.memories.batchCreate([
+  { content: "Refund approved for order 4417", namespace: "acct_981", metadata: { source: "zendesk" } },
+  { content: "Customer moved to the Pro plan", namespace: "acct_981", metadata: { source: "stripe" } },
+]);
+console.log(\`\${result.summary.successful} memories stored\`);
+
+// Every app and every model now reads the same memory
+const { results } = await client.search.semantic("What plan is this account on?", {
+  namespace: "acct_981",
+});`,
+	},
+	mcp: { python: MCP_SAMPLE, node: MCP_SAMPLE },
+}
+
+/* A small highlighter that reproduces the section's original colours:
+   comments green, keywords blue and semibold, strings red. */
+const KEYWORDS = new Set([
+	"from",
+	"import",
+	"def",
+	"return",
+	"for",
+	"in",
+	"as",
+	"async",
+	"await",
+	"const",
+	"new",
+	"export",
+	"function",
+	"npx",
+	"install",
+])
+const TOKEN =
+	/(#.*$|\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|\bf"(?:[^"\\]|\\.)*")|([A-Za-z_][A-Za-z0-9_-]*)/g
+
+function highlightLine(line: string): React.ReactNode {
+	if (line.trim() === "") return <span>&nbsp;</span>
+	const out: React.ReactNode[] = []
+	let last = 0
+	for (const m of line.matchAll(TOKEN)) {
+		const at = m.index ?? 0
+		if (at > last) out.push(line.slice(last, at))
+		const [text, comment, string, word] = m
+		if (comment) {
+			out.push(
+				<span key={at} className="text-[#16A34A]">
+					{text}
+				</span>,
+			)
+		} else if (string) {
+			out.push(
+				<span key={at} className="text-[#DC2626]">
+					{text}
+				</span>,
+			)
+		} else if (word && KEYWORDS.has(word)) {
+			out.push(
+				<span key={at} className="text-[#2563EB] font-semibold">
+					{text}
+				</span>,
+			)
+		} else {
+			out.push(text)
+		}
+		last = at + text.length
+	}
+	if (last < line.length) out.push(line.slice(last))
+	return <span>{out}</span>
+}
+
+function toBlock(raw: string): CodeBlock {
+	return {
+		raw,
+		lines: raw.split("\n").map((line, i) => ({
+			lineNum: i + 1,
+			content: highlightLine(line),
+		})),
+	}
+}
+
 export const CodeIntegrationSection: React.FC = () => {
 	const { t } = useLanguage()
 	const [activeCategory, setActiveCategory] = useState<CategoryType>("sdk")
 	const [activeLang, setActiveLang] = useState<LangType>("python")
 	const [copied, setCopied] = useState(false)
 
-	const CATEGORIES: Record<CategoryType, CategoryInfo> = {
+	const meta: Record<CategoryType, Omit<CategoryInfo, "code">> = {
 		sdk: {
 			id: "sdk",
 			tag: t.code.tag01,
 			title: t.code.sdkTitle,
 			subtitle: t.code.sdkSubtitle,
-			code: {
-				python: {
-					raw: `# 1. Install
-# pip install piyapi-memory
-
-from piyapi_memory import PiyAPI
-
-# Initialize
-client = PiyAPI(
-    api_key="YOUR_API_KEY"
-)
-
-# Enable memory for the agent
-memory = client.memory( user_id="user_123" )
-
-# Remember
-memory.store(
-    "User prefers concise answers" )
-
-# Recall
-context = memory.search(
-    "user preferences"
-)`,
-					lines: [
-						{
-							lineNum: 1,
-							content: <span className="text-[#16A34A]"># 1. Install</span>,
-						},
-						{
-							lineNum: 2,
-							content: (
-								<span className="text-[#16A34A]">
-									# pip install piyapi-memory
-								</span>
-							),
-						},
-						{ lineNum: 3, content: <span>&nbsp;</span> },
-						{
-							lineNum: 4,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									piyapi_memory{" "}
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									PiyAPI
-								</span>
-							),
-						},
-						{ lineNum: 5, content: <span>&nbsp;</span> },
-						{
-							lineNum: 6,
-							content: <span className="text-[#16A34A]"># Initialize</span>,
-						},
-						{ lineNum: 7, content: <span>client = PiyAPI(</span> },
-						{
-							lineNum: 8,
-							content: (
-								<span className="pl-6">
-									api_key=<span className="text-[#DC2626]">"YOUR_API_KEY"</span>
-								</span>
-							),
-						},
-						{ lineNum: 9, content: <span>)</span> },
-						{ lineNum: 10, content: <span>&nbsp;</span> },
-						{
-							lineNum: 11,
-							content: (
-								<span className="text-[#16A34A]">
-									# Enable memory for the agent
-								</span>
-							),
-						},
-						{
-							lineNum: 12,
-							content: (
-								<span>
-									memory = client.memory( user_id=
-									<span className="text-[#DC2626]">"user_123"</span> )
-								</span>
-							),
-						},
-						{ lineNum: 13, content: <span>&nbsp;</span> },
-						{
-							lineNum: 14,
-							content: <span className="text-[#16A34A]"># Remember</span>,
-						},
-						{ lineNum: 15, content: <span>memory.store(</span> },
-						{
-							lineNum: 16,
-							content: (
-								<span className="pl-6">
-									<span className="text-[#DC2626]">
-										"User prefers concise answers"
-									</span>{" "}
-									)
-								</span>
-							),
-						},
-						{ lineNum: 17, content: <span>&nbsp;</span> },
-						{
-							lineNum: 18,
-							content: <span className="text-[#16A34A]"># Recall</span>,
-						},
-						{ lineNum: 19, content: <span>context = memory.search(</span> },
-						{
-							lineNum: 20,
-							content: (
-								<span className="pl-6">
-									<span className="text-[#DC2626]">"user preferences"</span>
-								</span>
-							),
-						},
-						{ lineNum: 21, content: <span>)</span> },
-					],
-				},
-				node: {
-					raw: `// 1. Install
-// npm install @piyapi/memory
-
-import { PiyAPI } from "piyapi-memory";
-
-// Initialize
-const client = new PiyAPI({
-    apiKey: "YOUR_API_KEY"
-});
-
-// Enable memory for the agent
-const memory = client.memory({ userId: "user_123" });
-
-// Remember
-await memory.store({
-    content: "User prefers concise answers"
-});
-
-// Recall
-const context = await memory.search({
-    query: "user preferences"
-});`,
-					lines: [
-						{
-							lineNum: 1,
-							content: <span className="text-[#16A34A]">// 1. Install</span>,
-						},
-						{
-							lineNum: 2,
-							content: (
-								<span className="text-[#16A34A]">
-									// npm install @piyapi/memory
-								</span>
-							),
-						},
-						{ lineNum: 3, content: <span>&nbsp;</span> },
-						{
-							lineNum: 4,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									&#123; PiyAPI &#125;{" "}
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									<span className="text-[#DC2626]">"piyapi-memory"</span>;
-								</span>
-							),
-						},
-						{ lineNum: 5, content: <span>&nbsp;</span> },
-						{
-							lineNum: 6,
-							content: <span className="text-[#16A34A]">// Initialize</span>,
-						},
-						{
-							lineNum: 7,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									client ={" "}
-									<span className="text-[#2563EB] font-semibold">new</span>{" "}
-									PiyAPI(&#123;
-								</span>
-							),
-						},
-						{
-							lineNum: 8,
-							content: (
-								<span className="pl-6">
-									apiKey: <span className="text-[#DC2626]">"YOUR_API_KEY"</span>
-								</span>
-							),
-						},
-						{ lineNum: 9, content: <span>&#125;);</span> },
-						{ lineNum: 10, content: <span>&nbsp;</span> },
-						{
-							lineNum: 11,
-							content: (
-								<span className="text-[#16A34A]">
-									// Enable memory for the agent
-								</span>
-							),
-						},
-						{
-							lineNum: 12,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									memory = client.memory(&#123; userId:{" "}
-									<span className="text-[#DC2626]">"user_123"</span> &#125;);
-								</span>
-							),
-						},
-						{ lineNum: 13, content: <span>&nbsp;</span> },
-						{
-							lineNum: 14,
-							content: <span className="text-[#16A34A]">// Remember</span>,
-						},
-						{
-							lineNum: 15,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">await</span>{" "}
-									memory.store(&#123;
-								</span>
-							),
-						},
-						{
-							lineNum: 16,
-							content: (
-								<span className="pl-6">
-									content:{" "}
-									<span className="text-[#DC2626]">
-										"User prefers concise answers"
-									</span>
-								</span>
-							),
-						},
-						{ lineNum: 17, content: <span>&#125;);</span> },
-						{ lineNum: 18, content: <span>&nbsp;</span> },
-						{
-							lineNum: 19,
-							content: <span className="text-[#16A34A]">// Recall</span>,
-						},
-						{
-							lineNum: 20,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									context ={" "}
-									<span className="text-[#2563EB] font-semibold">await</span>{" "}
-									memory.search(&#123; query:{" "}
-									<span className="text-[#DC2626]">"user preferences"</span>{" "}
-									&#125;);
-								</span>
-							),
-						},
-						{ lineNum: 21, content: <span>&nbsp;</span> },
-					],
-				},
-			},
 		},
 		agents: {
 			id: "agents",
 			tag: t.code.tag02,
 			title: t.code.agentsTitle,
 			subtitle: t.code.agentsSubtitle,
-			code: {
-				python: {
-					raw: `from piyapi_memory import PiyAPI
-from semantic_kernel import Kernel
-
-# Credentials
-piyapi = PiyAPI( api_key="PIYAPI_API_KEY" )
-
-# Semantic Kernel
-kernel = Kernel()
-
-# PiyAPI GenAI Agents SDK
-memory = piyapi.memory( user_id="user_123" )
-
-# Agent actions
-memory.store( "User prefers concise answers" )
-
-context = memory.search( "user preferences" )
-
-# AI Agent
-agent_context = { "memory": context }`,
-					lines: [
-						{
-							lineNum: 1,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									piyapi_memory{" "}
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									PiyAPI
-								</span>
-							),
-						},
-						{
-							lineNum: 2,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									semantic_kernel{" "}
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									Kernel
-								</span>
-							),
-						},
-						{ lineNum: 3, content: <span>&nbsp;</span> },
-						{
-							lineNum: 4,
-							content: <span className="text-[#16A34A]"># Credentials</span>,
-						},
-						{
-							lineNum: 5,
-							content: (
-								<span>
-									piyapi = PiyAPI( api_key=
-									<span className="text-[#DC2626]">"PIYAPI_API_KEY"</span> )
-								</span>
-							),
-						},
-						{ lineNum: 6, content: <span>&nbsp;</span> },
-						{
-							lineNum: 7,
-							content: (
-								<span className="text-[#16A34A]"># Semantic Kernel</span>
-							),
-						},
-						{ lineNum: 8, content: <span>kernel = Kernel()</span> },
-						{ lineNum: 9, content: <span>&nbsp;</span> },
-						{
-							lineNum: 10,
-							content: (
-								<span className="text-[#16A34A]">
-									# PiyAPI GenAI Agents SDK
-								</span>
-							),
-						},
-						{
-							lineNum: 11,
-							content: (
-								<span>
-									memory = piyapi.memory( user_id=
-									<span className="text-[#DC2626]">"user_123"</span> )
-								</span>
-							),
-						},
-						{ lineNum: 12, content: <span>&nbsp;</span> },
-						{
-							lineNum: 13,
-							content: <span className="text-[#16A34A]"># Agent actions</span>,
-						},
-						{
-							lineNum: 14,
-							content: (
-								<span>
-									memory.store({" "}
-									<span className="text-[#DC2626]">
-										"User prefers concise answers"
-									</span>{" "}
-									)
-								</span>
-							),
-						},
-						{ lineNum: 15, content: <span>&nbsp;</span> },
-						{
-							lineNum: 16,
-							content: (
-								<span>
-									context = memory.search({" "}
-									<span className="text-[#DC2626]">"user preferences"</span> )
-								</span>
-							),
-						},
-						{ lineNum: 17, content: <span>&nbsp;</span> },
-						{
-							lineNum: 18,
-							content: <span className="text-[#16A34A]"># AI Agent</span>,
-						},
-						{
-							lineNum: 19,
-							content: (
-								<span>
-									agent_context = &#123;{" "}
-									<span className="text-[#DC2626]">"memory"</span>: context
-									&#125;
-								</span>
-							),
-						},
-						{ lineNum: 20, content: <span>&nbsp;</span> },
-						{ lineNum: 21, content: <span>&nbsp;</span> },
-					],
-				},
-				node: {
-					raw: `import { PiyAPI } from "piyapi-memory";
-import { Kernel } from "semantic-kernel";
-
-// Credentials
-const piyapi = new PiyAPI({ apiKey: "PIYAPI_API_KEY" });
-
-// Semantic Kernel
-const kernel = new Kernel();
-
-// PiyAPI GenAI Agents SDK
-const memory = piyapi.memory({ userId: "user_123" });
-
-// Agent actions
-await memory.store({ content: "User prefers concise answers" });
-
-const context = await memory.search({ query: "user preferences" });
-
-// AI Agent
-const agentContext = { memory: context };`,
-					lines: [
-						{
-							lineNum: 1,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									&#123; PiyAPI &#125;{" "}
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									<span className="text-[#DC2626]">"piyapi-memory"</span>;
-								</span>
-							),
-						},
-						{
-							lineNum: 2,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									&#123; Kernel &#125;{" "}
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									<span className="text-[#DC2626]">"semantic-kernel"</span>;
-								</span>
-							),
-						},
-						{ lineNum: 3, content: <span>&nbsp;</span> },
-						{
-							lineNum: 4,
-							content: <span className="text-[#16A34A]">// Credentials</span>,
-						},
-						{
-							lineNum: 5,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									piyapi ={" "}
-									<span className="text-[#2563EB] font-semibold">new</span>{" "}
-									PiyAPI(&#123; apiKey:{" "}
-									<span className="text-[#DC2626]">"PIYAPI_API_KEY"</span>{" "}
-									&#125;);
-								</span>
-							),
-						},
-						{ lineNum: 6, content: <span>&nbsp;</span> },
-						{
-							lineNum: 7,
-							content: (
-								<span className="text-[#16A34A]">// Semantic Kernel</span>
-							),
-						},
-						{
-							lineNum: 8,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									kernel ={" "}
-									<span className="text-[#2563EB] font-semibold">new</span>{" "}
-									Kernel();
-								</span>
-							),
-						},
-						{ lineNum: 9, content: <span>&nbsp;</span> },
-						{
-							lineNum: 10,
-							content: (
-								<span className="text-[#16A34A]">
-									// PiyAPI GenAI Agents SDK
-								</span>
-							),
-						},
-						{
-							lineNum: 11,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									memory = piyapi.memory(&#123; userId:{" "}
-									<span className="text-[#DC2626]">"user_123"</span> &#125;);
-								</span>
-							),
-						},
-						{ lineNum: 12, content: <span>&nbsp;</span> },
-						{
-							lineNum: 13,
-							content: <span className="text-[#16A34A]">// Agent actions</span>,
-						},
-						{
-							lineNum: 14,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">await</span>{" "}
-									memory.store(&#123; content:{" "}
-									<span className="text-[#DC2626]">
-										"User prefers concise answers"
-									</span>{" "}
-									&#125;);
-								</span>
-							),
-						},
-						{ lineNum: 15, content: <span>&nbsp;</span> },
-						{
-							lineNum: 16,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									context ={" "}
-									<span className="text-[#2563EB] font-semibold">await</span>{" "}
-									memory.search(&#123; query:{" "}
-									<span className="text-[#DC2626]">"user preferences"</span>{" "}
-									&#125;);
-								</span>
-							),
-						},
-						{ lineNum: 17, content: <span>&nbsp;</span> },
-						{
-							lineNum: 18,
-							content: <span className="text-[#16A34A]">// AI Agent</span>,
-						},
-						{
-							lineNum: 19,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									agentContext = &#123; memory: context &#125;;
-								</span>
-							),
-						},
-						{ lineNum: 20, content: <span>&nbsp;</span> },
-						{ lineNum: 21, content: <span>&nbsp;</span> },
-					],
-				},
-			},
 		},
 		connectors: {
 			id: "connectors",
 			tag: t.code.tag03,
 			title: t.code.connectorsTitle,
 			subtitle: t.code.connectorsSubtitle,
-			code: {
-				python: {
-					raw: `from piyapi_memory import PiyAPI
-from semantic_kernel import Kernel
-
-piyapi = PiyAPI( api_key="PIYAPI_API_KEY" )
-kernel = Kernel()
-memory = piyapi.memory( user_id="user_123" )
-
-class Connector:
-    def fetch(self):
-        return { "source": "gmail", "content": "User prefers concise answers" }
-
-connector = Connector()
-data = connector.fetch()
-
-memory.store( data )
-
-context = memory.search( "user preferences" )
-agent_context = { "memory": context }
-
-print( agent_context )`,
-					lines: [
-						{
-							lineNum: 1,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									piyapi_memory{" "}
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									PiyAPI
-								</span>
-							),
-						},
-						{
-							lineNum: 2,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									semantic_kernel{" "}
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									Kernel
-								</span>
-							),
-						},
-						{ lineNum: 3, content: <span>&nbsp;</span> },
-						{
-							lineNum: 4,
-							content: (
-								<span>
-									piyapi = PiyAPI( api_key=
-									<span className="text-[#DC2626]">"PIYAPI_API_KEY"</span> )
-								</span>
-							),
-						},
-						{ lineNum: 5, content: <span>kernel = Kernel()</span> },
-						{
-							lineNum: 6,
-							content: (
-								<span>
-									memory = piyapi.memory( user_id=
-									<span className="text-[#DC2626]">"user_123"</span> )
-								</span>
-							),
-						},
-						{ lineNum: 7, content: <span>&nbsp;</span> },
-						{
-							lineNum: 8,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">class</span>{" "}
-									Connector:
-								</span>
-							),
-						},
-						{
-							lineNum: 9,
-							content: (
-								<span className="pl-6">
-									<span className="text-[#2563EB] font-semibold">def</span>{" "}
-									fetch(self):
-								</span>
-							),
-						},
-						{
-							lineNum: 10,
-							content: (
-								<span className="pl-12">
-									<span className="text-[#2563EB] font-semibold">return</span>{" "}
-									&#123; <span className="text-[#DC2626]">"source"</span>:{" "}
-									<span className="text-[#DC2626]">"gmail"</span>,{" "}
-									<span className="text-[#DC2626]">"content"</span>:{" "}
-									<span className="text-[#DC2626]">
-										"User prefers concise answers"
-									</span>{" "}
-									&#125;
-								</span>
-							),
-						},
-						{ lineNum: 11, content: <span>&nbsp;</span> },
-						{ lineNum: 12, content: <span>connector = Connector()</span> },
-						{ lineNum: 13, content: <span>data = connector.fetch()</span> },
-						{ lineNum: 14, content: <span>&nbsp;</span> },
-						{ lineNum: 15, content: <span>memory.store( data )</span> },
-						{ lineNum: 16, content: <span>&nbsp;</span> },
-						{
-							lineNum: 17,
-							content: (
-								<span>
-									context = memory.search({" "}
-									<span className="text-[#DC2626]">"user preferences"</span> )
-								</span>
-							),
-						},
-						{
-							lineNum: 18,
-							content: (
-								<span>
-									agent_context = &#123;{" "}
-									<span className="text-[#DC2626]">"memory"</span>: context
-									&#125;
-								</span>
-							),
-						},
-						{ lineNum: 19, content: <span>&nbsp;</span> },
-						{ lineNum: 20, content: <span>print( agent_context )</span> },
-						{ lineNum: 21, content: <span>&nbsp;</span> },
-					],
-				},
-				node: {
-					raw: `import { PiyAPI } from "piyapi-memory";
-import { Kernel } from "semantic-kernel";
-
-const piyapi = new PiyAPI({ apiKey: "PIYAPI_API_KEY" });
-const kernel = new Kernel();
-const memory = piyapi.memory({ userId: "user_123" });
-
-class Connector {
-    fetch() {
-        return { source: "gmail", content: "User prefers concise answers" };
-    }
-}
-
-const connector = new Connector();
-const data = connector.fetch();
-
-await memory.store(data);
-
-const context = await memory.search({ query: "user preferences" });
-const agentContext = { memory: context };
-
-console.log(agentContext);`,
-					lines: [
-						{
-							lineNum: 1,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									&#123; PiyAPI &#125;{" "}
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									<span className="text-[#DC2626]">"piyapi-memory"</span>;
-								</span>
-							),
-						},
-						{
-							lineNum: 2,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									&#123; Kernel &#125;{" "}
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									<span className="text-[#DC2626]">"semantic-kernel"</span>;
-								</span>
-							),
-						},
-						{ lineNum: 3, content: <span>&nbsp;</span> },
-						{
-							lineNum: 4,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									piyapi ={" "}
-									<span className="text-[#2563EB] font-semibold">new</span>{" "}
-									PiyAPI(&#123; apiKey:{" "}
-									<span className="text-[#DC2626]">"PIYAPI_API_KEY"</span>{" "}
-									&#125;);
-								</span>
-							),
-						},
-						{
-							lineNum: 5,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									kernel ={" "}
-									<span className="text-[#2563EB] font-semibold">new</span>{" "}
-									Kernel();
-								</span>
-							),
-						},
-						{
-							lineNum: 6,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									memory = piyapi.memory(&#123; userId:{" "}
-									<span className="text-[#DC2626]">"user_123"</span> &#125;);
-								</span>
-							),
-						},
-						{ lineNum: 7, content: <span>&nbsp;</span> },
-						{
-							lineNum: 8,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">class</span>{" "}
-									Connector &#123;
-								</span>
-							),
-						},
-						{
-							lineNum: 9,
-							content: <span className="pl-6">fetch() &#123;</span>,
-						},
-						{
-							lineNum: 10,
-							content: (
-								<span className="pl-12">
-									<span className="text-[#2563EB] font-semibold">return</span>{" "}
-									&#123; source: <span className="text-[#DC2626]">"gmail"</span>
-									, content:{" "}
-									<span className="text-[#DC2626]">
-										"User prefers concise answers"
-									</span>{" "}
-									&#125;;
-								</span>
-							),
-						},
-						{ lineNum: 11, content: <span className="pl-6">&#125;</span> },
-						{ lineNum: 12, content: <span>&#125;</span> },
-						{ lineNum: 13, content: <span>&nbsp;</span> },
-						{
-							lineNum: 14,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									connector ={" "}
-									<span className="text-[#2563EB] font-semibold">new</span>{" "}
-									Connector();
-								</span>
-							),
-						},
-						{
-							lineNum: 15,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									data = connector.fetch();
-								</span>
-							),
-						},
-						{ lineNum: 16, content: <span>&nbsp;</span> },
-						{
-							lineNum: 17,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">await</span>{" "}
-									memory.store(data);
-								</span>
-							),
-						},
-						{ lineNum: 18, content: <span>&nbsp;</span> },
-						{
-							lineNum: 19,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									context ={" "}
-									<span className="text-[#2563EB] font-semibold">await</span>{" "}
-									memory.search(&#123; query:{" "}
-									<span className="text-[#DC2626]">"user preferences"</span>{" "}
-									&#125;);
-								</span>
-							),
-						},
-						{
-							lineNum: 20,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									agentContext = &#123; memory: context &#125;;
-								</span>
-							),
-						},
-						{ lineNum: 21, content: <span>console.log(agentContext);</span> },
-					],
-				},
-			},
 		},
 		mcp: {
 			id: "mcp",
 			tag: t.code.tag04,
 			title: t.code.mcpTitle,
 			subtitle: t.code.mcpSubtitle,
-			code: {
-				python: {
-					raw: `from piyapi_memory import PiyAPI
-from semantic_kernel import Kernel
-
-piyapi = PiyAPI( api_key="PIYAPI_API_KEY" )
-kernel = Kernel()
-memory = piyapi.memory( user_id="user_123" )
-
-class MCPMemoryServer:
-    def handle_context(self):
-        return { "source": "cursor_ide", "content": "User prefers concise answers" }
-
-server = MCPMemoryServer()
-data = server.handle_context()
-
-memory.store( data )
-
-context = memory.search( "user preferences" )
-agent_context = { "memory": context }
-
-print( agent_context )`,
-					lines: [
-						{
-							lineNum: 1,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									piyapi_memory{" "}
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									PiyAPI
-								</span>
-							),
-						},
-						{
-							lineNum: 2,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									semantic_kernel{" "}
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									Kernel
-								</span>
-							),
-						},
-						{ lineNum: 3, content: <span>&nbsp;</span> },
-						{
-							lineNum: 4,
-							content: (
-								<span>
-									piyapi = PiyAPI( api_key=
-									<span className="text-[#DC2626]">"PIYAPI_API_KEY"</span> )
-								</span>
-							),
-						},
-						{ lineNum: 5, content: <span>kernel = Kernel()</span> },
-						{
-							lineNum: 6,
-							content: (
-								<span>
-									memory = piyapi.memory( user_id=
-									<span className="text-[#DC2626]">"user_123"</span> )
-								</span>
-							),
-						},
-						{ lineNum: 7, content: <span>&nbsp;</span> },
-						{
-							lineNum: 8,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">class</span>{" "}
-									MCPMemoryServer:
-								</span>
-							),
-						},
-						{
-							lineNum: 9,
-							content: (
-								<span className="pl-6">
-									<span className="text-[#2563EB] font-semibold">def</span>{" "}
-									handle_context(self):
-								</span>
-							),
-						},
-						{
-							lineNum: 10,
-							content: (
-								<span className="pl-12">
-									<span className="text-[#2563EB] font-semibold">return</span>{" "}
-									&#123; <span className="text-[#DC2626]">"source"</span>:{" "}
-									<span className="text-[#DC2626]">"cursor_ide"</span>,{" "}
-									<span className="text-[#DC2626]">"content"</span>:{" "}
-									<span className="text-[#DC2626]">
-										"User prefers concise answers"
-									</span>{" "}
-									&#125;
-								</span>
-							),
-						},
-						{ lineNum: 11, content: <span>&nbsp;</span> },
-						{ lineNum: 12, content: <span>server = MCPMemoryServer()</span> },
-						{
-							lineNum: 13,
-							content: <span>data = server.handle_context()</span>,
-						},
-						{ lineNum: 14, content: <span>&nbsp;</span> },
-						{ lineNum: 15, content: <span>memory.store( data )</span> },
-						{ lineNum: 16, content: <span>&nbsp;</span> },
-						{
-							lineNum: 17,
-							content: (
-								<span>
-									context = memory.search({" "}
-									<span className="text-[#DC2626]">"user preferences"</span> )
-								</span>
-							),
-						},
-						{
-							lineNum: 18,
-							content: (
-								<span>
-									agent_context = &#123;{" "}
-									<span className="text-[#DC2626]">"memory"</span>: context
-									&#125;
-								</span>
-							),
-						},
-						{ lineNum: 19, content: <span>&nbsp;</span> },
-						{ lineNum: 20, content: <span>print( agent_context )</span> },
-						{ lineNum: 21, content: <span>&nbsp;</span> },
-					],
-				},
-				node: {
-					raw: `import { PiyAPI } from "piyapi-memory";
-import { Kernel } from "semantic-kernel";
-
-const piyapi = new PiyAPI({ apiKey: "PIYAPI_API_KEY" });
-const kernel = new Kernel();
-const memory = piyapi.memory({ userId: "user_123" });
-
-class MCPMemoryServer {
-    handleContext() {
-        return { source: "cursor_ide", content: "User prefers concise answers" };
-    }
-}
-
-const server = new MCPMemoryServer();
-const data = server.handleContext();
-
-await memory.store(data);
-
-const context = await memory.search({ query: "user preferences" });
-const agentContext = { memory: context };
-
-console.log(agentContext);`,
-					lines: [
-						{
-							lineNum: 1,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									&#123; PiyAPI &#125;{" "}
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									<span className="text-[#DC2626]">"piyapi-memory"</span>;
-								</span>
-							),
-						},
-						{
-							lineNum: 2,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">import</span>{" "}
-									&#123; Kernel &#125;{" "}
-									<span className="text-[#2563EB] font-semibold">from</span>{" "}
-									<span className="text-[#DC2626]">"semantic-kernel"</span>;
-								</span>
-							),
-						},
-						{ lineNum: 3, content: <span>&nbsp;</span> },
-						{
-							lineNum: 4,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									piyapi ={" "}
-									<span className="text-[#2563EB] font-semibold">new</span>{" "}
-									PiyAPI(&#123; apiKey:{" "}
-									<span className="text-[#DC2626]">"PIYAPI_API_KEY"</span>{" "}
-									&#125;);
-								</span>
-							),
-						},
-						{
-							lineNum: 5,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									kernel ={" "}
-									<span className="text-[#2563EB] font-semibold">new</span>{" "}
-									Kernel();
-								</span>
-							),
-						},
-						{
-							lineNum: 6,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									memory = piyapi.memory(&#123; userId:{" "}
-									<span className="text-[#DC2626]">"user_123"</span> &#125;);
-								</span>
-							),
-						},
-						{ lineNum: 7, content: <span>&nbsp;</span> },
-						{
-							lineNum: 8,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">class</span>{" "}
-									MCPMemoryServer &#123;
-								</span>
-							),
-						},
-						{
-							lineNum: 9,
-							content: <span className="pl-6">handleContext() &#123;</span>,
-						},
-						{
-							lineNum: 10,
-							content: (
-								<span className="pl-12">
-									<span className="text-[#2563EB] font-semibold">return</span>{" "}
-									&#123; source:{" "}
-									<span className="text-[#DC2626]">"cursor_ide"</span>, content:{" "}
-									<span className="text-[#DC2626]">
-										"User prefers concise answers"
-									</span>{" "}
-									&#125;;
-								</span>
-							),
-						},
-						{ lineNum: 11, content: <span className="pl-6">&#125;</span> },
-						{ lineNum: 12, content: <span>&#125;</span> },
-						{ lineNum: 13, content: <span>&nbsp;</span> },
-						{
-							lineNum: 14,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									server ={" "}
-									<span className="text-[#2563EB] font-semibold">new</span>{" "}
-									MCPMemoryServer();
-								</span>
-							),
-						},
-						{
-							lineNum: 15,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									data = server.handleContext();
-								</span>
-							),
-						},
-						{ lineNum: 16, content: <span>&nbsp;</span> },
-						{
-							lineNum: 17,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">await</span>{" "}
-									memory.store(data);
-								</span>
-							),
-						},
-						{ lineNum: 18, content: <span>&nbsp;</span> },
-						{
-							lineNum: 19,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									context ={" "}
-									<span className="text-[#2563EB] font-semibold">await</span>{" "}
-									memory.search(&#123; query:{" "}
-									<span className="text-[#DC2626]">"user preferences"</span>{" "}
-									&#125;);
-								</span>
-							),
-						},
-						{
-							lineNum: 20,
-							content: (
-								<span>
-									<span className="text-[#2563EB] font-semibold">const</span>{" "}
-									agentContext = &#123; memory: context &#125;;
-								</span>
-							),
-						},
-						{ lineNum: 21, content: <span>console.log(agentContext);</span> },
-					],
-				},
-			},
 		},
 	}
+
+	const CATEGORIES = Object.fromEntries(
+		(Object.keys(meta) as CategoryType[]).map((id) => [
+			id,
+			{
+				...meta[id],
+				code: {
+					python: toBlock(SAMPLES[id].python),
+					node: toBlock(SAMPLES[id].node),
+				},
+			},
+		]),
+	) as Record<CategoryType, CategoryInfo>
 
 	const activeCategoryData = CATEGORIES[activeCategory]
 	const currentCode = activeCategoryData.code[activeLang]
@@ -1286,6 +380,7 @@ console.log(agentContext);`,
 										>
 											{/* Python Logo Icon */}
 											<svg
+												aria-hidden="true"
 												className="w-3.5 h-3.5"
 												viewBox="0 0 24 24"
 												fill="currentColor"
@@ -1314,6 +409,7 @@ console.log(agentContext);`,
 										>
 											{/* Node.js Logo Icon */}
 											<svg
+												aria-hidden="true"
 												className="w-3.5 h-3.5 text-[#5FA04E]"
 												viewBox="0 0 24 24"
 												fill="currentColor"

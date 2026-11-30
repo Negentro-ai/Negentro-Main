@@ -7,12 +7,33 @@ import {
 	Shield,
 	Box,
 	ChevronRight,
+	ArrowRight,
+	ArrowUpRight,
 } from "lucide-react"
 import WavyBackground from "@/components/ui/blue-meshy-background"
+import {
+	BEAM,
+	BEAM_MVM,
+	REPORT_PDF,
+	TOKENS,
+	fill,
+	num,
+	pct,
+} from "@/data/benchmarks"
 import { useLanguage } from "@/lib/i18n"
 
-export const DifferentApproachSection: React.FC = () => {
-	const { t } = useLanguage()
+// Benchmark names inside the snapshot copy are set in the accent color.
+const BENCHMARK_NAMES = /(BEAM|LongMemEval|LoCoMo|ConvoMem|xAFS)/
+
+export interface DifferentApproachSectionProps {
+	/** Opens the research page in place; without it the link loads /research. */
+	onOpenResearch?: () => void
+}
+
+export const DifferentApproachSection: React.FC<
+	DifferentApproachSectionProps
+> = ({ onOpenResearch }) => {
+	const { t, language } = useLanguage()
 
 	const comparisonRows = [
 		{
@@ -74,23 +95,28 @@ export const DifferentApproachSection: React.FC = () => {
 		},
 	]
 
+	// Scale, token savings, and memory against memory (src/data/benchmarks.ts).
 	const metrics = [
 		{
-			value: t.differentApproach.metric1Value,
+			value: pct(BEAM.piyapi.m10, language),
 			line1: t.differentApproach.metric1Line1,
-			line2: t.differentApproach.metric1Line2,
+			line2: fill(t.differentApproach.metric1Line2, {
+				v: pct(BEAM.mem0.m10, language),
+			}),
 			sublabel: t.differentApproach.metric1Sublabel,
 		},
 		{
-			value: t.differentApproach.metric2Value,
+			value: pct(TOKENS.fewerPct, language),
 			line1: t.differentApproach.metric2Line1,
 			line2: t.differentApproach.metric2Line2,
 			sublabel: t.differentApproach.metric2Sublabel,
 		},
 		{
-			value: t.differentApproach.metric3Value,
+			value: num(BEAM_MVM.piyapi, language),
 			line1: t.differentApproach.metric3Line1,
-			line2: t.differentApproach.metric3Line2,
+			line2: fill(t.differentApproach.metric3Line2, {
+				v: num(BEAM_MVM.pastdev, language),
+			}),
 			sublabel: t.differentApproach.metric3Sublabel,
 		},
 	]
@@ -192,27 +218,57 @@ export const DifferentApproachSection: React.FC = () => {
 
 				{/* Performance Snapshot */}
 				<div className="w-full max-w-[1140px] mx-auto flex flex-col lg:flex-row justify-between gap-10 lg:gap-14 pt-2 sm:pt-4 px-4">
-					{/* SOTA Overview */}
+					{/* Benchmark Overview */}
 					<div className="flex flex-col justify-start min-h-[170px] shrink-0 w-full lg:w-[320px]">
 						<div className="min-h-[89px]">
-							<h3 className="text-[30px] sm:text-[34px] lg:text-[36px] font-medium text-[#000410] tracking-[-0.03em] leading-[1.08] lg:leading-[40px] font-['DM_Sans',sans-serif]">
-								<span className="text-[#765DFB]">SOTA</span> memory,
-								<br />
-								Measured.
+							<h3 className="text-[30px] sm:text-[34px] lg:text-[36px] font-medium text-[#000410] tracking-[-0.03em] leading-[1.08] lg:leading-[40px] whitespace-pre-line font-['DM_Sans',sans-serif]">
+								{t.differentApproach.sotaPre}
+								<span className="text-[#765DFB]">
+									{t.differentApproach.sotaHighlight}
+								</span>
+								{t.differentApproach.sotaPost}
 							</h3>
 						</div>
-						<p className="text-[13px] text-[#000410] leading-[1.46] font-['DM_Sans',sans-serif] font-normal pt-4 sm:pt-6">
-							<span className="block">
-								Leading performance across{" "}
-								<span className="text-[#765DFB]">LongMemEval</span>,
-							</span>
-							<span className="block">
-								<span className="text-[#765DFB]">LoCoMo</span>,{" "}
-								<span className="text-[#765DFB]">ConvoMem</span> with fast
-								recall and
-							</span>
-							<span className="block">dramatically lower token usage.</span>
+						<p className="text-[13px] text-[#000410] leading-[1.46] font-['DM_Sans',sans-serif] font-normal pt-4 sm:pt-6 max-w-[300px]">
+							{t.differentApproach.sotaBody
+								.split(BENCHMARK_NAMES)
+								.map((part, idx) =>
+									BENCHMARK_NAMES.test(part) ? (
+										<span
+											// biome-ignore lint/suspicious/noArrayIndexKey: fixed split of one sentence
+											key={idx}
+											className="text-[#765DFB]"
+										>
+											{part}
+										</span>
+									) : (
+										part
+									),
+								)}
 						</p>
+						<div className="flex flex-col items-start gap-1.5 pt-4 text-[13px] font-semibold text-[#765DFB] font-['DM_Sans',sans-serif]">
+							<a
+								href={REPORT_PDF}
+								target="_blank"
+								rel="noopener"
+								className="group inline-flex items-center gap-1 hover:text-[#4846AC] transition-colors"
+							>
+								{t.differentApproach.reportLink}
+								<ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+							</a>
+							<a
+								href="/research"
+								onClick={(e) => {
+									if (!onOpenResearch) return
+									e.preventDefault()
+									onOpenResearch()
+								}}
+								className="group inline-flex items-center gap-1 hover:text-[#4846AC] transition-colors"
+							>
+								{t.differentApproach.resultsLink}
+								<ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+							</a>
+						</div>
 					</div>
 
 					{/* Benchmark Metrics */}

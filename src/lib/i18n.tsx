@@ -23,6 +23,9 @@ export interface TranslationDictionary {
 		successMsg: string
 		duplicateMsg: string
 		invalidEmailMsg: string
+		proof: string
+		ctaStart: string
+		ctaDocs: string
 	}
 	partner: {
 		supportedBy: string
@@ -64,22 +67,21 @@ export interface TranslationDictionary {
 		quotePre: string
 		quoteHighlight: string
 		quotePost: string
-		sotaHeading: string
-		sotaLine1: string
-		sotaLine2: string
-		sotaLine3: string
-		metric1Value: string
+		sotaPre: string
+		sotaHighlight: string
+		sotaPost: string
+		sotaBody: string
 		metric1Sublabel: string
 		metric1Line1: string
 		metric1Line2: string
-		metric2Value: string
 		metric2Sublabel: string
 		metric2Line1: string
 		metric2Line2: string
-		metric3Value: string
 		metric3Sublabel: string
 		metric3Line1: string
 		metric3Line2: string
+		reportLink: string
+		resultsLink: string
 		tableHeaderContext: string
 		tableHeaderWrapper: string
 		tableHeaderNative: string
@@ -164,6 +166,7 @@ export interface TranslationDictionary {
 		paper3Title: string
 		paper3Status: string
 		paper3Category: string
+		readMore: string
 	}
 	cta: {
 		headline: string
@@ -442,12 +445,17 @@ export const translations: Record<Language, TranslationDictionary> = {
 		hero: {
 			headlinePre: "The Next Evolution Of\nSuper Intelligence Is ",
 			headlineMemory: "Memory.",
-			subline: "Piyapi gives AI the ability to remember, learn and evolve.",
+			subline:
+				"The memory layer for AI agents. PiyAPI remembers every user across sessions and sends your model only what each answer needs.",
 			emailPlaceholder: "Enter your email",
 			joinWaitlist: "Join Waitlist",
 			joining: "Joining...",
 			successMsg: "You're on the waitlist! We'll be in touch soon.",
 			duplicateMsg: "You're already on the waitlist!",
+			proof:
+				"84.1% on BEAM-1M · 97% fewer tokens than full history · a receipt for every answer",
+			ctaStart: "Start for free",
+			ctaDocs: "Read the docs",
 			invalidEmailMsg: "Please enter a valid email address.",
 		},
 		partner: {
@@ -462,7 +470,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			tab1Label: "Context Stuffing",
 			tab1CardTitle: "Context Stuffing",
 			tab1CardDesc:
-				"More context doesn't mean better memory. As information grows, costs rise and relevant knowledge gets harder to retrieve.",
+				"More context doesn't mean better memory. On Claude, an uncached question costs 28 to 123 times more when the model reads the user's full history instead of PiyAPI's context.",
 			tab2Label: "AI Memory Wrappers",
 			tab2CardTitle: "AI Memory Wrappers",
 			tab2CardDesc:
@@ -499,22 +507,22 @@ export const translations: Record<Language, TranslationDictionary> = {
 			quotePre: "Retrieval is only half the problem. Production AI needs ",
 			quoteHighlight: "memory",
 			quotePost: " that can preserve and verify what it knows.",
-			sotaHeading: "SOTA memory,\nMeasured.",
-			sotaLine1: "Leading performance across LongMemEval,",
-			sotaLine2: "LoCoMo, ConvoMem with fast recall and",
-			sotaLine3: "dramatically lower token usage.",
-			metric1Value: "#1",
-			metric1Sublabel: "ON MEMBENCH",
-			metric1Line1: "SUPERIOR AI",
-			metric1Line2: "EXPERIENCE",
-			metric2Value: "<500ms",
-			metric2Sublabel: "RECALL LATENCY",
-			metric2Line1: "REAL-TIME",
-			metric2Line2: "MEMORY",
-			metric3Value: "50-90%",
-			metric3Sublabel: "FEWER TOKENS USED",
-			metric3Line1: "ENTERPRISE",
-			metric3Line2: "SCALE AI",
+			sotaPre: "",
+			sotaHighlight: "Proven",
+			sotaPost: " memory,\nMeasured.",
+			sotaBody:
+				"Benchmarked on BEAM, LongMemEval, LoCoMo, ConvoMem and xAFS, with no answer hints, under each competitor's own protocol.",
+			metric1Sublabel: "BEAM-10M pass rate",
+			metric1Line1: "Claude Sonnet 5.5 reader",
+			metric1Line2: "mem0 with gpt-5: {v}",
+			metric2Sublabel: "Fewer input tokens",
+			metric2Line1: "Than the full history",
+			metric2Line2: "Exact Claude counts",
+			metric3Sublabel: "BEAM-1M, memory vs memory",
+			metric3Line1: "Of 500, same reader",
+			metric3Line2: "past.dev: {v}",
+			reportLink: "Read the benchmark report",
+			resultsLink: "See all results",
 			tableHeaderContext: "Context Stuffing",
 			tableHeaderWrapper: "Memory Wrapper",
 			tableHeaderNative: "Native Memory",
@@ -590,13 +598,13 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Sensitive knowledge stays encrypted and isolated throughout its lifecycle.",
 			card2Title: "Explicit Memory",
 			card2Desc:
-				"Every memory is addressable and respectible not hidden inside model parameters or opaque state.",
+				"Every memory is addressable and inspectable, not hidden inside model parameters or opaque state.",
 			card3Title: "Editable by Design",
 			card3Desc:
 				"Correct, update, or delete individual memories without changing the underlying model.",
 			card4Title: "Full Transparency",
 			card4Desc:
-				"See what AI remembers, where it came from, and how it has changed.",
+				"Every answer has a receipt you and your users can open: the exact memories it was given, in order.",
 			card5Title: "User-controlled memory",
 			card5Desc:
 				"Control who can create, read, update, export, or delete memory.",
@@ -604,18 +612,19 @@ export const translations: Record<Language, TranslationDictionary> = {
 		research: {
 			tag: "INSIGHTS AND BLOGS",
 			headline: "Research & Insights",
-			paper1Overlay: "Memory",
-			paper1Title: "Memory Is the Missing Layer of Intelligence",
-			paper1Status: "Coming soon",
-			paper1Category: "Research Papers",
-			paper2Overlay: "Memory",
-			paper2Title: "Deterministic Memory for Probabilistic AI",
-			paper2Status: "Coming Soon",
-			paper2Category: "Experiments",
-			paper3Overlay: "Memory",
-			paper3Title: "Measuring Long-Term Memory in AI Systems",
-			paper3Status: "Coming Soon",
-			paper3Category: "Engineering",
+			paper1Overlay: "Benchmarks",
+			paper1Title: "PiyAPI benchmark results: five long-term memory benchmarks",
+			paper1Status: "November 2026",
+			paper1Category: "Report · PDF",
+			paper2Overlay: "Tokens",
+			paper2Title: "Retrieved context versus full history on Claude",
+			paper2Status: "October 2026",
+			paper2Category: "Token study",
+			paper3Overlay: "BEAM",
+			paper3Title: "Memory against memory on BEAM",
+			paper3Status: "October 2026",
+			paper3Category: "Research",
+			readMore: "Read more",
 		},
 		cta: {
 			headline: "Build With Piyapi",
@@ -842,10 +851,12 @@ export const translations: Record<Language, TranslationDictionary> = {
 			reason1Desc: "SOC 2, HIPAA, and GDPR compliant infrastructure.",
 			reason2Title: "Sub-500ms recall latency",
 			reason2Desc: "Real-time deterministic memory for production AI.",
-			reason3Title: "50-90% fewer tokens",
-			reason3Desc: "Dramatically reduce token usage with deterministic memory.",
-			reason4Title: "#1 on MemBench",
-			reason4Desc: "Leading performance across memory benchmarks.",
+			reason3Title: "8× less context",
+			reason3Desc:
+				"91.4% on LongMemEval-S with 3.8k tokens per question; Mastra uses about 30k.",
+			reason4Title: "84.1% on BEAM-1M",
+			reason4Desc:
+				"80.5% at ten million tokens, read by Claude Sonnet 5.5 under mem0's benchmark protocol.",
 			reason5Title: "Model-agnostic",
 			reason5Desc: "Works with any LLM, framework, or agent stack.",
 			reason6Title: "Full data ownership",
@@ -929,13 +940,17 @@ export const translations: Record<Language, TranslationDictionary> = {
 			headlinePre: "La Próxima Evolución De La\nInteligencia Es La ",
 			headlineMemory: "Memoria.",
 			subline:
-				"Piyapi le da a la IA la capacidad de recordar, aprender y evolucionar.",
+				"La capa de memoria para agentes de IA. PiyAPI recuerda a cada usuario entre sesiones y envía a tu modelo solo lo que cada respuesta necesita.",
 			emailPlaceholder: "Introduce tu correo electrónico",
 			joinWaitlist: "Unirse a la Lista",
 			joining: "Uniéndose...",
 			successMsg:
 				"¡Estás en la lista de espera! Nos pondremos en contacto pronto.",
 			duplicateMsg: "¡Ya estás en la lista de espera!",
+			proof:
+				"84,1 % en BEAM-1M · 97 % menos tokens que el historial completo · un recibo por cada respuesta",
+			ctaStart: "Empieza gratis",
+			ctaDocs: "Leer la documentación",
 			invalidEmailMsg: "Por favor, introduce un correo electrónico válido.",
 		},
 		partner: {
@@ -950,7 +965,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			tab1Label: "Relleno de Contexto",
 			tab1CardTitle: "Relleno de Contexto",
 			tab1CardDesc:
-				"Más contexto no significa mejor memoria. A medida que la información crece, los costos aumentan y el conocimiento relevante se vuelve más difícil de recuperar.",
+				"Más contexto no significa mejor memoria. En Claude, una pregunta sin caché cuesta de 28 a 123 veces más cuando el modelo lee el historial completo del usuario en lugar del contexto de PiyAPI.",
 			tab2Label: "Envoltorios de Memoria IA",
 			tab2CardTitle: "Envoltorios de Memoria IA",
 			tab2CardDesc:
@@ -990,22 +1005,22 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"La recuperación es solo la mitad del problema. La IA en producción necesita ",
 			quoteHighlight: "memoria",
 			quotePost: " que pueda preservar y verificar lo que sabe.",
-			sotaHeading: "Memoria SOTA,\nMedida.",
-			sotaLine1: "Rendimiento líder en LongMemEval,",
-			sotaLine2: "LoCoMo, ConvoMem con recuperación rápida y",
-			sotaLine3: "un uso de tokens drásticamente menor.",
-			metric1Value: "#1",
-			metric1Sublabel: "EN MEMBENCH",
-			metric1Line1: "EXPERIENCIA DE IA",
-			metric1Line2: "SUPERIOR",
-			metric2Value: "<500ms",
-			metric2Sublabel: "LATENCIA DE RECUPERACIÓN",
-			metric2Line1: "MEMORIA EN",
-			metric2Line2: "TIEMPO REAL",
-			metric3Value: "50-90%",
-			metric3Sublabel: "MENOS TOKENS USADOS",
-			metric3Line1: "IA A ESCALA",
-			metric3Line2: "EMPRESARIAL",
+			sotaPre: "Memoria ",
+			sotaHighlight: "probada",
+			sotaPost: ",\nmedida.",
+			sotaBody:
+				"Evaluada en BEAM, LongMemEval, LoCoMo, ConvoMem y xAFS, sin pistas de respuesta y con el protocolo de cada competidor.",
+			metric1Sublabel: "Tasa de aprobación en BEAM-10M",
+			metric1Line1: "Lector Claude Sonnet 5.5",
+			metric1Line2: "mem0 con gpt-5: {v}",
+			metric2Sublabel: "Menos tokens de entrada",
+			metric2Line1: "Que el historial completo",
+			metric2Line2: "Recuento exacto de Claude",
+			metric3Sublabel: "BEAM-1M, memoria contra memoria",
+			metric3Line1: "De 500, mismo lector",
+			metric3Line2: "past.dev: {v}",
+			reportLink: "Leer el informe de benchmarks",
+			resultsLink: "Ver todos los resultados",
 			tableHeaderContext: "Relleno de Contexto",
 			tableHeaderWrapper: "Envoltorio de Memoria",
 			tableHeaderNative: "Memoria Nativa",
@@ -1088,7 +1103,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			card3Desc:
 				"Corrija, actualice o elimine memorias individuales sin alterar el modelo subyacente.",
 			card4Title: "Transparencia Total",
-			card4Desc: "Vea qué recuerda la IA, de dónde provino y cómo ha cambiado.",
+			card4Desc:
+				"Cada respuesta tiene un recibo que tú y tus usuarios podéis abrir: los recuerdos exactos que recibió, en orden.",
 			card5Title: "Memoria controlada por el usuario",
 			card5Desc:
 				"Controle quién puede crear, leer, actualizar, exportar o eliminar memoria.",
@@ -1096,18 +1112,20 @@ export const translations: Record<Language, TranslationDictionary> = {
 		research: {
 			tag: "INVESTIGACIÓN Y BLOGS",
 			headline: "Investigación e Insights",
-			paper1Overlay: "Memoria",
-			paper1Title: "La Memoria es la Capa Faltante de la Inteligencia",
-			paper1Status: "Próximamente",
-			paper1Category: "Publicaciones Científicas",
-			paper2Overlay: "Memoria",
-			paper2Title: "Memoria Determinista para IA Probabilística",
-			paper2Status: "Próximamente",
-			paper2Category: "Experimentos",
-			paper3Overlay: "Memoria",
-			paper3Title: "Midiendo la Memoria a Largo Plazo en Sistemas de IA",
-			paper3Status: "Próximamente",
-			paper3Category: "Ingeniería",
+			paper1Overlay: "Benchmarks",
+			paper1Title:
+				"Resultados de PiyAPI: cinco benchmarks de memoria a largo plazo",
+			paper1Status: "Noviembre de 2026",
+			paper1Category: "Informe · PDF",
+			paper2Overlay: "Tokens",
+			paper2Title: "Contexto recuperado frente a historial completo en Claude",
+			paper2Status: "Octubre de 2026",
+			paper2Category: "Estudio de tokens",
+			paper3Overlay: "BEAM",
+			paper3Title: "Memoria contra memoria en BEAM",
+			paper3Status: "Octubre de 2026",
+			paper3Category: "Investigación",
+			readMore: "Leer más",
 		},
 		cta: {
 			headline: "Construya Con Piyapi",
@@ -1332,11 +1350,12 @@ export const translations: Record<Language, TranslationDictionary> = {
 			reason1Desc: "Infraestructura con cumplimiento SOC 2, HIPAA y GDPR.",
 			reason2Title: "Latencia de recuperacion sub-500ms",
 			reason2Desc: "Memoria determinista en tiempo real para IA en produccion.",
-			reason3Title: "50-90% menos tokens",
+			reason3Title: "8× menos contexto",
 			reason3Desc:
-				"Reduce drasticamente el uso de tokens con memoria determinista.",
-			reason4Title: "#1 en MemBench",
-			reason4Desc: "Rendimiento lider en benchmarks de memoria.",
+				"91,4 % en LongMemEval-S con 3,8k tokens por pregunta; Mastra usa unos 30k.",
+			reason4Title: "84,1 % en BEAM-1M",
+			reason4Desc:
+				"80,5 % con diez millones de tokens, leído por Claude Sonnet 5.5 con el protocolo de benchmark de mem0.",
 			reason5Title: "Agnostico al modelo",
 			reason5Desc: "Funciona con cualquier LLM, framework o stack de agentes.",
 			reason6Title: "Propiedad total de datos",
@@ -1419,13 +1438,17 @@ export const translations: Record<Language, TranslationDictionary> = {
 			headlinePre: "La Prochaine Évolution De\nL'Intelligence Est La ",
 			headlineMemory: "Mémoire.",
 			subline:
-				"Piyapi donne à l'IA la capacité de se souvenir, d'apprendre et d'évoluer.",
+				"La couche mémoire des agents IA. PiyAPI se souvient de chaque utilisateur d'une session à l'autre et n'envoie à votre modèle que ce dont chaque réponse a besoin.",
 			emailPlaceholder: "Entrez votre email",
 			joinWaitlist: "Rejoindre la Liste",
 			joining: "Inscription...",
 			successMsg:
 				"Vous êtes sur la liste d'attente ! Nous vous contacterons bientôt.",
 			duplicateMsg: "Vous êtes déjà sur la liste d'attente !",
+			proof:
+				"84,1 % sur BEAM-1M · 97 % de tokens en moins que l'historique complet · un reçu pour chaque réponse",
+			ctaStart: "Commencer gratuitement",
+			ctaDocs: "Lire la documentation",
 			invalidEmailMsg: "Veuillez entrer une adresse email valide.",
 		},
 		partner: {
@@ -1440,7 +1463,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			tab1Label: "Remplissage de Contexte",
 			tab1CardTitle: "Remplissage de Contexte",
 			tab1CardDesc:
-				"Plus de contexte ne signifie pas une meilleure mémoire. À mesure que l'information croît, les coûts augmentent et les connaissances pertinentes deviennent plus difficiles à retrouver.",
+				"Plus de contexte ne signifie pas une meilleure mémoire. Sur Claude, une question sans cache coûte 28 à 123 fois plus quand le modèle lit tout l'historique de l'utilisateur au lieu du contexte de PiyAPI.",
 			tab2Label: "Conteneurs de Mémoire IA",
 			tab2CardTitle: "Conteneurs de Mémoire IA",
 			tab2CardDesc:
@@ -1480,22 +1503,22 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"La récupération n'est que la moitié du problème. L'IA en production a besoin de ",
 			quoteHighlight: "mémoire",
 			quotePost: " capable de préserver et de vérifier ce qu'elle sait.",
-			sotaHeading: "Mémoire SOTA,\nMesurée.",
-			sotaLine1: "Performances de pointe sur LongMemEval,",
-			sotaLine2: "LoCoMo, ConvoMem avec un rappel rapide et",
-			sotaLine3: "une utilisation de tokens considérablement réduite.",
-			metric1Value: "#1",
-			metric1Sublabel: "SUR MEMBENCH",
-			metric1Line1: "EXPÉRIENCE IA",
-			metric1Line2: "SUPÉRIEURE",
-			metric2Value: "<500ms",
-			metric2Sublabel: "LATENCE DE RAPPEL",
-			metric2Line1: "MÉMOIRE EN",
-			metric2Line2: "TEMPS RÉEL",
-			metric3Value: "50-90%",
-			metric3Sublabel: "DE TOKENS EN MOINS",
-			metric3Line1: "IA À L'ÉCHELLE",
-			metric3Line2: "DE L'ENTREPRISE",
+			sotaPre: "Mémoire ",
+			sotaHighlight: "éprouvée",
+			sotaPost: ",\nmesurée.",
+			sotaBody:
+				"Évaluée sur BEAM, LongMemEval, LoCoMo, ConvoMem et xAFS, sans indices de réponse, selon le protocole de chaque concurrent.",
+			metric1Sublabel: "Taux de réussite BEAM-10M",
+			metric1Line1: "Lecteur Claude Sonnet 5.5",
+			metric1Line2: "mem0 avec gpt-5 : {v}",
+			metric2Sublabel: "De tokens d'entrée en moins",
+			metric2Line1: "Que l'historique complet",
+			metric2Line2: "Comptage exact de Claude",
+			metric3Sublabel: "BEAM-1M, mémoire contre mémoire",
+			metric3Line1: "Sur 500, même lecteur",
+			metric3Line2: "past.dev : {v}",
+			reportLink: "Lire le rapport de benchmarks",
+			resultsLink: "Voir tous les résultats",
 			tableHeaderContext: "Remplissage de Contexte",
 			tableHeaderWrapper: "Conteneur de Mémoire",
 			tableHeaderNative: "Mémoire Native",
@@ -1578,7 +1601,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Corrigez, mettez à jour ou supprimez des souvenirs individuels sans altérer le modèle sous-jacent.",
 			card4Title: "Transparence Totale",
 			card4Desc:
-				"Voyez ce que l'IA retient, d'où provient l'information et comment elle a évolué.",
+				"Chaque réponse a un reçu que vous et vos utilisateurs pouvez ouvrir : les souvenirs exacts qui lui ont été fournis, dans l'ordre.",
 			card5Title: "Mémoire contrôlée par l'utilisateur",
 			card5Desc:
 				"Contrôlez qui peut créer, lire, modifier, exporter ou supprimer la mémoire.",
@@ -1586,18 +1609,20 @@ export const translations: Record<Language, TranslationDictionary> = {
 		research: {
 			tag: "RECHERCHE ET BLOGS",
 			headline: "Recherche & Perspectives",
-			paper1Overlay: "Mémoire",
-			paper1Title: "La Mémoire est la Couche Manquante de l'Intelligence",
-			paper1Status: "Bientôt disponible",
-			paper1Category: "Articles de Recherche",
-			paper2Overlay: "Mémoire",
-			paper2Title: "Mémoire Déterministe pour IA Probabiliste",
-			paper2Status: "Bientôt disponible",
-			paper2Category: "Expérimentations",
-			paper3Overlay: "Mémoire",
-			paper3Title: "Mesurer la Mémoire à Long Terme dans les Systèmes IA",
-			paper3Status: "Bientôt disponible",
-			paper3Category: "Ingénierie",
+			paper1Overlay: "Benchmarks",
+			paper1Title:
+				"Résultats de PiyAPI : cinq benchmarks de mémoire à long terme",
+			paper1Status: "Novembre 2026",
+			paper1Category: "Rapport · PDF",
+			paper2Overlay: "Tokens",
+			paper2Title: "Contexte récupéré contre historique complet sur Claude",
+			paper2Status: "Octobre 2026",
+			paper2Category: "Étude des tokens",
+			paper3Overlay: "BEAM",
+			paper3Title: "Mémoire contre mémoire sur BEAM",
+			paper3Status: "Octobre 2026",
+			paper3Category: "Recherche",
+			readMore: "Lire la suite",
 		},
 		cta: {
 			headline: "Bâtissez Avec Piyapi",
@@ -1828,11 +1853,12 @@ export const translations: Record<Language, TranslationDictionary> = {
 			reason1Desc: "Infrastructure conforme SOC 2, HIPAA et RGPD.",
 			reason2Title: "Latence de rappel sub-500ms",
 			reason2Desc: "Memoire deterministe en temps reel pour IA en production.",
-			reason3Title: "50-90% moins de tokens",
+			reason3Title: "8× moins de contexte",
 			reason3Desc:
-				"Reduisez considerablement utilisation des tokens avec memoire deterministe.",
-			reason4Title: "#1 sur MemBench",
-			reason4Desc: "Performances de pointe sur les benchmarks de memoire.",
+				"91,4 % sur LongMemEval-S avec 3,8k tokens par question ; Mastra en utilise environ 30k.",
+			reason4Title: "84,1 % sur BEAM-1M",
+			reason4Desc:
+				"80,5 % à dix millions de tokens, lu par Claude Sonnet 5.5 selon le protocole de benchmark de mem0.",
 			reason5Title: "Agnostique au modele",
 			reason5Desc: "Fonctionne avec tout LLM, framework ou stack agents.",
 			reason6Title: "Propriete totale des donnees",
@@ -1916,12 +1942,16 @@ export const translations: Record<Language, TranslationDictionary> = {
 			headlinePre: "Die Nächste Evolution Der\nIntelligenz Ist ",
 			headlineMemory: "Gedächtnis.",
 			subline:
-				"Piyapi gibt KI die Fähigkeit zu erinnern, zu lernen und sich zu entwickeln.",
+				"Die Gedächtnisschicht für KI-Agenten. PiyAPI erinnert sich sitzungsübergreifend an jeden Nutzer und schickt Ihrem Modell nur, was jede Antwort braucht.",
 			emailPlaceholder: "Geben Sie Ihre E-Mail ein",
 			joinWaitlist: "Warteliste Beitreten",
 			joining: "Beitreten...",
 			successMsg: "Sie stehen auf der Warteliste! Wir melden uns in Kürze.",
 			duplicateMsg: "Sie stehen bereits auf der Warteliste!",
+			proof:
+				"84,1 % bei BEAM-1M · 97 % weniger Tokens als der gesamte Verlauf · ein Beleg für jede Antwort",
+			ctaStart: "Kostenlos starten",
+			ctaDocs: "Dokumentation lesen",
 			invalidEmailMsg: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
 		},
 		partner: {
@@ -1936,7 +1966,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			tab1Label: "Kontext-Überladung",
 			tab1CardTitle: "Kontext-Überladung",
 			tab1CardDesc:
-				"Mehr Kontext bedeutet nicht besseres Gedächtnis. Mit wachsender Information steigen Kosten und relevantes Wissen wird schwerer abrufbar.",
+				"Mehr Kontext bedeutet nicht besseres Gedächtnis. Auf Claude kostet eine Frage ohne Cache 28- bis 123-mal mehr, wenn das Modell den gesamten Verlauf des Nutzers statt PiyAPIs Kontext liest.",
 			tab2Label: "KI-Gedächtnis-Wrapper",
 			tab2CardTitle: "KI-Gedächtnis-Wrapper",
 			tab2CardDesc:
@@ -1975,22 +2005,22 @@ export const translations: Record<Language, TranslationDictionary> = {
 			quotePre: "Retrieval ist nur die halbe Miete. Produktive KI braucht ",
 			quoteHighlight: "Gedächtnis",
 			quotePost: ", das bewahren und verifizieren kann, was es weiß.",
-			sotaHeading: "SOTA Gedächtnis,\nGemessen.",
-			sotaLine1: "Führende Leistung bei LongMemEval,",
-			sotaLine2: "LoCoMo, ConvoMem mit schnellem Abruf und",
-			sotaLine3: "drastisch reduziertem Token-Verbrauch.",
-			metric1Value: "#1",
-			metric1Sublabel: "AUF MEMBENCH",
-			metric1Line1: "ÜBERRAGENDE KI-",
-			metric1Line2: "ERFAHRUNG",
-			metric2Value: "<500ms",
-			metric2Sublabel: "ABRUFLATENZ",
-			metric2Line1: "ECHTZEIT-",
-			metric2Line2: "GEDÄCHTNIS",
-			metric3Value: "50-90%",
-			metric3Sublabel: "WENIGER TOKENS",
-			metric3Line1: "KI AUF",
-			metric3Line2: "ENTERPRISE-EBENE",
+			sotaPre: "",
+			sotaHighlight: "Bewährtes",
+			sotaPost: " Gedächtnis,\ngemessen.",
+			sotaBody:
+				"Getestet auf BEAM, LongMemEval, LoCoMo, ConvoMem und xAFS, ohne Antworthinweise, nach dem Protokoll des jeweiligen Wettbewerbers.",
+			metric1Sublabel: "BEAM-10M-Bestehensquote",
+			metric1Line1: "Leser Claude Sonnet 5.5",
+			metric1Line2: "mem0 mit gpt-5: {v}",
+			metric2Sublabel: "Weniger Eingabe-Tokens",
+			metric2Line1: "Als der gesamte Verlauf",
+			metric2Line2: "Exakte Claude-Zählung",
+			metric3Sublabel: "BEAM-1M, Gedächtnis gegen Gedächtnis",
+			metric3Line1: "Von 500, gleicher Leser",
+			metric3Line2: "past.dev: {v}",
+			reportLink: "Benchmark-Bericht lesen",
+			resultsLink: "Alle Ergebnisse ansehen",
 			tableHeaderContext: "Kontext-Überladung",
 			tableHeaderWrapper: "Gedächtnis-Wrapper",
 			tableHeaderNative: "Natives Gedächtnis",
@@ -2073,7 +2103,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Korrigieren, aktualisieren oder löschen Sie einzelne Erinnerungen, ohne das Modell zu verändern.",
 			card4Title: "Volle Transparenz",
 			card4Desc:
-				"Sehen Sie, woran sich die KI erinnert, woher die Daten stammen und wie sie sich verändert haben.",
+				"Jede Antwort hat einen Beleg, den Sie und Ihre Nutzer öffnen können: genau die Erinnerungen, die sie erhielt, in Reihenfolge.",
 			card5Title: "Nutzergesteuertes Gedächtnis",
 			card5Desc:
 				"Steuern Sie, wer Erinnerungen erstellen, lesen, aktualisieren, exportieren oder löschen darf.",
@@ -2081,18 +2111,20 @@ export const translations: Record<Language, TranslationDictionary> = {
 		research: {
 			tag: "FORSCHUNG & BLOGS",
 			headline: "Forschung & Einblicke",
-			paper1Overlay: "Gedächtnis",
-			paper1Title: "Gedächtnis ist die Fehlende Schicht der Intelligenz",
-			paper1Status: "Demnächst",
-			paper1Category: "Forschungsberichte",
-			paper2Overlay: "Gedächtnis",
-			paper2Title: "Deterministisches Gedächtnis für Probabilistische KI",
-			paper2Status: "Demnächst",
-			paper2Category: "Experimente",
-			paper3Overlay: "Gedächtnis",
-			paper3Title: "Messung des Langzeitgedächtnisses in KI-Systemen",
-			paper3Status: "Demnächst",
-			paper3Category: "Ingenieurwesen",
+			paper1Overlay: "Benchmarks",
+			paper1Title:
+				"PiyAPI-Benchmark-Ergebnisse: fünf Langzeitgedächtnis-Benchmarks",
+			paper1Status: "November 2026",
+			paper1Category: "Bericht · PDF",
+			paper2Overlay: "Tokens",
+			paper2Title: "Abgerufener Kontext gegen vollen Verlauf auf Claude",
+			paper2Status: "Oktober 2026",
+			paper2Category: "Token-Studie",
+			paper3Overlay: "BEAM",
+			paper3Title: "Gedächtnis gegen Gedächtnis auf BEAM",
+			paper3Status: "Oktober 2026",
+			paper3Category: "Forschung",
+			readMore: "Weiterlesen",
 		},
 		cta: {
 			headline: "Bauen Sie Mit Piyapi",
@@ -2323,11 +2355,12 @@ export const translations: Record<Language, TranslationDictionary> = {
 			reason2Title: "Abruflatenz unter 500ms",
 			reason2Desc:
 				"Echtzeit-deterministisches Gedaechtnis fuer Produktions-KI.",
-			reason3Title: "50-90% weniger Tokens",
+			reason3Title: "8× weniger Kontext",
 			reason3Desc:
-				"Reduzieren Sie den Token-Verbrauch drastisch mit deterministischem Gedaechtnis.",
-			reason4Title: "#1 bei MemBench",
-			reason4Desc: "Fuehrende Leistung bei Gedaechtnis-Benchmarks.",
+				"91,4 % bei LongMemEval-S mit 3,8k Tokens pro Frage; Mastra braucht rund 30k.",
+			reason4Title: "84,1 % bei BEAM-1M",
+			reason4Desc:
+				"80,5 % bei zehn Millionen Tokens, gelesen von Claude Sonnet 5.5 nach mem0s Benchmark-Protokoll.",
 			reason5Title: "Modell-agnostisch",
 			reason5Desc: "Funktioniert mit jedem LLM, Framework oder Agenten-Stack.",
 			reason6Title: "Vollstaendige Dateneigentuemeschaft",
@@ -2411,12 +2444,16 @@ export const translations: Record<Language, TranslationDictionary> = {
 			headlinePre: "Следующая Эволюция\nИнтеллекта — Это ",
 			headlineMemory: "Память.",
 			subline:
-				"Piyapi наделяет ИИ способностью помнить, учиться и развиваться.",
+				"Слой памяти для ИИ-агентов. PiyAPI помнит каждого пользователя между сессиями и отправляет модели только то, что нужно для ответа.",
 			emailPlaceholder: "Введите ваш email",
 			joinWaitlist: "Присоединиться",
 			joining: "Отправка...",
 			successMsg: "Вы в списке ожидания! Мы скоро свяжемся с вами.",
 			duplicateMsg: "Вы уже находитесь в списке ожидания!",
+			proof:
+				"84,1 % в BEAM-1M · на 97 % меньше токенов, чем вся история · квитанция к каждому ответу",
+			ctaStart: "Начать бесплатно",
+			ctaDocs: "Документация",
 			invalidEmailMsg:
 				"Пожалуйста, введите корректный адрес электронной почты.",
 		},
@@ -2432,7 +2469,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			tab1Label: "Перегрузка Контекста",
 			tab1CardTitle: "Перегрузка Контекста",
 			tab1CardDesc:
-				"Увеличение контекста не означает улучшение памяти. С ростом информации растут затраты, а поиск нужных знаний усложняется.",
+				"Увеличение контекста не означает улучшение памяти. На Claude вопрос без кэша стоит в 28–123 раза дороже, если модель читает всю историю пользователя вместо контекста PiyAPI.",
 			tab2Label: "Оболочки Памяти ИИ",
 			tab2CardTitle: "Оболочки Памяти ИИ",
 			tab2CardDesc:
@@ -2471,22 +2508,22 @@ export const translations: Record<Language, TranslationDictionary> = {
 			quotePre: "Извлечение — это лишь половина задачи. Продуктовому ИИ нужна ",
 			quoteHighlight: "память",
 			quotePost: ", способная сохранять и верифицировать свои знания.",
-			sotaHeading: "Память SOTA,\nВ Цифрах.",
-			sotaLine1: "Лидирующие показатели в LongMemEval,",
-			sotaLine2: "LoCoMo, ConvoMem с быстрым извлечением и",
-			sotaLine3: "кардинальным снижением расхода токенов.",
-			metric1Value: "#1",
-			metric1Sublabel: "В MEMBENCH",
-			metric1Line1: "ПРЕВОСХОДНЫЙ",
-			metric1Line2: "ОПЫТ ИИ",
-			metric2Value: "<500ms",
-			metric2Sublabel: "ЗАДЕРЖКА ИЗВЛЕЧЕНИЯ",
-			metric2Line1: "ПАМЯТЬ В",
-			metric2Line2: "РЕАЛЬНОМ ВРЕМЕНИ",
-			metric3Value: "50-90%",
-			metric3Sublabel: "МЕНЬШЕ ТОКЕНОВ",
-			metric3Line1: "ИИ МАСШТАБА",
-			metric3Line2: "ПРЕДПРИЯТИЯ",
+			sotaPre: "",
+			sotaHighlight: "Проверенная",
+			sotaPost: " память,\nв цифрах.",
+			sotaBody:
+				"Проверена на BEAM, LongMemEval, LoCoMo, ConvoMem и xAFS: без подсказок к ответам, по протоколу каждого конкурента.",
+			metric1Sublabel: "Доля пройденных в BEAM-10M",
+			metric1Line1: "Отвечает Claude Sonnet 5.5",
+			metric1Line2: "mem0 с gpt-5: {v}",
+			metric2Sublabel: "Меньше входных токенов",
+			metric2Line1: "Чем вся история",
+			metric2Line2: "Точный подсчёт Claude",
+			metric3Sublabel: "BEAM-1M, память против памяти",
+			metric3Line1: "Из 500, одна модель",
+			metric3Line2: "past.dev: {v}",
+			reportLink: "Читать отчёт о бенчмарках",
+			resultsLink: "Все результаты",
 			tableHeaderContext: "Перегрузка Контекста",
 			tableHeaderWrapper: "Оболочка Памяти",
 			tableHeaderNative: "Нативная Память",
@@ -2569,7 +2606,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Исправляйте, обновляйте или удаляйте отдельные записи памяти без переобучения базовой модели.",
 			card4Title: "Полная Прозрачность",
 			card4Desc:
-				"Смотрите, что именно помнит ИИ, откуда взялась информация и как она менялась со временем.",
+				"У каждого ответа есть квитанция, которую можете открыть вы и ваши пользователи: точные воспоминания, которые он получил, по порядку.",
 			card5Title: "Память под контролем пользователя",
 			card5Desc:
 				"Управляйте правами на создание, чтение, обновление, экспорт и удаление памяти.",
@@ -2577,18 +2614,19 @@ export const translations: Record<Language, TranslationDictionary> = {
 		research: {
 			tag: "ИССЛЕДОВАНИЯ И СТАТЬИ",
 			headline: "Исследования & Инсайты",
-			paper1Overlay: "Память",
-			paper1Title: "Память — Недостающий Слой Интеллекта",
-			paper1Status: "Скоро",
-			paper1Category: "Научные Статьи",
-			paper2Overlay: "Память",
-			paper2Title: "Детерминированная Память для Вероятностного ИИ",
-			paper2Status: "Скоро",
-			paper2Category: "Эксперименты",
-			paper3Overlay: "Память",
-			paper3Title: "Измерение Долгосрочной Памяти в Системах ИИ",
-			paper3Status: "Скоро",
-			paper3Category: "Инженерия",
+			paper1Overlay: "Бенчмарки",
+			paper1Title: "Результаты PiyAPI: пять бенчмарков долговременной памяти",
+			paper1Status: "Ноябрь 2026",
+			paper1Category: "Отчёт · PDF",
+			paper2Overlay: "Токены",
+			paper2Title: "Извлечённый контекст против полной истории на Claude",
+			paper2Status: "Октябрь 2026",
+			paper2Category: "Исследование токенов",
+			paper3Overlay: "BEAM",
+			paper3Title: "Память против памяти на BEAM",
+			paper3Status: "Октябрь 2026",
+			paper3Category: "Исследование",
+			readMore: "Читать далее",
 		},
 		cta: {
 			headline: "Создавайте С Piyapi",
@@ -2816,11 +2854,12 @@ export const translations: Record<Language, TranslationDictionary> = {
 			reason2Title: "Zaderzhka izvlecheniya meneye 500ms",
 			reason2Desc:
 				"Deterministicheskaya pamyat v realnom vremeni dlya proizvodstvennogo II.",
-			reason3Title: "50-90% menshe tokenov",
+			reason3Title: "V 8 raz menshe konteksta",
 			reason3Desc:
-				"Znachitelno sokratite ispolzovanie tokenov s deterministicheskoy pamyatyu.",
-			reason4Title: "#1 v MemBench",
-			reason4Desc: "Lidiruyushchaya proizvoditelnost v benchmarkakh pamyati.",
+				"91,4% v LongMemEval-S pri 3,8k tokenov na vopros; Mastra ispolzuyet okolo 30k.",
+			reason4Title: "84,1% v BEAM-1M",
+			reason4Desc:
+				"80,5% na desyati millionakh tokenov, otvechayet Claude Sonnet 5.5, po protokolu mem0.",
 			reason5Title: "Agnostik k modeli",
 			reason5Desc: "Rabotayet s lyubym LLM, freymvorkom ili stelom agentov.",
 			reason6Title: "Polnoye vladenie dannymi",

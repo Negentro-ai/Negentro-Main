@@ -35,15 +35,24 @@
 
 ---
 
-## Benchmarks (August 2026)
+## Benchmarks (November 2026)
 
-**#1 on LongMemEval, LoCoMo, and ConvoMem** · 95% Recall@15 · 99.4% context reduction · ~50ms user profiles
+Five long-term memory benchmarks, measured without answer hints and under each competitor's own protocol.
+The largest lead is at the largest scale: BEAM, at one and ten million tokens of conversation.
 
-| Benchmark | Score | Tokens | Latency |
+| Benchmark (questions) | PiyAPI | Compared with | Basis |
 |---|---|---|---|
-| LoCoMo | **96.5** | 8.0K | 0.81s |
-| LongMemEval | **95.4** | 7.2K | 1.02s |
-| ConvoMem | **94.8** | 6.5K | 0.95s |
+| BEAM-1M (700) | **84.1%** passed | mem0 70.1% | mem0's answer prompt, judge prompt and pass rule; PiyAPI read by Claude Sonnet 5.5, mem0 by gpt-5 |
+| BEAM-10M (200) | **80.5%** passed | mem0 50.5% | as above; PiyAPI ahead in all 10 conversations, and only 3.6 points below its 1M score |
+| LongMemEval-S (500) | **91.4%** at 3.8k tokens per question | Mastra 93.6% at about 30k | same reader (gpt-5-mini) and the official judge |
+| LoCoMo, correctly keyed (1,441) | **95.0%** | mem0 93.3% | mem0's judge prompt; judge models differ |
+| ConvoMem (2,843) | **95.6%** | none published | Supermemory's MemoryBench protocol |
+| xAFS (102) | **59k** tokens per correct answer | Supermemory SMFS 359k | Supermemory's benchmark and its headline metric |
+
+Counting answers longer than mem0's 4,096-token budget as failed, BEAM is 81.1% and 76.5%; a run with gpt-5 reading
+PiyAPI's context is under way. Full method and every caveat:
+[PiyAPI benchmark results (PDF)](public/reports/piyapi-benchmark-results-2026-11.pdf) ·
+[negentro.tech/research](https://negentro.tech/research)
 
 ---
 

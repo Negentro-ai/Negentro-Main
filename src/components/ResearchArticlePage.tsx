@@ -1,161 +1,436 @@
 // @ts-nocheck
-import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import { useEffect, useRef, useState } from "react"
+import * as THREE from "three"
+import {
+	BEAM,
+	BEAM_MVM,
+	CONVOMEM,
+	LOCOMO,
+	LONGMEMEVAL,
+	REPORT_PAGES,
+	REPORT_PDF,
+	TOKENS,
+	XAFS,
+} from "@/data/benchmarks"
+
+/*
+ * /research: PiyAPI's benchmark results, November 2026.
+ *
+ * Every figure is quoted from the report served at REPORT_PDF ("PiyAPI benchmark results")
+ * or from the per-benchmark reports it cites; headline figures come from
+ * src/data/benchmarks.ts. Where a comparison system used another reader or judge, the
+ * text says so beside the number, as the report does.
+ */
 
 const C = {
-  white: 0xffffff,
-  aura: 0xf9f8ff,
-  lavender: 0xeccdf5,
-  gayo: 0x765dfb,
-  indigo: 0x4846ac,
-};
+	white: 0xffffff,
+	aura: 0xf9f8ff,
+	lavender: 0xeccdf5,
+	gayo: 0x765dfb,
+	indigo: 0x4846ac,
+}
 
-const NAV = ["Developers", "Resources", "Pricing"];
+const pctText = (v) => `${v.toFixed(1)}%`
 
-const SCORES = [
-  { name: "LoCoMo", value: 92.5 },
-  { name: "LongMemEval", value: 94.4 },
-  { name: "BEAM 1M", value: 64.1 },
-  { name: "BEAM 10M", value: 48.6 },
-];
+/* Results at a glance: the report's opening table, row for row. */
+const GLANCE = [
+	{
+		name: "BEAM-1M",
+		questions: "700",
+		ours: pctText(BEAM.piyapi.m1),
+		oursNote: `pass rate, Claude Sonnet 5.5 reader; ${pctText(BEAM.piyapiWithin4096.m1)} within mem0's 4,096-token budget`,
+		theirs: `mem0 ${pctText(BEAM.mem0.m1)}`,
+		theirsNote: "gpt-5 reader",
+		basis:
+			"mem0's prompt, judge prompt and pass rule; no hints on either side; readers and judge models differ",
+	},
+	{
+		name: "BEAM-10M",
+		questions: "200",
+		ours: pctText(BEAM.piyapi.m10),
+		oursNote: `pass rate; ${pctText(BEAM.piyapiWithin4096.m10)} within the budget; mean rubric ${BEAM.hintFreeMeanM10}`,
+		theirs: `mem0 ${pctText(BEAM.mem0.m10)}`,
+		theirsNote: `mean 48.6; Exabase ${BEAM.hintAssistedMeanM10.exabase.toFixed(1)} and Hindsight ${BEAM.hintAssistedMeanM10.hindsight} mean, with hints`,
+		basis: "as above; Exabase and Hindsight used other readers and judges",
+	},
+	{
+		name: "LongMemEval-S",
+		questions: "500",
+		ours: pctText(LONGMEMEVAL.pct),
+		oursNote: `${LONGMEMEVAL.correct} correct; one gpt-5-mini read, 3.8k tokens`,
+		theirs: `Mastra ${pctText(LONGMEMEVAL.mastraPct)}`,
+		theirsNote: `${LONGMEMEVAL.mastraCorrect} correct; gpt-5-mini, about 30k tokens`,
+		basis:
+			"same reader and the official judge; the difference is not significant at n = 500",
+	},
+	{
+		name: "LoCoMo, correctly keyed",
+		questions: "1,441",
+		ours: pctText(LOCOMO.auditedPct),
+		oursNote: `as shipped; ${pctText(LOCOMO.auditedDepth50Pct)} at depth 50`,
+		theirs: `mem0 ${pctText(LOCOMO.mem0AuditedPct)}`,
+		theirsNote: "mem0's own answers",
+		basis:
+			"mem0's judge prompt; judge models differ; depth 50 was chosen on these questions",
+	},
+	{
+		name: "ConvoMem",
+		questions: "2,843",
+		ours: pctText(CONVOMEM.pct),
+		oursNote: "as judged",
+		theirs: "None",
+		theirsNote: "no vendor has published under this protocol",
+		basis: "short histories: a test of the answer pipeline, not of search",
+	},
+	{
+		name: "xAFS",
+		questions: "102 of 110",
+		ours: "59k",
+		oursNote: `tokens per correct answer at ${pctText(XAFS.oneCallPct)} (one call); ${pctText(XAFS.pipelinePct)} at 205k (pipeline)`,
+		theirs: "SMFS 359k",
+		theirsNote: `${pctText(XAFS.smfsPct)}; filesystem tools ${pctText(XAFS.fsToolsPct)} at 766k (Supermemory's own report)`,
+		basis:
+			"Supermemory's benchmark, whose headline metric is tokens per correct answer; accuracy within about ±6 points",
+	},
+]
 
+/*
+ * Deep dives. `cats` rows are [name, PiyAPI correct, comparison correct or null, out of].
+ * BEAM rows are the report's per-ability counts (Sonnet 5.5 vs mem0's published file);
+ * LoCoMo rows are on the full answer key; ConvoMem rows have no comparison system.
+ */
+const DIVES = [
+	{
+		id: "beam-1m",
+		name: "BEAM-1M",
+		tab: pctText(BEAM.piyapi.m1),
+		meta: "700 questions · 35 conversations of about one million tokens",
+		desc: "The only public memory benchmark at this scale. Ten abilities, two questions each per conversation, graded with mem0's rubric judge prompt and pass rule.",
+		kpis: [
+			["PiyAPI · Claude Sonnet 5.5", pctText(BEAM.piyapi.m1)],
+			["mem0 · gpt-5, published run", pctText(BEAM.mem0.m1)],
+			["Context per question, median", "5.4k tokens"],
+		],
+		compare: {
+			caption: "Questions passed, by ability (70 each)",
+			ours: "PiyAPI",
+			theirs: "mem0",
+		},
+		cats: [
+			["Instruction following", 68, 62, 70],
+			["Preference following", 67, 68, 70],
+			["Contradiction resolution", 64, 34, 70],
+			["Knowledge update", 63, 46, 70],
+			["Event ordering", 61, 42, 70],
+			["Information extraction", 59, 53, 70],
+			["Abstention", 54, 39, 70],
+			["Multi-session reasoning", 53, 52, 70],
+			["Temporal reasoning", 51, 47, 70],
+			["Summarization", 49, 48, 70],
+		],
+		note: "Ahead in 29 of 35 conversations (4 tied, 2 behind); 137 questions only PiyAPI passes against 39 only mem0. Counting answers longer than mem0's 4,096-token budget as failed: 81.1%. Two query rules written on the development split act on contradiction and ordering questions, which carry half of the lead; conversations 3–35, the closest to held out, score 84.7%.",
+	},
+	{
+		id: "beam-10m",
+		name: "BEAM-10M",
+		tab: pctText(BEAM.piyapi.m10),
+		meta: "200 questions · 10 conversations of about ten million tokens",
+		desc: "The same abilities at ten times the history. From one to ten million tokens PiyAPI drops 3.6 points; mem0 drops 19.6.",
+		kpis: [
+			["PiyAPI · Claude Sonnet 5.5", pctText(BEAM.piyapi.m10)],
+			["mem0 · gpt-5, published run", pctText(BEAM.mem0.m10)],
+			["Mean score, no answer hints", String(BEAM.hintFreeMeanM10)],
+		],
+		compare: {
+			caption: "Questions passed, by ability (20 each)",
+			ours: "PiyAPI",
+			theirs: "mem0",
+		},
+		cats: [
+			["Instruction following", 20, 18, 20],
+			["Knowledge update", 20, 16, 20],
+			["Preference following", 18, 19, 20],
+			["Contradiction resolution", 18, 5, 20],
+			["Event ordering", 18, 3, 20],
+			["Summarization", 18, 11, 20],
+			["Information extraction", 15, 11, 20],
+			["Abstention", 15, 8, 20],
+			["Temporal reasoning", 12, 4, 20],
+			["Multi-session reasoning", 7, 6, 20],
+		],
+		note: "Ahead in all 10 conversations. Within mem0's 4,096-token budget: 76.5%. The mean rubric score without hints, 68.9, is above Exabase's 68.0 and Hindsight's 64.1, both produced with BEAM's annotation fields in the prompt. BEAM-10M was part of PiyAPI's development set.",
+	},
+	{
+		id: "longmemeval",
+		name: "LongMemEval-S",
+		tab: pctText(LONGMEMEVAL.pct),
+		meta: "500 questions · histories of about 104k tokens · official judge",
+		desc: "Questions about facts, preferences, updates and dates spread across long chat histories. PiyAPI's product path reads the context /ask returns once, with gpt-5-mini.",
+		kpis: [
+			["PiyAPI · gpt-5-mini, one read", pctText(LONGMEMEVAL.pct)],
+			["Mastra · same reader and judge", pctText(LONGMEMEVAL.mastraPct)],
+			["Context per question", "3.8k tokens"],
+		],
+		bars: {
+			caption:
+				"Context sent to the reader per question (tokens; shorter is better)",
+			rows: [
+				[
+					"PiyAPI",
+					LONGMEMEVAL.tokensPerQuestion,
+					"3.8k",
+					true,
+					`${LONGMEMEVAL.correct} of 500 correct`,
+				],
+				[
+					"Mastra Observational Memory",
+					LONGMEMEVAL.mastraTokens,
+					"about 30k",
+					false,
+					`${LONGMEMEVAL.mastraCorrect} of 500 correct`,
+				],
+				[
+					"The whole history",
+					LONGMEMEVAL.fullHistoryTokens,
+					"104k",
+					false,
+					"average LongMemEval-S history",
+				],
+			],
+		},
+		note: "The 11-question gap to Mastra is within what re-judging alone moves: identical answers re-judged shift by 1 to 3 questions, and a different judge by up to 10. A benchmark-side routing (three reads, gpt-5 on the questions they disagree on) reaches 467; /ask does not do this. Every question was examined during development, so these scores count as tuned.",
+	},
+	{
+		id: "locomo",
+		name: "LoCoMo",
+		tab: pctText(LOCOMO.auditedPct),
+		meta: "1,441 correctly keyed questions · 10 conversations",
+		desc: "An independent audit found 99 of LoCoMo's 1,540 gold answers wrong, which caps a truthful system near 93.6% on the full key. We score it both ways.",
+		kpis: [
+			["PiyAPI, as shipped", pctText(LOCOMO.auditedPct)],
+			["mem0's own answers", pctText(LOCOMO.mem0AuditedPct)],
+			["PiyAPI at depth 50", pctText(LOCOMO.auditedDepth50Pct)],
+		],
+		compare: {
+			caption: "Correct by category, full answer key (1,540 questions)",
+			ours: "PiyAPI",
+			theirs: "mem0",
+		},
+		cats: [
+			["Single-hop", 808, 776, 841],
+			["Temporal", 300, 298, 321],
+			["Multi-hop", 261, 263, 282],
+			["Open-domain", 67, 73, 96],
+		],
+		note: "On the full key PiyAPI scores 93.2%, and 94.4% at depth 50, against 91.6% in mem0's own file. As shipped the lead is level to slight once conversations are resampled; at depth 50 it is +2.6 points (p = 0.0002), though depth 50 was chosen on these questions. mem0 leads on open-domain inference. PiyAPI was read and judged by Claude Haiku 5.5, mem0 by gpt-5, both under mem0's judge prompt.",
+	},
+	{
+		id: "convomem",
+		name: "ConvoMem",
+		tab: pctText(CONVOMEM.pct),
+		meta: "2,843 questions · Supermemory's MemoryBench protocol",
+		desc: "Questions over conversation histories, graded with MemoryBench's type-specific judge prompts, checked word for word against its source.",
+		kpis: [
+			["PiyAPI · Claude Haiku 5.5", pctText(CONVOMEM.pct)],
+			["Correct, as judged", "2,717 / 2,843"],
+			["Facts recalled", "1,702 / 1,713"],
+		],
+		single: { caption: "Correct by category, as judged" },
+		cats: [
+			["User facts", 412, null, 413],
+			["Assistant facts", 539, null, 541],
+			["Changing facts", 751, null, 759],
+			["Implicit connections", 310, null, 319],
+			["Preferences", 249, null, 269],
+			["Abstention", 456, null, 542],
+		],
+		note: "Every one of the 126 misses was read: 94 are judge errors (85 of them correct abstentions), 8 reader errors, 6 artefacts of synthetic dates, 18 borderline and none a retrieval miss. A model did that audit, so 95.6% stands as the result. The histories are short (median 1,465 tokens): this tests the answer pipeline, not search. No memory vendor has published a result under this protocol.",
+	},
+	{
+		id: "xafs",
+		name: "xAFS",
+		tab: "59k",
+		meta: "102 of 110 questions over personal file systems · Supermemory's benchmark",
+		desc: "xAFS's headline metric is tokens per correct answer. One PiyAPI context call answers 83.3% of questions; merged with two agents on PiyAPI's file API, 89.2%.",
+		kpis: [
+			["PiyAPI, one call", "59k"],
+			["Supermemory SMFS", "359k"],
+			["Filesystem tools", "766k"],
+		],
+		bars: {
+			caption: "Tokens per correct answer (shorter is better)",
+			rows: [
+				[
+					"PiyAPI, one call",
+					XAFS.oneCallTokensPerCorrect,
+					"59k",
+					true,
+					`${pctText(XAFS.oneCallPct)} correct`,
+				],
+				[
+					"PiyAPI, pipeline",
+					XAFS.pipelineTokensPerCorrect,
+					"205k",
+					true,
+					`${pctText(XAFS.pipelinePct)} correct, mean of two runs`,
+				],
+				[
+					"Supermemory SMFS",
+					XAFS.smfsTokensPerCorrect,
+					"359k",
+					false,
+					`${pctText(XAFS.smfsPct)} correct`,
+				],
+				[
+					"Filesystem tools",
+					XAFS.fsToolsTokensPerCorrect,
+					"766k",
+					false,
+					`${pctText(XAFS.fsToolsPct)} correct`,
+				],
+			],
+		},
+		note: "Supermemory wrote the benchmark and gave its own system alone a path-scoped hint. Its figures were graded by Gemini 2.5 Pro, PiyAPI's by Claude Opus 5.5 (strict), on 102 of the 110 questions; with about 100 questions, accuracy differences within about ±6 points are noise.",
+	},
+]
 
-// TODO: LongMemEval / BEAM breakdowns were not visible in the source capture — fill from the live page.
-const BENCHMARKS = [
-  {
-    name: "LoCoMo",
-    score: 41.2,
-    meta: "1,540 questions, 5 categories",
-    desc: "Tests single-hop, multi-hop, open-domain, and temporal memory recall across multi-session conversations.",
-    tokens: "3,098",
-    note: "Mean tokens: 6,956. Biggest gains on temporal (+29.3) and multi-hop (+25.2).",
-    cats: [
-      ["Single hop", 94.6],
-      ["Multi-hop", 95.4],
-      ["Open-domain temporal", 82.3],
-      ["Temporal", 92.5],
-    ],
-  },
-  { name: "LongMemEval", score: 94.4, meta: "", desc: "", tokens: "", note: "", cats: [] },
-  { name: "BEAM (1M)", score: 64.1, meta: "", desc: "", tokens: "", note: "", cats: [] },
-  { name: "BEAM (10M)", score: 48.6, meta: "", desc: "", tokens: "", note: "", cats: [] },
-];
+const MEASURE = [
+	{
+		title: "No answer hints",
+		figure: "45.9 → 75.4",
+		figureNote:
+			"what BEAM's annotation fields alone add to our own BEAM-10M score",
+		body: "No reader sees a benchmark's ability labels, rubrics or answer fields, and every released reader prompt was checked for leaks. Some published BEAM scores pass those fields to the answering model; with the same reader and contexts they lift our own score by about 30 points, which is why we never use them.",
+	},
+	{
+		title: "The competitor's own protocol",
+		figure: "mem0 · MemoryBench",
+		figureNote: "prompts, judges and pass rules, unchanged",
+		body: "Against mem0 we run mem0's own answer prompt, judge prompt and pass rule from its public repository (commit 4b61c5d). ConvoMem uses Supermemory's MemoryBench prompts word for word, and LongMemEval the benchmark's official judge.",
+	},
+	{
+		title: "Readers and judges named",
+		figure: "Every number",
+		figureNote: "carries its reader, judge and caveat",
+		body: "Where our reader or judge differs from a competitor's, we say so beside the number. On BEAM, PiyAPI's answers were read by Claude Sonnet 5.5 and mem0's by gpt-5; a run of gpt-5 reading PiyAPI's released contexts under mem0's budget is under way.",
+	},
+	{
+		title: "Recomputed by audit",
+		figure: "0 model calls",
+		figureNote: "to recompute every result",
+		body: "A validity audit on 29 November recomputed every result from the per-question files, checked the counts against checksums and mem0's numbers against mem0's own files, and confirmed the judge prompts are the competitors' own. It found one error in a finished report, which was corrected.",
+	},
+]
 
-const WHY = [
-  {
-    title: "Recall correctness",
-    figure: "1st call",
-    figureNote: "right memory, first retrieval",
-    body: "The ADD-only extraction never overwrites a fact, entity linking ties together mentions of the same person, place, or concept, and temporal reasoning reranks toward what's current. The right memory surfaces on the first retrieval call.",
-  },
-  {
-    title: "Context footprint",
-    figure: "~7,000",
-    figureNote: "tokens per call, not 25,000+",
-    body: "Three retrieval signals, semantic, keyword, and entity, are scored in parallel and fused into one ranked result. Only the top matches enter the prompt, rather than the full conversation history, which is what keeps each call near 7,000 tokens instead of 25,000+.",
-  },
-  {
-    title: "Response time",
-    figure: "+1 ms",
-    figureNote: "median latency",
-    body: "Memory decay's recency ranking runs fire-and-forget, and temporal reasoning does its classification at write time, so median latency stays flat at +1ms.",
-  },
-];
+const STEPS = [
+	{
+		n: "01",
+		title: "Store every turn as written",
+		body: "Conversations are stored turn by turn with their dates. On BEAM and LongMemEval no model ran at write time and embeddings were computed locally, so nothing was summarised away.",
+	},
+	{
+		n: "02",
+		title: "Search three ways at once",
+		body: "Vector search over single turns and over whole memories runs beside keyword search, and the three are fused into one ranking.",
+	},
+	{
+		n: "03",
+		title: "Build a short, dated context",
+		body: "The memories that matter reach the reader with their dates, oldest first, with standing instructions and a timeline where a question needs them: a median of 5.4k tokens on BEAM-1M and an average of 3.8k on LongMemEval-S.",
+	},
+	{
+		n: "04",
+		title: "Let any model answer",
+		body: "One /ask call returns the context and the prompt, and any model can read it. These benchmarks used gpt-5-mini, Claude Haiku 5.5 and Claude Sonnet 5.5.",
+	},
+]
 
-/* Pipeline diagram (SVG coordinates, viewBox 1000 x 440) */
-const NODES = [
-  { id: "store", label: "Store new memories", sub: "after response (async)", x: 10 },
-  { id: "lookup", label: "Context lookup", sub: "find related memories", x: 208 },
-  { id: "extract", label: "Extract memories", sub: "from input + context", x: 406, badge: "Add only" },
-  { id: "dedupe", label: "Deduplicate + embed", sub: "vectorize new memories", x: 604 },
-  { id: "entity", label: "Entity linking", sub: "identify + link memories", x: 802 },
-];
-const STORES = [
-  { id: "sql", label: "SQL database", sub: "facts + metadata", x: 120 },
-  { id: "vector", label: "Vector database", sub: "embeddings + similarity", x: 400 },
-  { id: "entities", label: "Entity store", sub: "entities + relationships", x: 680 },
-];
-const LINKS = [
-  { id: "extract-sql", d: "M494 126 V178 Q494 196 476 196 H238 Q220 196 220 214 V284", from: "extract", to: "sql" },
-  { id: "dedupe-vector", d: "M692 126 V184 Q692 204 672 204 H520 Q500 204 500 224 V284", from: "dedupe", to: "vector" },
-  { id: "entity-entities", d: "M890 126 V184 Q890 204 870 204 H800 Q780 204 780 224 V284", from: "entity", to: "entities" },
-  { id: "sql-lookup", d: "M200 284 V226 Q200 210 216 210 H280 Q296 210 296 194 V132", from: "sql", to: "lookup", back: true },
-];
+/* The report's own section titles. */
+const TOC = [
+	"Results at a glance",
+	"Why published memory scores cannot be compared",
+	"BEAM: the largest lead, at one and ten million tokens",
+	"LongMemEval-S: top group at a fraction of the context",
+	"LoCoMo: ahead of mem0 on the correctly keyed questions",
+	"ConvoMem",
+	"xAFS: Supermemory's accuracy band at a fraction of the tokens",
+	"What is still being measured",
+	"How these results were checked",
+]
 
-// TODO: only the first feature's body was legible in the capture; 2–4 are written from the page's own "why" copy — swap in the live text.
-const FEATURES = [
-  {
-    title: "Single-pass ADD-only extraction",
-    body: "Extraction collapses to one LLM call that only adds, capturing the agent's own facts as first-class alongside the user's. No overwrite or delete step, so history survives intact with about 2x faster extraction.",
-    nodes: ["extract", "dedupe", "sql", "vector"],
-    links: ["extract-sql", "dedupe-vector"],
-  },
-  {
-    title: "Multi-signal retrieval",
-    body: "Three retrieval signals, semantic, keyword, and entity, are scored in parallel and fused into one ranked result. Only the top matches enter the prompt.",
-    nodes: ["lookup", "sql", "vector", "entities", "entity"],
-    links: ["sql-lookup", "dedupe-vector", "entity-entities"],
-  },
-  {
-    title: "Temporal reasoning",
-    body: "Temporal reasoning reranks toward what's current and does its classification at write time, so the agent can tell what was true then from what is true now.",
-    nodes: ["extract", "lookup", "sql"],
-    links: ["extract-sql", "sql-lookup"],
-  },
-  {
-    title: "Memory decay",
-    body: "Recency ranking runs fire-and-forget after each response, so memories that stop being used lose rank without adding latency to the call.",
-    nodes: ["store", "lookup", "vector"],
-    links: ["dedupe-vector", "sql-lookup"],
-  },
-];
-
-const POSTS = [
-  { title: "Understanding Memory Benchmark For Production AI Agents", date: "Jun 5, 2026", tag: "Library", art: "bench" },
-  { title: "Introducing Temporal Reasoning in Negentro", date: "May 12, 2026", tag: "Product", art: "time" },
-  { title: "Introducing Memory Decay in Negentro", date: "May 8, 2026", tag: "Product", art: "decay" },
-  { title: "Introducing The Token-Efficient Memory Algorithm", date: "Apr 16, 2026", tag: "Research", art: "orb" },
-];
-
-// TODO: answers were collapsed in the capture — swap in the live answers.
 const FAQ = [
-  ["What is the best benchmark for AI agent memory?", "No single one. LoCoMo tests recall across multi-session conversations, LongMemEval tests long-horizon memory, and BEAM stresses retrieval at 1M and 10M tokens. Read together they give the clearest picture."],
-  ["How accurate is Negentro on LongMemEval?", "Negentro scores 94.4 on LongMemEval."],
-  ["What's the difference between LoCoMo and LongMemEval?", "LoCoMo covers single-hop, multi-hop, open-domain and temporal recall across multi-session conversations. LongMemEval targets memory over much longer interaction histories."],
-  ["Why is BEAM a harder benchmark than LoCoMo or LongMemEval?", "BEAM runs at 1M and 10M tokens of history, so retrieval has to find the right fact in far more noise. Scores are 64.1 at 1M and 48.6 at 10M."],
-  ["Is Negentro's evaluation framework open source?", "Yes. Dataset loaders, judge-model config, and the exact run configs behind every number on this page are on GitHub."],
-  ["How does Negentro achieve high accuracy with fewer tokens?", "Three retrieval signals are scored in parallel and fused, and only the top matches enter the prompt. That keeps each call near 7,000 tokens instead of 25,000+."],
-  ["What is temporal reasoning in AI agent memory?", "Knowing when a fact was true and whether it still is. Negentro classifies this at write time and reranks retrieval toward what's current."],
-  ["How is Negentro's memory algorithm different from RAG?", "RAG retrieves document chunks. Negentro extracts facts, never overwrites them, links entities across mentions, and retrieves with semantic, keyword and entity signals together."],
-];
+	[
+		"Which benchmark matters most for long-term memory?",
+		"No single one. BEAM is the only public benchmark at one and ten million tokens of conversation, so it tests memory at the scale long-running agents reach. LongMemEval-S and LoCoMo test recall over shorter histories, ConvoMem tests the answer pipeline on short histories, and xAFS asks questions over personal files.",
+	],
+	[
+		"How does PiyAPI score on BEAM?",
+		"Under mem0's published protocol, PiyAPI with Claude Sonnet 5.5 as reader passes 84.1% of BEAM-1M and 80.5% of BEAM-10M questions; mem0 reports 70.1% and 50.5% with gpt-5. Counting answers longer than mem0's 4,096-token budget as failed, PiyAPI passes 81.1% and 76.5%.",
+	],
+	[
+		"Is the BEAM lead the memory or the model?",
+		"We tested it. past.dev published the items its memory retrieved for every BEAM question, the retrieval behind the benchmark's top published score (85.0). With Claude Haiku 5.5 reading and judging both sides and the prompt held equal, PiyAPI's memory passed 397 of 500 held-out BEAM-1M questions against 359 (rubric +5.7 points, 95% CI +3.1 to +8.1). Against mem0 the readers still differ, Claude for PiyAPI and gpt-5 for mem0; a run with gpt-5 reading PiyAPI's released contexts is under way.",
+	],
+	[
+		"How many tokens does PiyAPI save?",
+		"On 120 LongMemEval-S questions a full history is 167,947 Claude tokens and PiyAPI's context 4,513: 97.3% fewer, never less than 96.1%. Without a warm prompt cache the model bill per 1,000 questions falls from $678 to $24.30 on Claude Opus 5.5, from $338 to $11.30 on Sonnet 5.5 and from $85.30 to $0.69 on Haiku 5.5. Caching narrows the gap to 5–28× at ten questions per cached history, and PiyAPI's own running costs are not included.",
+	],
+	[
+		"Which models read and judged the answers?",
+		"On BEAM, Claude Sonnet 5.5 and Claude Haiku 5.5 read PiyAPI's context and Claude Haiku 5.5 judged with mem0's prompts; mem0's published run used gpt-5 for both. Even the smaller Haiku passes more questions than mem0 with gpt-5 (78.9% and 74.0%). A run with gpt-5 reading PiyAPI's released contexts is under way, so the two memories can also be compared with one reader. LongMemEval used gpt-5-mini and the official judge; xAFS was judged strictly by Claude Opus 5.5.",
+	],
+	[
+		"How accurate is PiyAPI on LongMemEval?",
+		"457 of 500 (91.4%) on LongMemEval-S, graded by the official judge, from one gpt-5-mini read of a 3.8k-token context. Mastra's Observational Memory answers 468 with the same reader and judge at about 30k tokens; the 11-question difference is within what re-judging alone moves.",
+	],
+	[
+		"Why score LoCoMo on 1,441 questions?",
+		"An independent audit found 99 of LoCoMo's 1,540 gold answers wrong, which caps a truthful system near 93.6%. On the 1,441 questions with correct answers, PiyAPI answers 95.0% as shipped and 96.0% with deeper retrieval; mem0's own answers score 93.3%. On the full key PiyAPI scores 93.2% and 94.4% against 91.6%.",
+	],
+	[
+		"Do these results use answer hints?",
+		"No. No reader sees BEAM's ability labels, rubrics or answer fields. Some published BEAM scores pass those fields to the answering model; with the same reader and contexts, they alone raised our own BEAM-10M score from 45.9 to 75.4.",
+	],
+	[
+		"What is still being measured?",
+		"One reader for both systems on BEAM, one judge from a third model family for both systems on LoCoMo and BEAM, repeated runs with no-memory and full-history baselines, and latency on hosted servers. Section 7 of the report has the details.",
+	],
+	[
+		"Where can I read the full method?",
+		"In the report: every number with its basis, the practices that make published memory scores hard to compare, and what is still being measured.",
+	],
+]
 
-const FOOTER = {
-  Developers: ["Developer Docs", "API Reference", "MCP Integration", "OpenMemory", "Gateway", "CLI", "Trust Center", "Status"],
-  Product: ["Research", "Blog", "Library", "Guide", "Integrations", "Release notes", "GitHub"],
-};
-
+/* =================================================================== */
+/*  Hooks                                                              */
+/* =================================================================== */
 const prefersReduced = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	typeof window !== "undefined" &&
+	window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 function useInView(threshold = 0.3) {
-  const ref = useRef(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold]);
-  return [ref, seen];
+	const ref = useRef(null)
+	const [seen, setSeen] = useState(false)
+	useEffect(() => {
+		const el = ref.current
+		if (!el) return
+		const io = new IntersectionObserver(
+			([e]) => e.isIntersecting && setSeen(true),
+			{ threshold },
+		)
+		io.observe(el)
+		return () => io.disconnect()
+	}, [threshold])
+	return [ref, seen]
 }
 
 // Seeded random so the 3D forms are identical on every load
 function rng(seed) {
-  return () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
+	let state = seed
+	return () => {
+		state = (state * 16807) % 2147483647
+		return (state - 1) / 2147483646
+	}
 }
 
 /**
@@ -163,843 +438,1113 @@ function rng(seed) {
  * setup(scene, camera) -> update(time, mouse, camera)
  */
 function useThree(setup) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    } catch {
-      return; // no WebGL: section still reads fine without it
-    }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    el.appendChild(renderer.domElement);
+	const ref = useRef(null)
+	useEffect(() => {
+		const el = ref.current
+		if (!el) return
+		let renderer: THREE.WebGLRenderer
+		try {
+			renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+		} catch {
+			return // no WebGL: section still reads fine without it
+		}
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+		renderer.outputColorSpace = THREE.SRGBColorSpace
+		el.appendChild(renderer.domElement)
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-    const update = setup(scene, camera);
-    const mouse = { x: 0, y: 0 };
-    const reduced = prefersReduced();
+		const scene = new THREE.Scene()
+		const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100)
+		const update = setup(scene, camera)
+		const mouse = { x: 0, y: 0 }
+		const reduced = prefersReduced()
 
-    const resize = () => {
-      const { width, height } = el.getBoundingClientRect();
-      renderer.setSize(width, height, false);
-      camera.aspect = width / Math.max(height, 1);
-      camera.updateProjectionMatrix();
-      if (reduced) frame(1e4);
-    };
-    const onMove = (e) => {
-      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
-    };
+		const resize = () => {
+			const { width, height } = el.getBoundingClientRect()
+			renderer.setSize(width, height, false)
+			camera.aspect = width / Math.max(height, 1)
+			camera.updateProjectionMatrix()
+			if (reduced) frame(1e4)
+		}
+		const onMove = (e) => {
+			mouse.x = (e.clientX / window.innerWidth) * 2 - 1
+			mouse.y = (e.clientY / window.innerHeight) * 2 - 1
+		}
 
-    let raf = 0, visible = true, t0 = null;
-    const frame = (now) => {
-      if (t0 === null) t0 = now;
-      update(reduced ? 1e4 : (now - t0) / 1000, mouse, camera);
-      renderer.render(scene, camera);
-    };
-    const loop = (now) => {
-      frame(now);
-      if (visible && !reduced) raf = requestAnimationFrame(loop);
-    };
+		let raf = 0
+		let visible = true
+		let t0 = null
+		const frame = (now) => {
+			if (t0 === null) t0 = now
+			update(reduced ? 1e4 : (now - t0) / 1000, mouse, camera)
+			renderer.render(scene, camera)
+		}
+		const loop = (now) => {
+			frame(now)
+			if (visible && !reduced) raf = requestAnimationFrame(loop)
+		}
 
-    const ro = new ResizeObserver(resize);
-    ro.observe(el);
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      cancelAnimationFrame(raf);
-      if (visible && !reduced) raf = requestAnimationFrame(loop);
-    });
-    io.observe(el);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    resize();
-    raf = requestAnimationFrame(loop);
+		const ro = new ResizeObserver(resize)
+		ro.observe(el)
+		const io = new IntersectionObserver(([e]) => {
+			visible = e.isIntersecting
+			cancelAnimationFrame(raf)
+			if (visible && !reduced) raf = requestAnimationFrame(loop)
+		})
+		io.observe(el)
+		window.addEventListener("pointermove", onMove, { passive: true })
+		resize()
+		raf = requestAnimationFrame(loop)
 
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
-      window.removeEventListener("pointermove", onMove);
-      scene.traverse((o) => {
-        o.geometry?.dispose();
-        o.material?.dispose?.();
-      });
-      renderer.dispose();
-      renderer.domElement.remove();
-    };
-  }, [setup]);
-  return ref;
-}
-
-/**
- * Lays capsule "dashes" along horizontal rings — the Negentro logomark in 3D.
- * rings: [{ y, r }]. Each ring is split into dashes of varied length, with a
- * seam gap whose angle drifts ring by ring (the offset in the logomark).
- */
-function dashField(rings, { seed = 7, thick = 0.034, minL = 0.16, maxL = 0.62, gap = [0.07, 0.16], seam = 0.5 } = {}) {
-  const rand = rng(seed);
-  const out = [];
-  rings.forEach(({ y, r }, ri) => {
-    if (r < 0.05) return;
-    const seamA = Math.PI * 0.5 + Math.sin(ri * 0.55) * 0.55;
-    let a = rand() * 0.4;
-    while (a < Math.PI * 2 - 0.05) {
-      const len = minL + rand() * (maxL - minL);
-      const span = Math.min(len / r, 0.9);
-      const mid = a + span / 2;
-      const nearSeam =
-        Math.abs(Math.atan2(Math.sin(mid - seamA), Math.cos(mid - seamA))) < seam / 2 ||
-        Math.abs(Math.atan2(Math.sin(mid - seamA - Math.PI), Math.cos(mid - seamA - Math.PI))) < seam / 2;
-      if (!nearSeam && a + span < Math.PI * 2) {
-        const chord = 2 * r * Math.sin(span / 2);
-        out.push({ ri, y, r, a: mid, len: Math.max(chord - thick * 2, 0.02) });
-      }
-      a += span + (gap[0] + rand() * (gap[1] - gap[0])) / r;
-    }
-  });
-  return out;
-}
-
-function makeDashMesh(dashes, colorFor, { thick = 0.034, roughness = 0.42, metalness = 0.05, emissive = 0x000000 } = {}) {
-  const geo = new THREE.CapsuleGeometry(thick, 1, 4, 10);
-  geo.rotateZ(Math.PI / 2); // along X
-  const mat = new THREE.MeshStandardMaterial({ roughness, metalness, emissive });
-  const mesh = new THREE.InstancedMesh(geo, mat, dashes.length);
-  mesh.frustumCulled = false; // instances animate in from off-screen; cached bounds would cull them
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-  const e = new THREE.Euler();
-  dashes.forEach((d, i) => {
-    d.pos = new THREE.Vector3(Math.cos(d.a) * d.r, d.y, Math.sin(d.a) * d.r);
-    d.rotY = -(d.a + Math.PI / 2);
-    q.setFromEuler(e.set(0, d.rotY, 0));
-    s.set(d.len, 1, 1);
-    m.compose(p.copy(d.pos), q, s);
-    mesh.setMatrixAt(i, m);
-    mesh.setColorAt(i, colorFor(d));
-  });
-  return mesh;
+		return () => {
+			cancelAnimationFrame(raf)
+			ro.disconnect()
+			io.disconnect()
+			window.removeEventListener("pointermove", onMove)
+			scene.traverse((o) => {
+				o.geometry?.dispose()
+				o.material?.dispose?.()
+			})
+			renderer.dispose()
+			renderer.domElement.remove()
+		}
+	}, [setup])
+	return ref
 }
 
 /* =================================================================== */
-/*  3D scenes                                                          */
+/*  3D hero                                                            */
 /* =================================================================== */
-const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeOut = (x) => 1 - (1 - x) ** 3
 
 // Negentro logomark, traced from the brand guide.
 // One row per dash: [x0, x1, y, halfThickness], normalized so the mark's radius is 1 (y points down).
 const LOGOMARK = [
-  [-0.3317, 0.5346, -0.8079, 0.0453],
-  [-0.6587, -0.2076, -0.6897, 0.0465],
-  [-0.0549, 0.7637, -0.5752, 0.0465],
-  [-0.8687, 0.0095, -0.4618, 0.0453],
-  [0.0859, 0.9308, -0.3425, 0.0453],
-  [-0.9761, -0.1098, -0.2279, 0.0453],
-  [0.1456, 1.0, -0.1158, 0.0453],
-  [-1.0, -0.1384, 0.0, 0.0489],
-  [0.1456, 1.0, 0.1169, 0.0465],
-  [-0.9761, -0.1098, 0.2303, 0.0453],
-  [0.0859, 0.9308, 0.3437, 0.0465],
-  [-0.8687, 0.0095, 0.4642, 0.0453],
-  [-0.0549, 0.7637, 0.5764, 0.0453],
-  [-0.6587, -0.2053, 0.6897, 0.0442],
-  [-0.3317, 0.5346, 0.8055, 0.0477]
-];
+	[-0.3317, 0.5346, -0.8079, 0.0453],
+	[-0.6587, -0.2076, -0.6897, 0.0465],
+	[-0.0549, 0.7637, -0.5752, 0.0465],
+	[-0.8687, 0.0095, -0.4618, 0.0453],
+	[0.0859, 0.9308, -0.3425, 0.0453],
+	[-0.9761, -0.1098, -0.2279, 0.0453],
+	[0.1456, 1.0, -0.1158, 0.0453],
+	[-1.0, -0.1384, 0.0, 0.0489],
+	[0.1456, 1.0, 0.1169, 0.0465],
+	[-0.9761, -0.1098, 0.2303, 0.0453],
+	[0.0859, 0.9308, 0.3437, 0.0465],
+	[-0.8687, 0.0095, 0.4642, 0.0453],
+	[-0.0549, 0.7637, 0.5764, 0.0453],
+	[-0.6587, -0.2053, 0.6897, 0.0442],
+	[-0.3317, 0.5346, 0.8055, 0.0477],
+]
 
 // Hero: the logomark as a real globe. Every dash is a tube bent along a latitude of a sphere,
 // so the front view matches the logo exactly; the back hemisphere carries a mirrored copy.
 class LatitudeArc extends THREE.Curve {
-  constructor(r, y, a0, a1) { super(); this.r = r; this.y = y; this.a0 = a0; this.a1 = a1; }
-  getPoint(t, target = new THREE.Vector3()) {
-    const a = this.a0 + (this.a1 - this.a0) * t;
-    return target.set(Math.sin(a) * this.r, this.y, Math.cos(a) * this.r);
-  }
+	constructor(r, y, a0, a1) {
+		super()
+		this.r = r
+		this.y = y
+		this.a0 = a0
+		this.a1 = a1
+	}
+	getPoint(t, target = new THREE.Vector3()) {
+		const a = this.a0 + (this.a1 - this.a0) * t
+		return target.set(Math.sin(a) * this.r, this.y, Math.cos(a) * this.r)
+	}
 }
 
 function heroScene(scene, camera) {
-  camera.position.set(0, 0, 9.8);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d3ff, 1.4));
-  const key = new THREE.DirectionalLight(0xffffff, 2.8);
-  key.position.set(3, 5, 6);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(C.lavender, 1.6);
-  rim.position.set(-6, -1, -4);
-  scene.add(rim);
+	camera.position.set(0, 0, 9.8)
+	scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d3ff, 1.4))
+	const key = new THREE.DirectionalLight(0xffffff, 2.8)
+	key.position.set(3, 5, 6)
+	scene.add(key)
+	const rim = new THREE.DirectionalLight(C.lavender, 1.6)
+	rim.position.set(-6, -1, -4)
+	scene.add(rim)
 
-  const S = 2.2; // globe radius
-  // depth fog in the hero's background: the far side of the globe fades cleanly into white
-  scene.fog = new THREE.Fog(0xffffff, 8.2, 13.2);
-  const top = new THREE.Color(C.lavender), mid = new THREE.Color(C.gayo), bot = new THREE.Color(C.indigo);
-  const rand = rng(7);
-  const globe = new THREE.Group();
-  scene.add(globe);
-  const capGeo = new THREE.SphereGeometry(1, 16, 12);
+	const S = 2.2 // globe radius
+	// depth fog in the hero's background: the far side of the globe fades cleanly into white
+	scene.fog = new THREE.Fog(0xffffff, 8.2, 13.2)
+	const top = new THREE.Color(C.lavender)
+	const mid = new THREE.Color(C.gayo)
+	const bot = new THREE.Color(C.indigo)
+	const rand = rng(7)
+	const globe = new THREE.Group()
+	scene.add(globe)
+	const capGeo = new THREE.SphereGeometry(1, 16, 12)
 
-  const dashes = [];
-  [0, Math.PI].forEach((turn, back) => {
-    LOGOMARK.forEach(([x0, x1, yn, hn], i) => {
-      const y = -yn * S;
-      const r = Math.sqrt(Math.max(1 - yn * yn, 0.0001)) * S; // ring radius at this latitude
-      const thick = hn * S;
-      // front-view x -> angle on the ring (clamped at the silhouette)
-      const ang = (x) => Math.asin(Math.max(-1, Math.min(1, (x * S) / r)));
-      const a0 = ang(x0 + hn) , a1 = ang(x1 - hn);
-      const k = (yn + 1) / 2;
-      const color = k < 0.5 ? top.clone().lerp(mid, k * 2) : mid.clone().lerp(bot, (k - 0.5) * 2);
-      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.08 });
-      const arc = new LatitudeArc(r, y, a0, a1);
-      const g = new THREE.Group();
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(arc, 48, thick, 16, false), mat));
-      for (const t of [0, 1]) {
-        const cap = new THREE.Mesh(capGeo, mat);
-        cap.scale.setScalar(thick);
-        arc.getPoint(t, cap.position);
-        g.add(cap);
-      }
-      const holder = new THREE.Group(); // rotates the back copy to the far side
-      holder.rotation.y = turn;
-      holder.add(g);
-      globe.add(holder);
-      const side = (x0 + x1) / 2 < 0 ? -1 : 1;
-      const from = new THREE.Vector3(side * (7 + rand() * 4) * (back ? -1 : 1), (rand() - 0.5) * 0.8, 0);
-      g.position.copy(from);
-      g.visible = false;
-      dashes.push({ g, from, delay: 0.15 + i * 0.05 + back * 0.35 + (side > 0 ? 0.06 : 0) });
-    });
-  });
+	const dashes = []
+	;[0, Math.PI].forEach((turn, back) => {
+		LOGOMARK.forEach(([x0, x1, yn, hn], i) => {
+			const y = -yn * S
+			const r = Math.sqrt(Math.max(1 - yn * yn, 0.0001)) * S // ring radius at this latitude
+			const thick = hn * S
+			// front-view x -> angle on the ring (clamped at the silhouette)
+			const ang = (x) => Math.asin(Math.max(-1, Math.min(1, (x * S) / r)))
+			const a0 = ang(x0 + hn)
+			const a1 = ang(x1 - hn)
+			const k = (yn + 1) / 2
+			const color =
+				k < 0.5
+					? top.clone().lerp(mid, k * 2)
+					: mid.clone().lerp(bot, (k - 0.5) * 2)
+			const mat = new THREE.MeshStandardMaterial({
+				color,
+				roughness: 0.3,
+				metalness: 0.08,
+			})
+			const arc = new LatitudeArc(r, y, a0, a1)
+			const g = new THREE.Group()
+			g.add(
+				new THREE.Mesh(new THREE.TubeGeometry(arc, 48, thick, 16, false), mat),
+			)
+			for (const t of [0, 1]) {
+				const cap = new THREE.Mesh(capGeo, mat)
+				cap.scale.setScalar(thick)
+				arc.getPoint(t, cap.position)
+				g.add(cap)
+			}
+			const holder = new THREE.Group() // rotates the back copy to the far side
+			holder.rotation.y = turn
+			holder.add(g)
+			globe.add(holder)
+			const side = (x0 + x1) / 2 < 0 ? -1 : 1
+			const from = new THREE.Vector3(
+				side * (7 + rand() * 4) * (back ? -1 : 1),
+				(rand() - 0.5) * 0.8,
+				0,
+			)
+			g.position.copy(from)
+			g.visible = false
+			dashes.push({
+				g,
+				from,
+				delay: 0.15 + i * 0.05 + back * 0.35 + (side > 0 ? 0.06 : 0),
+			})
+		})
+	})
 
-  const tilt = { x: 0, y: 0 };
-  const zero = new THREE.Vector3();
+	const tilt = { x: 0, y: 0 }
+	const zero = new THREE.Vector3()
 
-  return (t, mouse, cam) => {
-    const wide = cam.aspect > 0.9;
-    globe.position.x = wide ? Math.min(0.35 * cam.aspect, 0.9) : 0;
-    globe.scale.setScalar(wide ? 1 : 0.92);
+	return (t, mouse, cam) => {
+		const wide = cam.aspect > 0.9
+		globe.position.x = wide ? Math.min(0.35 * cam.aspect, 0.9) : 0
+		globe.scale.setScalar(wide ? 1 : 0.92)
 
-    for (const d of dashes) {
-      const k = Math.min(Math.max((t - d.delay) / 1.2, 0), 1);
-      const v = easeOut(k);
-      d.g.visible = k > 0;
-      d.g.position.lerpVectors(d.from, zero, v);
-    }
+		for (const d of dashes) {
+			const k = Math.min(Math.max((t - d.delay) / 1.2, 0), 1)
+			const v = easeOut(k)
+			d.g.visible = k > 0
+			d.g.position.lerpVectors(d.from, zero, v)
+		}
 
-    // starts facing front so the logo reads, then turns slowly as a globe
-    const spin = Math.max(t - 2.2, 0) * 0.28;
-    tilt.x += (mouse.y * 0.2 - tilt.x) * 0.04;
-    tilt.y += (mouse.x * 0.4 - tilt.y) * 0.04;
-    globe.rotation.x = 0.08 + tilt.x;
-    globe.rotation.y = spin + tilt.y;
-  };
-}
-
-// Open-source block: a stack of rings, like a storage cylinder, in white on Gayo
-function cylinderScene(scene, camera) {
-  camera.position.set(0, 0.6, 8);
-  camera.lookAt(0, 0, 0);
-  scene.add(new THREE.HemisphereLight(0xffffff, C.indigo, 2.2));
-  const key = new THREE.DirectionalLight(0xffffff, 2);
-  key.position.set(2, 4, 5);
-  scene.add(key);
-
-  const N = 16;
-  const rings = Array.from({ length: N }, (_, i) => ({ y: -1.5 + (i / (N - 1)) * 3, r: 1.55 }));
-  const dashes = dashField(rings, { seed: 5, seam: 0.4, maxL: 0.75, thick: 0.04 });
-  const a = new THREE.Color(0xffffff), b = new THREE.Color(C.lavender);
-  const mesh = makeDashMesh(dashes, (d) => (d.ri % 3 === 0 ? b : a), { thick: 0.04 });
-  const group = new THREE.Group();
-  group.add(mesh);
-  group.rotation.x = 0.28;
-  scene.add(group);
-
-  return (t) => {
-    group.rotation.y = t * 0.18;
-    group.position.y = Math.sin(t * 0.7) * 0.06;
-  };
+		// starts facing front so the logo reads, then turns slowly as a globe
+		const spin = Math.max(t - 2.2, 0) * 0.28
+		tilt.x += (mouse.y * 0.2 - tilt.x) * 0.04
+		tilt.y += (mouse.x * 0.4 - tilt.y) * 0.04
+		globe.rotation.x = 0.08 + tilt.x
+		globe.rotation.y = spin + tilt.y
+	}
 }
 
 /* =================================================================== */
 /*  Small pieces                                                       */
 /* =================================================================== */
-function Mark({ size = 22 }) {
-  const rows = [
-    [5, 9], [2, 11], [1, 6, 9, 13], [0, 5, 8, 14], [0, 5, 9, 14], [1, 6, 8, 13], [2, 11], [5, 9],
-  ];
-  return (
-    <svg width={size} height={size} viewBox="0 0 15 15" aria-hidden="true">
-      {rows.map((r, i) =>
-        r.length === 2 ? (
-          <rect key={i} x={r[0]} y={i * 1.85 + 0.2} width={r[1] - r[0] + 1} height="1.1" rx="0.55" fill="currentColor" />
-        ) : (
-          <g key={i}>
-            <rect x={r[0]} y={i * 1.85 + 0.2} width={r[1] - r[0]} height="1.1" rx="0.55" fill="currentColor" />
-            <rect x={r[2]} y={i * 1.85 + 0.2} width={r[3] - r[2] + 1} height="1.1" rx="0.55" fill="currentColor" />
-          </g>
-        )
-      )}
-    </svg>
-  );
+const Arrow = () => (
+	<svg
+		className="rp-btn__dash"
+		viewBox="0 0 24 24"
+		width="16"
+		height="16"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth="2"
+		strokeLinecap="round"
+		strokeLinejoin="round"
+		aria-hidden="true"
+	>
+		<path d="M4 12h15M13 6l6 6-6 6" />
+	</svg>
+)
+
+/** A link, or a button when `onClick` is given without `href`. */
+function Btn({ kind = "primary", children, href, onClick, ...rest }) {
+	if (onClick && !href) {
+		return (
+			<button
+				type="button"
+				className={`rp-btn rp-btn--${kind}`}
+				onClick={onClick}
+				{...rest}
+			>
+				{children}
+				<Arrow />
+			</button>
+		)
+	}
+	return (
+		<a
+			className={`rp-btn rp-btn--${kind}`}
+			href={href}
+			onClick={onClick}
+			{...rest}
+		>
+			{children}
+			<Arrow />
+		</a>
+	)
 }
 
-function Logo() {
-  return (
-    <a href="/" className="rp-logo" aria-label="Negentro home">
-      <Mark size={24} />
-      <span>Negentro</span>
-    </a>
-  );
+const reportLink = { href: REPORT_PDF, target: "_blank", rel: "noopener" }
+
+/** A score drawn as a row of capsule dashes. */
+function DashMeter({ value, max = 100, count = 50, run = true, delay = 0 }) {
+	const filled = Math.round((value / max) * count)
+	return (
+		<div className="rp-meter" aria-hidden="true">
+			{Array.from({ length: count }, (_, i) => (
+				<i
+					// biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of identical dashes
+					key={i}
+					className={run && i < filled ? "is-on" : ""}
+					style={{ transitionDelay: run ? `${delay + i * 14}ms` : "0ms" }}
+				/>
+			))}
+		</div>
+	)
 }
 
-/** A score drawn as a row of capsule dashes, one dash per 2 points. */
-function DashMeter({ value, max = 100, count = 50, run = true, delay = 0, label }) {
-  const filled = Math.round((value / max) * count);
-  return (
-    <div className="rp-meter" role="img" aria-label={label ?? `${value} of ${max}`}>
-      {Array.from({ length: count }, (_, i) => (
-        <i
-          key={i}
-          className={run && i < filled ? "is-on" : ""}
-          style={{ transitionDelay: run ? `${delay + i * 14}ms` : "0ms" }}
-        />
-      ))}
-    </div>
-  );
+/** Ability rows: PiyAPI's meter, with the comparison system as a tick on the same scale. */
+function CategoryRows({ dive, run }) {
+	const cmp = dive.compare
+	return (
+		<div className="rp-dd__cats">
+			<div className="rp-cats__head">
+				<span>{cmp ? cmp.caption : dive.single.caption}</span>
+				{cmp && (
+					<span className="rp-cats__keys" aria-hidden="true">
+						<span>
+							<i className="rp-key rp-key--ours" />
+							{cmp.ours}
+						</span>
+						<span>
+							<i className="rp-key rp-key--theirs" />
+							{cmp.theirs}
+						</span>
+					</span>
+				)}
+			</div>
+			{dive.cats.map(([name, ours, theirs, of], i) => {
+				const o = (ours / of) * 100
+				const t = theirs == null ? null : (theirs / of) * 100
+				const label =
+					t == null
+						? `${name}: ${ours} of ${of}, ${o.toFixed(1)}%`
+						: `${name}: ${cmp.ours} ${ours} of ${of} (${o.toFixed(1)}%), ${cmp.theirs} ${theirs} of ${of} (${t.toFixed(1)}%)`
+				return (
+					<div
+						className={`rp-cat ${t == null ? "" : "rp-cat--cmp"}`}
+						key={name}
+						role="img"
+						aria-label={label}
+					>
+						<span className="rp-cat__name">{name}</span>
+						<div className="rp-meterwrap">
+							<DashMeter value={o} count={40} run={run} delay={i * 70} />
+							{t != null && <i className="rp-tick" style={{ left: `${t}%` }} />}
+						</div>
+						<span className="rp-num rp-cat__ours">{o.toFixed(1)}</span>
+						{t != null && (
+							<span className="rp-num rp-cat__theirs">{t.toFixed(1)}</span>
+						)}
+					</div>
+				)
+			})}
+		</div>
+	)
 }
 
-function Btn({ kind = "primary", children, href = "#", ...rest }) {
-  return (
-    <a className={`rp-btn rp-btn--${kind}`} href={href} {...rest}>
-      {children}
-      <svg className="rp-btn__dash" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
-    </a>
-  );
+/** Token comparison: horizontal bars from one baseline, PiyAPI in the accent color. */
+function TokenBars({ bars, run }) {
+	const max = Math.max(...bars.rows.map((r) => r[1]))
+	return (
+		<div className="rp-bars">
+			<p className="rp-cats__head">
+				<span>{bars.caption}</span>
+			</p>
+			{bars.rows.map(([label, value, shown, ours, sub], i) => (
+				<div
+					className={`rp-bar ${ours ? "is-ours" : ""}`}
+					key={label}
+					role="img"
+					aria-label={`${label}: ${shown} tokens, ${sub}`}
+				>
+					<div className="rp-bar__head">
+						<span>{label}</span>
+						<span className="rp-num">{shown}</span>
+					</div>
+					<div className="rp-bar__track">
+						<div
+							className="rp-bar__fill"
+							style={{
+								width: run ? `${Math.max((value / max) * 100, 1.2)}%` : "0%",
+								transitionDelay: `${120 + i * 110}ms`,
+							}}
+						/>
+					</div>
+					<p className="rp-bar__sub">{sub}</p>
+				</div>
+			))}
+		</div>
+	)
+}
+
+/* The report's cover: the logomark with four headline figures. */
+function ReportCover() {
+	const rows = 11
+	const figures = [
+		[BEAM.piyapi.m1.toFixed(1), "BEAM-1M"],
+		[BEAM.piyapi.m10.toFixed(1), "BEAM-10M"],
+		[LONGMEMEVAL.pct.toFixed(1), "LongMemEval-S"],
+		[LOCOMO.auditedPct.toFixed(1), "LoCoMo, correct key"],
+	]
+	return (
+		<svg
+			viewBox="0 0 640 360"
+			className="rp-cover rp-cover--gayo"
+			aria-hidden="true"
+		>
+			{Array.from({ length: rows }, (_, i) => {
+				const y = 60 + i * 22
+				const half =
+					Math.sqrt(
+						Math.max(
+							1 - ((i - (rows - 1) / 2) / ((rows - 1) / 2 + 0.6)) ** 2,
+							0,
+						),
+					) * 120
+				const seam = Math.sin(i * 0.7) * 22
+				return (
+					// biome-ignore lint/suspicious/noArrayIndexKey: fixed rows of the logomark
+					<g key={i}>
+						<rect
+							x={200 - half}
+							y={y}
+							width={Math.max(half + seam - 14, 10)}
+							height="10"
+							rx="5"
+							className="c-w"
+						/>
+						<rect
+							x={200 + seam + 6}
+							y={y}
+							width={Math.max(half - seam - 6, 10)}
+							height="10"
+							rx="5"
+							className="c-w2"
+						/>
+					</g>
+				)
+			})}
+			{figures.map(([value, name], i) => (
+				<g key={name} transform={`translate(400 ${78 + i * 58})`}>
+					<text className="c-big">{value}</text>
+					<text y="20" className="c-small">
+						{name}
+					</text>
+				</g>
+			))}
+		</svg>
+	)
 }
 
 /* =================================================================== */
 /*  Sections                                                           */
 /* =================================================================== */
-function Nav() {
-  const [open, setOpen] = useState(false);
-  return (
-    <header className="rp-nav">
-      <div className="rp-wrap rp-nav__in">
-        <Logo />
-        <nav id="rp-menu" className={`rp-nav__links ${open ? "is-open" : ""}`} aria-label="Main">
-          {NAV.map((n) => (
-            <a key={n} href="#">{n}</a>
-          ))}
-        </nav>
-        <div className="rp-nav__end">
-          <a className="rp-gh" href="#">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
-            Star <span>66,594</span>
-          </a>
-          <Btn>Get started</Btn>
-          <button className="rp-burger" aria-label="Menu" aria-controls="rp-menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <i /><i /><i />
-          </button>
-        </div>
-      </div>
-    </header>
-  );
+function Hero() {
+	const canvas = useThree(heroScene)
+	return (
+		<section className="rp-hero">
+			<div className="rp-hero__canvas" ref={canvas} aria-hidden="true" />
+			<div className="rp-wrap rp-hero__grid">
+				<div className="rp-hero__copy">
+					<p className="rp-crumb">
+						<span>Research</span>
+						<span aria-hidden="true">·</span>
+						<span>November 2026</span>
+					</p>
+					<h1 className="rp-display">PiyAPI benchmark results</h1>
+					<p className="rp-lede">
+						Five long-term memory benchmarks, measured without answer hints and
+						under each competitor's own protocol. The largest lead is at the
+						largest scale: BEAM, at one and ten million tokens of conversation.
+					</p>
+					<div className="rp-actions">
+						<Btn {...reportLink}>Read the full report</Btn>
+						<Btn kind="quiet" href="#results">
+							See the results
+						</Btn>
+					</div>
+				</div>
+			</div>
+			<div className="rp-wrap">
+				<Ledger />
+			</div>
+		</section>
+	)
 }
 
-function Hero() {
-  const canvas = useThree(heroScene);
-  return (
-    <section className="rp-hero">
-      <div className="rp-hero__canvas" ref={canvas} aria-hidden="true" />
-      <div className="rp-wrap rp-hero__grid">
-        <div className="rp-hero__copy">
-          <h1 className="rp-display">Benchmarking token efficient memory algorithm</h1>
-          <p className="rp-lede">
-            Benchmarked across LoCoMo, LongMemEval, and BEAM. Powered by single-pass hierarchical
-            extraction and multi-signal retrieval.
-          </p>
-          <div className="rp-actions">
-            <Btn>Get started</Btn>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+function Ledger() {
+	const [ref, seen] = useInView(0.3)
+	const scores = [
+		["BEAM-1M", BEAM.piyapi.m1],
+		["BEAM-10M", BEAM.piyapi.m10],
+		["LongMemEval-S", LONGMEMEVAL.pct],
+		["LoCoMo, correct key", LOCOMO.auditedPct],
+		["ConvoMem", CONVOMEM.pct],
+	]
+	const tokens = [
+		["PiyAPI", LONGMEMEVAL.tokensPerQuestion, "3.8k", true],
+		["Mastra", LONGMEMEVAL.mastraTokens, "about 30k", false],
+		["The whole history", LONGMEMEVAL.fullHistoryTokens, "104k", false],
+	]
+	return (
+		<div className="rp-ledger" ref={ref}>
+			<div className="rp-ledger__scores">
+				<p className="rp-ledger__title">PiyAPI's scores (%), no answer hints</p>
+				{scores.map(([name, v], i) => (
+					<div
+						className="rp-ledger__row"
+						key={name}
+						role="img"
+						aria-label={`${name}: ${v.toFixed(1)}%`}
+					>
+						<span className="rp-ledger__name">{name}</span>
+						<DashMeter value={v} count={50} run={seen} delay={i * 110} />
+						<span className="rp-num rp-ledger__val">{v.toFixed(1)}</span>
+					</div>
+				))}
+			</div>
+			<div className="rp-ledger__tokens">
+				<p className="rp-ledger__title">
+					Context per question on LongMemEval-S, same reader and judge
+				</p>
+				{tokens.map(([name, v, shown, ours], i) => (
+					<div
+						className={`rp-tok ${ours ? "is-ours" : ""}`}
+						key={name}
+						role="img"
+						aria-label={`${name}: ${shown} tokens`}
+					>
+						<div className="rp-tok__head">
+							<span>{name}</span>
+							<span className="rp-num">{shown}</span>
+						</div>
+						<div className="rp-tok__track">
+							<div
+								className="rp-tok__line"
+								style={{
+									width: seen
+										? `${Math.max((v / LONGMEMEVAL.fullHistoryTokens) * 100, 3)}%`
+										: "0%",
+									transitionDelay: `${300 + i * 150}ms`,
+								}}
+							/>
+						</div>
+					</div>
+				))}
+				<p className="rp-ledger__foot">
+					{LONGMEMEVAL.correct} of 500 correct for PiyAPI,{" "}
+					{LONGMEMEVAL.mastraCorrect} for Mastra.
+				</p>
+			</div>
+		</div>
+	)
+}
+
+function Glance() {
+	return (
+		<section className="rp-section" id="results" aria-labelledby="glance-title">
+			<div className="rp-wrap">
+				<header className="rp-head rp-head--split">
+					<h2 id="glance-title" className="rp-h2">
+						Results at a glance
+					</h2>
+					<p className="rp-sub">
+						Each number with what it is compared against and on what basis, as
+						in the report.
+					</p>
+				</header>
+				<div className="rp-glance">
+					<table>
+						<thead>
+							<tr>
+								<th scope="col">Benchmark</th>
+								<th scope="col">PiyAPI</th>
+								<th scope="col">Comparison</th>
+								<th scope="col">Basis of the comparison</th>
+							</tr>
+						</thead>
+						<tbody>
+							{GLANCE.map((r) => (
+								<tr key={r.name}>
+									<th scope="row">
+										<span className="rp-glance__name">{r.name}</span>
+										<span className="rp-glance__q">
+											{r.questions} questions
+										</span>
+									</th>
+									<td>
+										<span className="rp-num rp-glance__ours">{r.ours}</span>
+										<span className="rp-glance__note">{r.oursNote}</span>
+									</td>
+									<td>
+										<span className="rp-glance__theirs">{r.theirs}</span>
+										<span className="rp-glance__note">{r.theirsNote}</span>
+									</td>
+									<td className="rp-glance__basis">{r.basis}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+	)
 }
 
 function DeepDives() {
-  const [idx, setIdx] = useState(0);
-  const [ref, seen] = useInView(0.25);
-  const b = BENCHMARKS[idx];
-  return (
-    <section className="rp-section rp-section--aura" aria-labelledby="dd-title">
-      <div className="rp-wrap">
-        <header className="rp-head">
-          <h2 id="dd-title" className="rp-h2">Benchmark deep-dives</h2>
-          <p className="rp-sub">AI agent memory benchmark results across LoCoMo, LongMemEval, and BEAM.</p>
-        </header>
+	const [idx, setIdx] = useState(0)
+	const [ref, seen] = useInView(0.2)
+	const d = DIVES[idx]
+	return (
+		<section className="rp-section rp-section--aura" aria-labelledby="dd-title">
+			<div className="rp-wrap">
+				<header className="rp-head">
+					<h2 id="dd-title" className="rp-h2">
+						Benchmark deep dives
+					</h2>
+					<p className="rp-sub">
+						Ability by ability where the benchmark reports it, with the
+						comparison system on the same scale.
+					</p>
+				</header>
 
-        <div className="rp-dd" ref={ref}>
-          <div className="rp-dd__index" role="tablist" aria-label="Benchmarks">
-            {BENCHMARKS.map((x, i) => (
-              <button
-                key={x.name}
-                role="tab"
-                id={`dd-tab-${i}`}
-                aria-controls="dd-panel"
-                aria-selected={i === idx}
-                className={i === idx ? "is-active" : ""}
-                onClick={() => setIdx(i)}
-              >
-                <span>{x.name}</span>
-                <span className="rp-num">{x.score.toFixed(1)}</span>
-              </button>
-            ))}
-          </div>
+				<div className="rp-dd" ref={ref}>
+					<div className="rp-dd__index" role="tablist" aria-label="Benchmarks">
+						{DIVES.map((x, i) => (
+							<button
+								key={x.id}
+								type="button"
+								role="tab"
+								id={`dd-tab-${x.id}`}
+								aria-controls="dd-panel"
+								aria-selected={i === idx}
+								tabIndex={i === idx ? 0 : -1}
+								className={i === idx ? "is-active" : ""}
+								onClick={() => setIdx(i)}
+								onKeyDown={(e) => {
+									const step =
+										e.key === "ArrowDown" || e.key === "ArrowRight"
+											? 1
+											: e.key === "ArrowUp" || e.key === "ArrowLeft"
+												? -1
+												: 0
+									if (!step) return
+									e.preventDefault()
+									const next = (i + step + DIVES.length) % DIVES.length
+									setIdx(next)
+									document.getElementById(`dd-tab-${DIVES[next].id}`)?.focus()
+								}}
+							>
+								<span>{x.name}</span>
+								<span className="rp-num">{x.tab}</span>
+							</button>
+						))}
+					</div>
 
-          <div className="rp-dd__panel" id="dd-panel" role="tabpanel" aria-labelledby={`dd-tab-${idx}`} key={b.name}>
-            <div className="rp-dd__top">
-              <div>
-                <h3 className="rp-h3">{b.name}</h3>
-                {b.meta && <p className="rp-dd__meta">{b.meta}</p>}
-                {b.desc && <p className="rp-dd__desc">{b.desc}</p>}
-              </div>
-              <dl className="rp-dd__kpis">
-                <div>
-                  <dt>Negentro score</dt>
-                  <dd className="rp-num">{b.score.toFixed(1)}</dd>
-                </div>
-                {b.tokens && (
-                  <div>
-                    <dt>Mean tokens</dt>
-                    <dd className="rp-num">{b.tokens}</dd>
-                  </div>
-                )}
-              </dl>
-            </div>
+					<div
+						className="rp-dd__panel"
+						id="dd-panel"
+						role="tabpanel"
+						aria-labelledby={`dd-tab-${d.id}`}
+						key={d.id}
+					>
+						<div className="rp-dd__top">
+							<div>
+								<h3 className="rp-h3">{d.name}</h3>
+								<p className="rp-dd__meta">{d.meta}</p>
+								<p className="rp-dd__desc">{d.desc}</p>
+							</div>
+							<dl className="rp-dd__kpis">
+								{d.kpis.map(([label, value]) => (
+									<div key={label}>
+										<dt>{label}</dt>
+										<dd className="rp-num">{value}</dd>
+									</div>
+								))}
+							</dl>
+						</div>
 
-            {b.cats.length > 0 ? (
-              <div className="rp-dd__cats">
-                {b.cats.map(([n, v], i) => (
-                  <div className="rp-cat" key={n}>
-                    <span>{n}</span>
-                    <DashMeter value={v} count={40} run={seen} delay={i * 90} label={`${n}: ${v}`} />
-                    <span className="rp-num">{v}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="rp-dd__cats">
-                <div className="rp-cat">
-                  <span>Overall</span>
-                  <DashMeter value={b.score} count={40} run={seen} label={`${b.name}: ${b.score}`} />
-                  <span className="rp-num">{b.score.toFixed(1)}</span>
-                </div>
-              </div>
-            )}
-            <div className="rp-dd__foot">
-              {b.note && <p className="rp-dd__note">{b.note}</p>}
-              <Btn href="#" aria-label={`Read the full ${b.name} report`}>Read full report</Btn>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+						{d.bars ? (
+							<TokenBars bars={d.bars} run={seen} />
+						) : (
+							<CategoryRows dive={d} run={seen} />
+						)}
+
+						<div className="rp-dd__foot">
+							<p className="rp-dd__note">{d.note}</p>
+							<Btn
+								{...reportLink}
+								aria-label={`Read the full report, including ${d.name}`}
+							>
+								Read the full report
+							</Btn>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	)
 }
 
-function Why() {
-  return (
-    <section className="rp-section" aria-labelledby="why-title">
-      <div className="rp-wrap">
-        <header className="rp-head rp-head--split">
-          <h2 id="why-title" className="rp-h2">Why the numbers look this way?</h2>
-          <p className="rp-sub">Each score above traces back to a specific piece of the architecture, not just the model.</p>
-        </header>
-        <div className="rp-why">
-          {WHY.map((w) => (
-            <article className="rp-why__row" key={w.title}>
-              <h3 className="rp-why__title">{w.title}</h3>
-              <div className="rp-why__fig">
-                <span className="rp-num">{w.figure}</span>
-                <span>{w.figureNote}</span>
-              </div>
-              <p className="rp-why__body">{w.body}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+/* Memory against memory: BEAM v2.0 held-out comparison (src/data/benchmarks.ts BEAM_MVM). */
+const MVM_ROWS = {
+	compare: {
+		caption: "Questions passed, BEAM-1M conversations 3–27",
+		ours: "PiyAPI",
+		theirs: "past.dev",
+	},
+	cats: [
+		[
+			"All 500 questions",
+			BEAM_MVM.piyapi,
+			BEAM_MVM.pastdev,
+			BEAM_MVM.questions,
+		],
+		[
+			"Ordering and summaries, both at about 7.2k tokens",
+			BEAM_MVM.listingSameTokens.piyapi,
+			BEAM_MVM.listingSameTokens.pastdev,
+			BEAM_MVM.listingSameTokens.of,
+		],
+		[
+			"The other eight abilities",
+			BEAM_MVM.otherEight.piyapi,
+			BEAM_MVM.otherEight.pastdev,
+			BEAM_MVM.otherEight.of,
+		],
+	],
 }
 
-function Pipeline({ feature }) {
-  const lit = (id) => feature.nodes.includes(id);
-  const linkLit = (id) => feature.links.includes(id);
-  return (
-    <svg className="rp-pipe" viewBox="0 0 1000 440" role="img" aria-label={`Memory pipeline, highlighting ${feature.title}`}>
-      <defs>
-        <marker id="rp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M1 1 L9 5 L1 9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </marker>
-        <pattern id="rp-dots" width="20" height="20" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="1" className="rp-pipe__dot" />
-        </pattern>
-      </defs>
-      <rect width="1000" height="440" fill="url(#rp-dots)" />
-
-      {/* step arrows */}
-      {NODES.slice(0, -1).map((n, i) => (
-        <line key={n.id} x1={n.x + 178} y1="88" x2={NODES[i + 1].x - 8} y2="88" className="rp-pipe__step" markerEnd="url(#rp-arrow)" />
-      ))}
-
-      {/* storage connectors */}
-      {LINKS.map((l) => (
-        <path
-          key={l.id}
-          d={l.d}
-          className={`rp-pipe__link ${linkLit(l.id) ? "is-lit" : ""} ${l.back ? "is-back" : ""}`}
-          markerEnd="url(#rp-arrow)"
-        />
-      ))}
-
-      {/* process nodes */}
-      {NODES.map((n, i) => (
-        <g key={n.id} className={`rp-node ${lit(n.id) ? "is-lit" : ""}`} transform={`translate(${n.x} 50)`}>
-          <rect className="rp-node__box" width="178" height="76" rx="14" />
-          <text x="16" y="32" className="rp-node__label">{n.label}</text>
-          <text x="16" y="54" className="rp-node__sub">{n.sub}</text>
-          <text x="162" y="32" textAnchor="end" className="rp-node__step">{i + 1}</text>
-          {n.badge && (
-            <g transform="translate(16 -12)">
-              <rect width="66" height="22" rx="11" className="rp-node__badge" />
-              <text x="33" y="15" textAnchor="middle" className="rp-node__badgeText">{n.badge}</text>
-            </g>
-          )}
-        </g>
-      ))}
-
-      {/* storage */}
-      <rect x="90" y="270" width="820" height="150" rx="22" className="rp-pipe__store" />
-      <text x="500" y="404" textAnchor="middle" className="rp-pipe__storeLabel">Persistent storage</text>
-      {STORES.map((s) => (
-        <g key={s.id} className={`rp-node rp-node--db ${lit(s.id) ? "is-lit" : ""}`} transform={`translate(${s.x} 290)`}>
-          <rect className="rp-node__box" width="200" height="76" rx="14" />
-          <g transform="translate(16 22)" className="rp-node__icon">
-            <ellipse cx="12" cy="5" rx="10" ry="4" />
-            <path d="M2 5v20c0 2.2 4.5 4 10 4s10-1.8 10-4V5" />
-            <path d="M2 15c0 2.2 4.5 4 10 4s10-1.8 10-4" />
-          </g>
-          <text x="50" y="34" className="rp-node__label">{s.label}</text>
-          <text x="50" y="56" className="rp-node__sub">{s.sub}</text>
-        </g>
-      ))}
-    </svg>
-  );
+function MemoryVsMemory() {
+	const [ref, seen] = useInView(0.25)
+	return (
+		<section
+			className="rp-section"
+			id="memory-vs-memory"
+			aria-labelledby="mvm-title"
+		>
+			<div className="rp-wrap">
+				<header className="rp-head rp-head--split">
+					<h2 id="mvm-title" className="rp-h2">
+						Memory against memory
+					</h2>
+					<p className="rp-sub">
+						Is a lead the memory or the model? On BEAM we held the model fixed
+						and swapped only the memory.
+					</p>
+				</header>
+				<div className="rp-dd__panel" ref={ref}>
+					<div className="rp-dd__top">
+						<div>
+							<h3 className="rp-h3">PiyAPI against past.dev on BEAM-1M</h3>
+							<p className="rp-dd__meta">
+								500 held-out questions · Claude Haiku 5.5 reads and judges both
+								sides
+							</p>
+							<p className="rp-dd__desc">
+								past.dev published the exact items its memory retrieved for
+								every BEAM question, the retrieval behind the benchmark's top
+								published score ({BEAM_MVM.pastdevPublished.toFixed(1)}). That
+								allows a test the leaderboard cannot run: the reader, the prompt
+								and its per-question rules, the judge and the reading date all
+								held equal, so only what each memory retrieved differs.
+							</p>
+						</div>
+						<dl className="rp-dd__kpis">
+							<div>
+								<dt>PiyAPI passed</dt>
+								<dd className="rp-num">{BEAM_MVM.piyapi}</dd>
+							</div>
+							<div>
+								<dt>past.dev passed</dt>
+								<dd className="rp-num">{BEAM_MVM.pastdev}</dd>
+							</div>
+							<div>
+								<dt>Rubric lead, 95% CI</dt>
+								<dd className="rp-num">
+									+{BEAM_MVM.rubricDiff}{" "}
+									<span className="rp-kpi__ci">
+										+{BEAM_MVM.ciLow} to +{BEAM_MVM.ciHigh}
+									</span>
+								</dd>
+							</div>
+						</dl>
+					</div>
+					<CategoryRows dive={MVM_ROWS} run={seen} />
+					<div className="rp-dd__foot">
+						<p className="rp-dd__note">
+							The gain is retrieval, not context length: held to past.dev's
+							context size, PiyAPI still passes 65 of 100 ordering and summary
+							questions against 38. On the other eight abilities the two are
+							level. Under the annotation protocol behind past.dev's 85.0 the
+							two are level at best: {BEAM_MVM.annotationProtocol.exactPrompt}{" "}
+							with past.dev's exact prompt,{" "}
+							{BEAM_MVM.annotationProtocol.tunedPrompt} with one we tuned. One
+							run per cell, on conversations neither side's retrieval was
+							developed on in this work (study version 2.0, 27 October 2026).
+						</p>
+					</div>
+				</div>
+			</div>
+		</section>
+	)
 }
 
-function WhatsNew() {
-  const [active, setActive] = useState(0);
-  return (
-    <section className="rp-section" aria-labelledby="new-title">
-      <div className="rp-wrap">
-        <header className="rp-head">
-          <h2 id="new-title" className="rp-h2">What's new on Negentro?</h2>
-          <p className="rp-sub">
-            Four architecture changes to long-term memory for AI agents, hierarchical fact extraction,
-            multi-signal retrieval, and temporal reasoning working together.
-          </p>
-        </header>
-        <div className="rp-new">
-          <ul className="rp-new__list" role="tablist" aria-label="Architecture changes">
-            {FEATURES.map((f, i) => (
-              <li key={f.title}>
-                <button
-                  role="tab"
-                  aria-selected={i === active}
-                  className={`rp-feat ${i === active ? "is-active" : ""}`}
-                  onClick={() => setActive(i)}
-                >
-                  <span className="rp-feat__title">{f.title}</span>
-                  <span className="rp-feat__body">
-                    <span>
-                      {f.body}
-                      <a href="#" className="rp-link" tabIndex={i === active ? 0 : -1}>Read more</a>
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="rp-new__diagram">
-            <div className="rp-new__scroll">
-              <Pipeline feature={FEATURES[active]} />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+/* Token savings: the 21 October 2026 token study (src/data/benchmarks.ts TOKENS). */
+const TOKEN_BARS = {
+	caption: "Input tokens per question, exact Claude counts (shorter is better)",
+	rows: [
+		[
+			"PiyAPI context",
+			TOKENS.piyapi,
+			"4.5k",
+			true,
+			`${TOKENS.fewerPct}% fewer, and never less than ${TOKENS.minFewerPct}% on any question`,
+		],
+		[
+			"Full history",
+			TOKENS.fullHistory,
+			"168k",
+			false,
+			"every session of the user's history, sent whole",
+		],
+	],
 }
 
-/* Generative covers built from the same dash vocabulary */
-function Cover({ kind }) {
-  const r = rng(kind.length * 97);
-  if (kind === "bench") {
-    return (
-      <svg viewBox="0 0 400 240" className="rp-cover rp-cover--aura" aria-hidden="true">
-        {SCORES.map((s, i) => {
-          const y = 52 + i * 44;
-          const n = 24, on = Math.round((s.value / 100) * n);
-          return (
-            <g key={s.name}>
-              {Array.from({ length: n }, (_, k) => (
-                <rect key={k} x={40 + k * 13.5} y={y} width="9" height="9" rx="4.5" className={k < on ? "c-on" : "c-off"} />
-              ))}
-              <text x="370" y={y + 9} textAnchor="end" className="c-num">{s.value}</text>
-            </g>
-          );
-        })}
-      </svg>
-    );
-  }
-  if (kind === "time") {
-    return (
-      <svg viewBox="0 0 400 240" className="rp-cover rp-cover--lav" aria-hidden="true">
-        <line x1="30" y1="190" x2="370" y2="190" className="c-axis" />
-        {Array.from({ length: 12 }, (_, i) => {
-          const x = 40 + i * 28;
-          const h = 30 + r() * 100;
-          const op = 0.25 + (i / 11) * 0.75;
-          return (
-            <g key={i} opacity={op}>
-              {Array.from({ length: Math.floor(h / 14) }, (_, k) => (
-                <rect key={k} x={x} y={180 - k * 14 - 8} width="18" height="8" rx="4" className="c-on" />
-              ))}
-              <line x1={x + 9} y1="186" x2={x + 9} y2="196" className="c-axis" />
-            </g>
-          );
-        })}
-      </svg>
-    );
-  }
-  if (kind === "decay") {
-    return (
-      <svg viewBox="0 0 400 240" className="rp-cover rp-cover--aura" aria-hidden="true">
-        {Array.from({ length: 9 }, (_, row) =>
-          Array.from({ length: 7 }, (_, col) => {
-            const k = col / 6;
-            const w = 40 * (1 - k * 0.85);
-            return (
-              <rect key={`${row}-${col}`} x={36 + col * 48} y={36 + row * 20} width={w} height="8" rx="4" className="c-on" opacity={1 - k * 0.8} />
-            );
-          })
-        )}
-      </svg>
-    );
-  }
-  // orb: the logomark, large, with the four numbers
-  const rows = 11;
-  return (
-    <svg viewBox="0 0 640 360" className="rp-cover rp-cover--gayo" aria-hidden="true">
-      {Array.from({ length: rows }, (_, i) => {
-        const y = 60 + i * 22;
-        const half = Math.sqrt(Math.max(1 - Math.pow((i - (rows - 1) / 2) / ((rows - 1) / 2 + 0.6), 2), 0)) * 120;
-        const seam = Math.sin(i * 0.7) * 22;
-        return (
-          <g key={i}>
-            <rect x={200 - half} y={y} width={Math.max(half + seam - 14, 10)} height="10" rx="5" className="c-w" />
-            <rect x={200 + seam + 6} y={y} width={Math.max(half - seam - 6, 10)} height="10" rx="5" className="c-w2" />
-          </g>
-        );
-      })}
-      {SCORES.map((s, i) => (
-        <g key={s.name} transform={`translate(400 ${78 + i * 58})`}>
-          <text className="c-big">{s.value}</text>
-          <text y="20" className="c-small">{s.name}</text>
-        </g>
-      ))}
-    </svg>
-  );
+const COSTS = [
+	["Claude Opus 5.5", TOKENS.costCold.opus],
+	["Claude Sonnet 5.5", TOKENS.costCold.sonnet],
+	["Claude Haiku 5.5", TOKENS.costCold.haiku],
+]
+
+const usd = (v) =>
+	`$${v < 1 ? v.toFixed(2) : v >= 100 ? v.toFixed(0) : v.toFixed(2)}`
+
+function TokenSavings() {
+	const [ref, seen] = useInView(0.25)
+	const lowCorrect = Math.min(TOKENS.correct.haiku, TOKENS.correct.sonnet)
+	const highCorrect = Math.max(TOKENS.correct.opus, TOKENS.correct.sonnet)
+	return (
+		<section
+			className="rp-section rp-section--aura"
+			id="tokens"
+			aria-labelledby="tokens-title"
+		>
+			<div className="rp-wrap">
+				<header className="rp-head rp-head--split">
+					<h2 id="tokens-title" className="rp-h2">
+						Remember everything. <span className="rp-accent">Send 3%.</span>
+					</h2>
+					<p className="rp-sub">
+						Exact Claude token counts on {TOKENS.questions} LongMemEval-S
+						questions, with Claude Haiku, Sonnet and Opus 5.5 reading PiyAPI's
+						context.
+					</p>
+				</header>
+				<div className="rp-dd__panel" ref={ref}>
+					<dl className="rp-dd__kpis">
+						<div>
+							<dt>Fewer input tokens</dt>
+							<dd className="rp-num">{TOKENS.fewerPct}%</dd>
+						</div>
+						<div>
+							<dt>Lower model bill, no cache</dt>
+							<dd className="rp-num">
+								{TOKENS.costCold.opus.times}–{TOKENS.costCold.haiku.times}×
+							</dd>
+						</div>
+						<div>
+							<dt>Answered from PiyAPI's context</dt>
+							<dd className="rp-num">
+								{Math.round((lowCorrect / TOKENS.questions) * 100)}–
+								{Math.round((highCorrect / TOKENS.questions) * 100)}%
+							</dd>
+						</div>
+					</dl>
+					<TokenBars bars={TOKEN_BARS} run={seen} />
+					<div className="rp-cost">
+						<p className="rp-cats__head">
+							<span>
+								Model bill per 1,000 questions, list prices, no warm prompt
+								cache
+							</span>
+						</p>
+						<table>
+							<thead>
+								<tr>
+									<th scope="col">Reader</th>
+									<th scope="col">Full history</th>
+									<th scope="col">PiyAPI</th>
+									<th scope="col">Saving</th>
+								</tr>
+							</thead>
+							<tbody>
+								{COSTS.map(([model, c]) => (
+									<tr key={model}>
+										<th scope="row">{model}</th>
+										<td className="rp-num">{usd(c.full)}</td>
+										<td className="rp-num rp-cost__ours">{usd(c.piyapi)}</td>
+										<td>
+											<span className="rp-tag">{c.times}× less</span>
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+					<div className="rp-dd__foot">
+						<p className="rp-dd__note">
+							Token study of 21 October 2026, with a 4,000-unit context ceiling;
+							model bill only, PiyAPI's own running costs not included. On 30
+							paired questions Claude Haiku 5.5 answered {TOKENS.paired.piyapi}{" "}
+							from PiyAPI's context and {TOKENS.paired.full} from the full
+							history, a difference inside the study's margin. Prompt caching
+							narrows the saving: at ten questions per cached history it is{" "}
+							{TOKENS.tenPerCachedHistory.opus.toFixed(1)}× on Opus,{" "}
+							{TOKENS.tenPerCachedHistory.sonnet}× on Sonnet and{" "}
+							{TOKENS.tenPerCachedHistory.haiku}× on Haiku. In a small check,
+							Haiku answered in {TOKENS.latency.piyapi} s from PiyAPI's context
+							against {TOKENS.latency.full} s from the full history. On all 500
+							LongMemEval-S questions, the product path answers{" "}
+							{LONGMEMEVAL.pct}% from 3.8k tokens with gpt-5-mini and the
+							official judge.
+						</p>
+					</div>
+				</div>
+			</div>
+		</section>
+	)
 }
 
-function Library() {
-  // The algorithm post leads: it's the research this page reports on
-  const lead = POSTS.find((p) => p.art === "orb");
-  const others = POSTS.filter((p) => p !== lead);
-  return (
-    <section className="rp-section rp-section--aura" aria-labelledby="lib-title">
-      <div className="rp-wrap">
-        <header className="rp-head rp-head--split">
-          <h2 id="lib-title" className="rp-h2">Read the research</h2>
-          <a className="rp-link" href="#">All posts in the library</a>
-        </header>
-        <div className="rp-lib">
-          <a className="rp-post rp-post--lead" href="#">
-            <Cover kind={lead.art} />
-            <div className="rp-post__text">
-              <span className="rp-tag">{lead.tag}</span>
-              <h3>{lead.title}</h3>
-              <time>{lead.date}</time>
-            </div>
-          </a>
-          <div className="rp-lib__list">
-            {others.map((p) => (
-              <a className="rp-post rp-post--row" href="#" key={p.title}>
-                <Cover kind={p.art} />
-                <div className="rp-post__text">
-                  <span className="rp-tag">{p.tag}</span>
-                  <h3>{p.title}</h3>
-                  <time>{p.date}</time>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+function HowWeMeasure() {
+	return (
+		<section className="rp-section" aria-labelledby="measure-title">
+			<div className="rp-wrap">
+				<header className="rp-head rp-head--split">
+					<h2 id="measure-title" className="rp-h2">
+						How we measure
+					</h2>
+					<p className="rp-sub">
+						Published memory scores are rarely comparable. These four rules are
+						why ours are.
+					</p>
+				</header>
+				<div className="rp-why">
+					{MEASURE.map((w) => (
+						<article className="rp-why__row" key={w.title}>
+							<h3 className="rp-why__title">{w.title}</h3>
+							<div className="rp-why__fig">
+								<span className="rp-num">{w.figure}</span>
+								<span>{w.figureNote}</span>
+							</div>
+							<p className="rp-why__body">{w.body}</p>
+						</article>
+					))}
+				</div>
+			</div>
+		</section>
+	)
+}
+
+function HowItWorks() {
+	return (
+		<section
+			className="rp-section rp-section--aura"
+			aria-labelledby="how-title"
+		>
+			<div className="rp-wrap">
+				<header className="rp-head">
+					<h2 id="how-title" className="rp-h2">
+						How PiyAPI answered
+					</h2>
+					<p className="rp-sub">
+						The same path for every benchmark: store, search, build a short
+						dated context, answer.
+					</p>
+				</header>
+				<ol className="rp-steps">
+					{STEPS.map((s) => (
+						<li className="rp-step" key={s.n}>
+							<span className="rp-num rp-step__n">{s.n}</span>
+							<h3 className="rp-step__title">{s.title}</h3>
+							<p className="rp-step__body">{s.body}</p>
+						</li>
+					))}
+				</ol>
+			</div>
+		</section>
+	)
+}
+
+function Report() {
+	return (
+		<section className="rp-section" aria-labelledby="report-title">
+			<div className="rp-wrap">
+				<header className="rp-head rp-head--split">
+					<h2 id="report-title" className="rp-h2">
+						Read the report
+					</h2>
+					<a className="rp-link" {...reportLink}>
+						Open the PDF
+					</a>
+				</header>
+				<div className="rp-lib">
+					<a className="rp-post rp-post--lead" {...reportLink}>
+						<ReportCover />
+						<div className="rp-post__text">
+							<span className="rp-tag">
+								Report · PDF · {REPORT_PAGES} pages
+							</span>
+							<h3>PiyAPI benchmark results</h3>
+							<p className="rp-post__sub">
+								Five long-term memory benchmarks, measured without answer hints.
+							</p>
+							<time dateTime="2026-11">November 2026</time>
+							<span className="rp-link">Read more</span>
+						</div>
+					</a>
+					<div className="rp-toc">
+						<p className="rp-toc__title">Inside the report</p>
+						<ol>
+							{TOC.map((s, i) => (
+								<li key={s}>
+									<span className="rp-num">
+										{i === 0 ? "—" : String(i).padStart(2, "0")}
+									</span>
+									<span>{s}</span>
+								</li>
+							))}
+						</ol>
+					</div>
+				</div>
+			</div>
+		</section>
+	)
 }
 
 function Faq() {
-  const [open, setOpen] = useState(0);
-  return (
-    <section className="rp-section" aria-labelledby="faq-title">
-      <div className="rp-wrap rp-faq">
-        <h2 id="faq-title" className="rp-h2 rp-faq__title">Frequently asked questions</h2>
-        <div className="rp-faq__list">
-          {FAQ.map(([q, a], i) => {
-            const isOpen = open === i;
-            return (
-              <div className={`rp-faq__item ${isOpen ? "is-open" : ""}`} key={q}>
-                <h3>
-                  <button aria-expanded={isOpen} aria-controls={`faq-${i}`} onClick={() => setOpen(isOpen ? -1 : i)}>
-                    <span>{q}</span>
-                    <span className="rp-faq__sign" aria-hidden="true" />
-                  </button>
-                </h3>
-                <div className="rp-faq__a" id={`faq-${i}`} role="region">
-                  <p>{a}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
+	const [open, setOpen] = useState(0)
+	return (
+		<section
+			className="rp-section rp-section--aura"
+			aria-labelledby="faq-title"
+		>
+			<div className="rp-wrap rp-faq">
+				<h2 id="faq-title" className="rp-h2 rp-faq__title">
+					Frequently asked questions
+				</h2>
+				<div className="rp-faq__list">
+					{FAQ.map(([q, a], i) => {
+						const isOpen = open === i
+						return (
+							<div
+								className={`rp-faq__item ${isOpen ? "is-open" : ""}`}
+								key={q}
+							>
+								<h3>
+									<button
+										type="button"
+										aria-expanded={isOpen}
+										aria-controls={`faq-${i}`}
+										onClick={() => setOpen(isOpen ? -1 : i)}
+									>
+										<span>{q}</span>
+										<span className="rp-faq__sign" aria-hidden="true" />
+									</button>
+								</h3>
+								<section className="rp-faq__a" id={`faq-${i}`} aria-label={q}>
+									<p>{a}</p>
+								</section>
+							</div>
+						)
+					})}
+				</div>
+			</div>
+		</section>
+	)
 }
 
-function OpenSource() {
-  const canvas = useThree(cylinderScene);
-  return (
-    <section className="rp-section rp-section--tight" aria-labelledby="oss-title">
-      <div className="rp-wrap">
-        <div className="rp-oss">
-          <div className="rp-oss__copy">
-            <h2 id="oss-title" className="rp-h2">The full evaluation framework is open source</h2>
-            <p>
-              Every number on this page comes from a benchmark harness anyone can run, audit, or extend:
-              dataset loaders, judge-model config, and the exact run configs behind these results.
-            </p>
-            <Btn kind="white">View GitHub</Btn>
-          </div>
-          <div className="rp-oss__canvas" ref={canvas} aria-hidden="true" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Cta() {
-  return (
-    <section className="rp-cta" aria-labelledby="cta-title">
-      <div className="rp-wrap rp-cta__in">
-        <h2 id="cta-title" className="rp-cta__title">
-          Give your AI memory and <span className="rp-striped">personality</span>
-        </h2>
-        <div className="rp-actions">
-          <Btn>Get started</Btn>
-          <Btn kind="ink">See pricing</Btn>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="rp-footer">
-      <div className="rp-wrap">
-        <div className="rp-footer__top">
-          <div className="rp-footer__brand">
-            <Logo />
-            <p>Drop-in memory infrastructure for AI agents and apps. Context that persists. Built for production.</p>
-            <div className="rp-socials">
-              {[
-                ["X", "M4 4l16 16M20 4L4 20"],
-                ["LinkedIn", "M6 9v9M6 6v.01M10 18v-5a3 3 0 0 1 6 0v5M10 9v9"],
-                ["GitHub", "M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5a3 3 0 0 0-1-2.5c3 0 6-1.5 6-6a4.5 4.5 0 0 0-1.2-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.5 11.5 0 0 0-6 0C6.1 2.8 5.1 3.1 5.1 3.1a4.2 4.2 0 0 0-.1 3.2A4.5 4.5 0 0 0 3.8 9.5c0 4.5 3 6 6 6a3 3 0 0 0-1 2.5V22"],
-                ["Discord", "M8 12h.01M16 12h.01M7 17c-3 0-4-1-4-1 0-6 2-10 2-10s2-1.5 5-2l.5 1h3l.5-1c3 .5 5 2 5 2s2 4 2 10c0 0-1 1-4 1l-1-2"],
-                ["YouTube", "M3 8c0-2 1-3 3-3h12c2 0 3 1 3 3v8c0 2-1 3-3 3H6c-2 0-3-1-3-3zM10 9l5 3-5 3z"],
-              ].map(([n, d]) => (
-                <a key={n} href="#" aria-label={n}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-                </a>
-              ))}
-            </div>
-          </div>
-          <div className="rp-compliance">
-            <h4>Compliance</h4>
-            <ul>
-              {["HIPAA Ready", "SOC 2 Type I", "GDPR Ready"].map((c) => (
-                <li key={c}><Mark size={14} />{c}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="rp-footer__cols">
-          {Object.entries(FOOTER).map(([h, links]) => (
-            <div key={h}>
-              <h4>{h}</h4>
-              <ul>
-                {links.map((l) => (
-                  <li key={l}>
-                    <a href="#" aria-current={l === "Research" ? "page" : undefined}>{l}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div className="rp-footer__bottom">
-          <span>© 2026 Negentro</span>
-          <div>
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
+function Cta({ onOpenConsole }) {
+	return (
+		<section className="rp-cta" aria-labelledby="cta-title">
+			<div className="rp-wrap rp-cta__in">
+				<h2 id="cta-title" className="rp-cta__title">
+					Give your AI memory that holds{" "}
+					<span className="rp-striped">at scale</span>
+				</h2>
+				<div className="rp-actions">
+					{onOpenConsole ? (
+						<Btn onClick={onOpenConsole}>Try PiyAPI</Btn>
+					) : (
+						<Btn href="/">Try PiyAPI</Btn>
+					)}
+					<Btn kind="ink" href="/pricing">
+						See pricing
+					</Btn>
+				</div>
+			</div>
+		</section>
+	)
 }
 
 /* =================================================================== */
-export default function ResearchPage(props: any) {
-  return (
-    <div className="rp">
-      <style>{CSS}</style>
-      <main>
-        <Hero />
-        <DeepDives />
-        <Why />
-        <WhatsNew />
-        <Library />
-        <Faq />
-        <OpenSource />
-        <Cta />
-      </main>
-    </div>
-  );
+export default function ResearchPage({
+	onOpenConsole,
+}: {
+	onOpenConsole?: () => void
+	onNavigateBlog?: () => void
+}) {
+	// Deep links from the homepage cards (/research#tokens, /research#memory-vs-memory)
+	useEffect(() => {
+		const id = window.location.hash.slice(1)
+		if (!id) return
+		const timer = setTimeout(
+			() => document.getElementById(id)?.scrollIntoView({ block: "start" }),
+			400,
+		)
+		return () => clearTimeout(timer)
+	}, [])
+
+	return (
+		<div className="rp">
+			<style>{CSS}</style>
+			<main>
+				<Hero />
+				<Glance />
+				<DeepDives />
+				<MemoryVsMemory />
+				<TokenSavings />
+				<HowWeMeasure />
+				<HowItWorks />
+				<Report />
+				<Faq />
+				<Cta onOpenConsole={onOpenConsole} />
+			</main>
+		</div>
+	)
 }
 
 /* =================================================================== */
@@ -1026,6 +1571,7 @@ const CSS = `
   --rule: #e6e2f6;
   --track: #ebe6fb;           /* empty dash */
   --gayo-tint: #f1eeff;
+  --other: #7c8096;           /* comparison systems: 3.9:1 on white, 3.2:1 on the track */
 
   /* type */
   --display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
@@ -1042,8 +1588,6 @@ const CSS = `
   --t-37: 2.369rem;
   --t-50: 3.157rem;
 
-  --wrap: 1456px;
-  --gutter: clamp(16px, 4vw, 40px);
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
 
   background: var(--white);
@@ -1055,13 +1599,12 @@ const CSS = `
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
-  scroll-behavior: smooth;
 }
 .rp *, .rp *::before, .rp *::after { box-sizing: border-box; }
 :where(.rp) :where(a) { color: inherit; text-decoration: none; }
 :where(.rp) :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
-:where(.rp) :where(h1, h2, h3, h4, p, ul, dl, dd) { margin: 0; padding: 0; }
-:where(.rp) :where(ul) { list-style: none; }
+:where(.rp) :where(h1, h2, h3, h4, p, ul, ol, dl, dd) { margin: 0; padding: 0; }
+:where(.rp) :where(ul, ol) { list-style: none; }
 .rp :focus-visible { outline: 2px solid var(--gayo); outline-offset: 3px; border-radius: 6px; }
 .rp ::selection { background: var(--lavender); color: var(--ink); }
 
@@ -1073,36 +1616,11 @@ const CSS = `
   padding-left: 1rem;
   padding-right: 1rem;
 }
-@media (min-width: 640px) {
-  .rp-wrap {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-}
-@media (min-width: 768px) {
-  .rp-wrap {
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
-}
-@media (min-width: 1024px) {
-  .rp-wrap {
-    padding-left: 3rem;
-    padding-right: 3rem;
-  }
-}
-@media (min-width: 1280px) {
-  .rp-wrap {
-    padding-left: 4rem;
-    padding-right: 4rem;
-  }
-}
-@media (min-width: 1536px) {
-  .rp-wrap {
-    padding-left: 4.5rem;
-    padding-right: 4.5rem;
-  }
-}
+@media (min-width: 640px) { .rp-wrap { padding-left: 1.5rem; padding-right: 1.5rem; } }
+@media (min-width: 768px) { .rp-wrap { padding-left: 2rem; padding-right: 2rem; } }
+@media (min-width: 1024px) { .rp-wrap { padding-left: 3rem; padding-right: 3rem; } }
+@media (min-width: 1280px) { .rp-wrap { padding-left: 4rem; padding-right: 4rem; } }
+@media (min-width: 1536px) { .rp-wrap { padding-left: 4.5rem; padding-right: 4.5rem; } }
 .rp-num { font-family: var(--mono); font-feature-settings: "tnum"; letter-spacing: -0.01em; }
 
 /* ---------- type ---------- */
@@ -1131,7 +1649,7 @@ const CSS = `
   letter-spacing: -0.03em;
 }
 .rp-sub { color: var(--ink-3); max-width: 52ch; font-size: var(--t-16); }
-.rp-lede { color: var(--ink-2); font-size: var(--t-18); line-height: 1.6; max-width: 44ch; }
+.rp-lede { color: var(--ink-2); font-size: var(--t-18); line-height: 1.6; max-width: 46ch; }
 
 /* ---------- buttons ---------- */
 .rp-btn {
@@ -1151,50 +1669,19 @@ const CSS = `
 .rp-btn--quiet:hover { box-shadow: inset 0 0 0 1px var(--gayo); }
 .rp-btn--ink { --bg: var(--ink); }
 .rp-btn--ink:hover { --bg: #1d2030; }
-.rp-btn--white { --bg: #fff; --fg: var(--gayo); --dash: var(--gayo); }
-.rp-btn--white:hover { --bg: var(--surface); }
 .rp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .rp-link { display: inline-flex; align-items: center; gap: 10px; color: var(--gayo) !important; font-size: var(--t-14); font-weight: 400; }
 .rp-link::after { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform .25s var(--ease); }
 .rp-link:hover::after { transform: translateX(3px); }
 
-/* ---------- nav ---------- */
-.rp-nav {
-  position: sticky; top: 0; z-index: 40;
-  background: rgba(255,255,255,.82);
-  backdrop-filter: saturate(160%) blur(16px);
-  -webkit-backdrop-filter: saturate(160%) blur(16px);
-  border-bottom: 1px solid var(--rule);
-}
-.rp-nav__in { height: 68px; display: flex; align-items: center; gap: 32px; }
-.rp-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--gayo); }
-.rp-logo span { font-family: var(--display); font-size: 1.4rem; letter-spacing: -0.04em; color: var(--ink); font-weight: 400; }
-.rp-nav__links { display: flex; gap: 28px; margin-right: auto; font-size: var(--t-14); font-weight: 400; }
-.rp-nav__links a { color: var(--ink-2); transition: color .2s; }
-.rp-nav__links a:hover { color: var(--gayo); }
-.rp-nav__end { display: flex; align-items: center; gap: 10px; }
-.rp-nav__end .rp-btn { height: 40px; padding: 0 18px; }
-.rp-gh { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--rule); font-size: var(--t-14); font-weight: 400; }
-.rp-gh span { font-family: var(--mono); color: var(--gayo); padding-left: 10px; border-left: 1px solid var(--rule); }
-.rp-burger { display: none; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rule); flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.rp-burger i { display: block; height: 2px; border-radius: 2px; background: var(--ink); }
-.rp-burger i:nth-child(1) { width: 16px; }
-.rp-burger i:nth-child(2) { width: 10px; margin-left: 6px; }
-.rp-burger i:nth-child(3) { width: 14px; margin-right: 2px; }
-
 /* ---------- hero ---------- */
-.rp-hero {
-  position: relative;
-  background: var(--white);
-  padding-bottom: 72px;
-}
+.rp-hero { position: relative; background: var(--white); padding-bottom: 72px; }
 .rp-hero__canvas { position: absolute; top: 0; right: 0; width: 58%; height: 720px; }
 .rp-hero__canvas canvas { display: block; width: 100% !important; height: 100% !important; }
 .rp-hero__grid { position: relative; min-height: 640px; display: flex; align-items: center; padding-top: 48px; padding-bottom: 40px; pointer-events: none; }
 .rp-hero__copy { pointer-events: auto; display: grid; gap: 28px; }
 .rp-crumb { display: flex; gap: 10px; font-size: var(--t-14); color: var(--ink-3); font-weight: 400; }
-.rp-crumb a { color: var(--gayo); }
 
 /* score ledger */
 .rp-ledger {
@@ -1204,12 +1691,13 @@ const CSS = `
   border: 1px solid var(--rule);
   border-radius: 28px;
 }
-.rp-ledger__scores { padding: 28px 32px; display: grid; gap: 14px; }
-.rp-ledger__row { display: grid; grid-template-columns: 112px 1fr 56px; align-items: center; gap: 20px; }
+.rp-ledger__scores { padding: 28px 32px; display: grid; gap: 14px; align-content: start; }
+.rp-ledger__row { display: grid; grid-template-columns: 150px 1fr 56px; align-items: center; gap: 20px; }
 .rp-ledger__name { font-size: var(--t-14); font-weight: 400; color: var(--ink-2); }
 .rp-ledger__val { font-size: var(--t-28); color: var(--gayo); text-align: right; line-height: 1; }
 .rp-ledger__tokens { padding: 28px 32px; border-left: 1px solid var(--rule); display: grid; align-content: center; gap: 18px; }
 .rp-ledger__title { font-family: var(--text); font-size: var(--t-14); font-weight: 400; color: var(--ink-3); }
+.rp-ledger__foot { font-size: var(--t-12); color: var(--ink-3); }
 .rp-tok__head { display: flex; justify-content: space-between; font-size: var(--t-14); font-weight: 400; margin-bottom: 8px; }
 .rp-tok__head .rp-num { font-size: var(--t-18); }
 .rp-tok__track { height: 8px; }
@@ -1217,24 +1705,36 @@ const CSS = `
   height: 8px; border-radius: 8px;
   background: repeating-linear-gradient(90deg, var(--ink-3) 0 18px, transparent 18px 23px);
   opacity: .45;
-  transition: width 1.4s var(--ease) .3s;
+  transition: width 1.4s var(--ease);
 }
-.rp-tok.is-ours .rp-tok__line { background: repeating-linear-gradient(90deg, var(--gayo) 0 18px, transparent 18px 23px); opacity: 1; }
+.rp-tok.is-ours .rp-tok__line { background: var(--gayo); opacity: 1; }
 .rp-tok.is-ours .rp-tok__head .rp-num { color: var(--gayo); }
 
-/* dash meter: one capsule per 2 points */
+/* dash meter: one capsule per 2 or 2.5 points */
 .rp-meter { display: flex; gap: 3px; align-items: center; min-width: 0; }
 .rp-meter i { flex: 1 1 0; min-width: 2px; height: 8px; border-radius: 8px; background: var(--track); transition: background .25s; }
 .rp-meter i.is-on { background: var(--gayo); }
 
 /* ---------- sections ---------- */
 .rp-section { scroll-margin-top: 100px; padding: clamp(80px, 11vw, 140px) 0; }
-.rp-section--aura { background: var(--aura); }
-.rp-section--tight { padding-top: 0; }
+.rp-section--aura { background: var(--surface); }
 .rp-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 5vw, 64px); max-width: 760px; }
 .rp-head--split { max-width: none; grid-template-columns: 1fr auto; align-items: end; gap: 24px 64px; }
-.rp-head--split .rp-h2 { max-width: 14ch; }
+.rp-head--split .rp-h2 { max-width: 16ch; }
 .rp-head--split .rp-sub { max-width: 40ch; }
+
+/* ---------- results at a glance ---------- */
+.rp-glance { overflow-x: auto; border: 1px solid var(--rule); border-radius: 28px; background: var(--white); }
+.rp-glance table { width: 100%; min-width: 860px; border-collapse: collapse; text-align: left; }
+.rp-glance thead th { padding: 18px 24px; font-size: var(--t-12); font-weight: 400; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid var(--rule); }
+.rp-glance tbody tr + tr > * { border-top: 1px solid var(--rule); }
+.rp-glance tbody th, .rp-glance tbody td { padding: 20px 24px; vertical-align: top; font-weight: 300; }
+.rp-glance__name { display: block; font-size: var(--t-16); font-weight: 400; color: var(--ink); }
+.rp-glance__q { display: block; margin-top: 2px; font-size: var(--t-12); color: var(--ink-3); }
+.rp-glance__ours { display: block; font-size: var(--t-28); line-height: 1.1; color: var(--gayo); }
+.rp-glance__theirs { display: block; font-size: var(--t-16); line-height: 1.5; color: var(--ink); font-weight: 400; }
+.rp-glance__note { display: block; margin-top: 4px; font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); max-width: 34ch; }
+.rp-glance__basis { font-size: var(--t-14); line-height: 1.55; color: var(--ink-3); max-width: 38ch; }
 
 /* ---------- deep dives ---------- */
 .rp-dd { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
@@ -1251,7 +1751,6 @@ const CSS = `
 .rp-dd__index > button.is-active { background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
 .rp-dd__index > button.is-active .rp-num { color: var(--gayo); }
 
-
 .rp-dd__panel {
   background: var(--white); border: 1px solid var(--rule); border-radius: 28px;
   padding: clamp(24px, 4vw, 48px);
@@ -1259,22 +1758,55 @@ const CSS = `
   animation: rp-in .4s var(--ease);
 }
 @keyframes rp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.rp-dd__top { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start; }
+.rp-dd__top { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: start; }
 .rp-dd__meta { margin-top: 10px; color: var(--gayo); font-size: var(--t-14); font-weight: 400; }
-.rp-dd__desc { margin-top: 12px; color: var(--ink-2); max-width: 46ch; }
-.rp-dd__kpis { display: flex; gap: 12px; }
-.rp-dd__kpis > div { padding: 16px 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--rule); min-width: 140px; }
+.rp-dd__desc { margin-top: 12px; color: var(--ink-2); max-width: 64ch; }
+.rp-dd__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rp-dd__kpis > div { padding: 16px 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--rule); min-width: 0; }
 .rp-dd__kpis dt { font-size: var(--t-12); color: var(--ink-3); font-weight: 400; }
-.rp-dd__kpis dd { font-size: var(--t-37); line-height: 1.1; letter-spacing: -0.03em; }
+.rp-dd__kpis dd { font-size: var(--t-28); line-height: 1.15; letter-spacing: -0.03em; margin-top: 4px; }
 .rp-dd__kpis > div:first-child dd { color: var(--gayo); }
 .rp-dd__cats { display: grid; gap: 14px; }
-.rp-cat { display: grid; grid-template-columns: 180px 1fr 48px; gap: 20px; align-items: center; font-size: var(--t-14); font-weight: 400; }
-.rp-cat > .rp-num { text-align: right; color: var(--gayo); font-size: var(--t-16); }
+.rp-cats__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: var(--t-12); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.rp-cats__keys { display: inline-flex; gap: 18px; }
+.rp-cats__keys > span { display: inline-flex; align-items: center; gap: 8px; }
+.rp-key { display: inline-block; flex: none; }
+.rp-key--ours { width: 16px; height: 8px; border-radius: 8px; background: var(--gayo); }
+.rp-key--theirs { width: 2px; height: 14px; border-radius: 1px; background: var(--other); }
+.rp-cat { display: grid; grid-template-columns: 200px 1fr 52px; gap: 20px; align-items: center; font-size: var(--t-14); font-weight: 400; }
+.rp-cat--cmp { grid-template-columns: 200px 1fr 52px 52px; }
+.rp-meterwrap { position: relative; min-width: 0; }
+.rp-tick { position: absolute; top: 50%; width: 2px; height: 18px; margin: -9px 0 0 -1px; border-radius: 1px; background: var(--other); box-shadow: 0 0 0 2px var(--white); }
+.rp-cat__ours { text-align: right; color: var(--gayo); font-size: var(--t-16); }
+.rp-cat__theirs { text-align: right; color: var(--ink-3); font-size: var(--t-14); }
 .rp-dd__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
-.rp-dd__note { flex: 1 1 280px; color: var(--ink-3); font-size: var(--t-14); }
+.rp-dd__note { flex: 1 1 320px; color: var(--ink-3); font-size: var(--t-14); }
 .rp-dd__foot .rp-btn { flex: none; }
 
-/* ---------- why ---------- */
+.rp-accent { color: var(--gayo); }
+.rp-kpi__ci { font-size: var(--t-14); color: var(--ink-3); letter-spacing: 0; }
+
+/* cost table (token savings) */
+.rp-cost { display: grid; gap: 6px; }
+.rp-cost table { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--t-16); }
+.rp-cost th, .rp-cost td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--rule); font-weight: 300; }
+.rp-cost thead th { font-size: var(--t-12); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 400; padding-top: 4px; }
+.rp-cost tbody th { font-weight: 400; color: var(--ink); }
+.rp-cost td.rp-num { color: var(--ink-3); }
+.rp-cost td.rp-cost__ours { color: var(--gayo); font-size: var(--t-18); }
+.rp-cost tbody tr:last-child > * { border-bottom: 0; }
+
+/* token bars: one baseline, square there, 4px rounded at the data end */
+.rp-bars { display: grid; gap: 18px; }
+.rp-bar__head { display: flex; justify-content: space-between; gap: 16px; font-size: var(--t-14); font-weight: 400; margin-bottom: 8px; }
+.rp-bar__head .rp-num { font-size: var(--t-18); color: var(--ink-2); }
+.rp-bar.is-ours .rp-bar__head .rp-num { color: var(--gayo); }
+.rp-bar__track { height: 12px; background: var(--surface); border-radius: 0 4px 4px 0; }
+.rp-bar__fill { height: 12px; border-radius: 0 4px 4px 0; background: var(--other); transition: width 1.2s var(--ease); }
+.rp-bar.is-ours .rp-bar__fill { background: var(--gayo); }
+.rp-bar__sub { margin-top: 6px; font-size: var(--t-12); color: var(--ink-3); }
+
+/* ---------- how we measure ---------- */
 .rp-why { border-top: 1px solid var(--rule); }
 .rp-why__row {
   display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 24px 48px;
@@ -1282,81 +1814,41 @@ const CSS = `
   align-items: start;
 }
 .rp-why__title { font-family: var(--display); font-weight: 400; font-size: var(--t-28); letter-spacing: -0.03em; line-height: 1.1; }
-.rp-why__fig { display: grid; gap: 4px; }
-.rp-why__fig .rp-num { font-size: var(--t-37); line-height: 1; color: var(--gayo); letter-spacing: -0.04em; }
-.rp-why__fig span:last-child { font-size: var(--t-14); color: var(--ink-3); }
+.rp-why__fig { display: grid; gap: 6px; }
+.rp-why__fig .rp-num { font-size: var(--t-28); line-height: 1.1; color: var(--gayo); letter-spacing: -0.03em; }
+.rp-why__fig span:last-child { font-size: var(--t-14); color: var(--ink-3); max-width: 30ch; }
 .rp-why__body { color: var(--ink-2); max-width: 54ch; }
 
-/* ---------- what's new ---------- */
-.rp-new { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: stretch; }
-.rp-new__list { display: grid; gap: 4px; align-content: start; }
-.rp-feat {
-  width: 100%; display: grid; padding: 20px 22px; border-radius: 18px;
-  transition: background .2s;
-}
-.rp-feat:hover { background: var(--surface); }
-.rp-feat.is-active { background: var(--gayo-tint); }
-.rp-feat__title { font-family: var(--display); font-size: var(--t-21); letter-spacing: -0.02em; line-height: 1.2; color: var(--ink-3); font-weight: 400; transition: color .2s; }
-.rp-feat.is-active .rp-feat__title, .rp-feat:hover .rp-feat__title { color: var(--ink); }
-.rp-feat__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
-.rp-feat__body > span { overflow: hidden; color: var(--ink-2); font-size: var(--t-14); line-height: 1.65; }
-.rp-feat.is-active .rp-feat__body { grid-template-rows: 1fr; }
-.rp-feat.is-active .rp-feat__body > span { padding-top: 12px; }
-.rp-feat .rp-link { display: flex; margin-top: 14px; width: max-content; }
+/* ---------- how PiyAPI answered ---------- */
+.rp-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: none; }
+.rp-step { position: relative; display: grid; gap: 12px; align-content: start; padding: 28px 26px 30px; border-radius: 24px; background: var(--white); border: 1px solid var(--rule); }
+.rp-step + .rp-step::before { content: ""; position: absolute; left: -17px; top: 44px; width: 16px; height: 2px; background: var(--rule); }
+.rp-step__n { font-size: var(--t-14); color: var(--gayo); }
+.rp-step__title { font-family: var(--display); font-weight: 400; font-size: var(--t-21); letter-spacing: -0.02em; line-height: 1.2; }
+.rp-step__body { color: var(--ink-2); font-size: var(--t-14); line-height: 1.65; }
 
-.rp-new__diagram { border-radius: 28px; background: var(--surface); border: 1px solid var(--rule); padding: clamp(16px, 2.5vw, 32px); display: flex; align-items: center; }
-.rp-new__scroll { width: 100%; overflow-x: auto; }
-.rp-pipe { display: block; width: 100%; min-width: 680px; height: auto; font-family: var(--text); color: var(--gayo); }
-.rp-pipe__dot { fill: #dcd6f5; }
-.rp-pipe__step { stroke: #c9c1f0; stroke-width: 1.5; color: #c9c1f0; }
-.rp-pipe__link { fill: none; stroke: #d3cdee; stroke-width: 1.6; color: #d3cdee; transition: stroke .3s, color .3s; }
-.rp-pipe__link.is-back { stroke-dasharray: 4 5; }
-.rp-pipe__link.is-lit { stroke: var(--gayo); color: var(--gayo); stroke-width: 2.2; stroke-dasharray: 10 6; animation: rp-flow 0.9s linear infinite; }
-@keyframes rp-flow { to { stroke-dashoffset: -16; } }
-.rp-pipe__store { fill: none; stroke: #cfc8f2; stroke-width: 1.4; stroke-dasharray: 6 6; }
-.rp-pipe__storeLabel { fill: var(--ink-3); font-size: 13px; }
-
-.rp-node__box { fill: #fff; stroke: var(--rule); stroke-width: 1.2; transition: stroke .3s, fill .3s; }
-.rp-node__label { fill: var(--ink-3); font-size: 15px; font-weight: 400; transition: fill .3s; }
-.rp-node__sub { fill: #9a9cab; font-size: 12px; }
-.rp-node__step { fill: #b9b3d8; font-family: var(--mono); font-size: 12px; }
-.rp-node__badge { fill: var(--gayo); }
-.rp-node__badgeText { fill: #fff; font-size: 11px; font-weight: 400; }
-.rp-node__icon { fill: none; stroke: #b9b3d8; stroke-width: 1.6; transition: stroke .3s; }
-.rp-node.is-lit .rp-node__box { stroke: var(--gayo); stroke-width: 1.8; }
-.rp-node.is-lit .rp-node__label { fill: var(--ink); }
-.rp-node.is-lit .rp-node__sub { fill: var(--gayo); }
-.rp-node.is-lit .rp-node__icon { stroke: var(--gayo); }
-.rp-node--db.is-lit .rp-node__box { fill: var(--gayo-tint); }
-
-/* ---------- library ---------- */
-.rp-lib { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; }
+/* ---------- report ---------- */
+.rp-lib { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px; }
 .rp-post { display: grid; gap: 18px; }
 .rp-cover { display: block; width: 100%; height: auto; border-radius: 20px; transition: transform .5s var(--ease); }
 .rp-post:hover .rp-cover { transform: scale(1.015); }
 .rp-post__text { display: grid; gap: 8px; justify-items: start; }
 .rp-post h3 { font-family: var(--display); font-weight: 400; letter-spacing: -0.025em; line-height: 1.15; transition: color .2s; }
 .rp-post:hover h3 { color: var(--gayo); }
+.rp-post__sub { color: var(--ink-2); }
 .rp-post time { font-size: var(--t-14); color: var(--ink-3); }
 .rp-tag { font-size: var(--t-12); font-weight: 400; color: var(--gayo); padding: 3px 10px; border-radius: 99px; background: var(--gayo-tint); }
 .rp-post--lead h3 { font-size: var(--t-37); max-width: 18ch; }
-.rp-lib__list { display: grid; gap: 0; align-content: start; }
-.rp-post--row { grid-template-columns: 180px 1fr; align-items: center; gap: 22px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
-.rp-post--row:first-child { padding-top: 0; }
-.rp-post--row h3 { font-size: var(--t-21); }
-.rp-post--row .rp-cover { border-radius: 14px; }
-
-.rp-cover--aura { background: #fff; box-shadow: inset 0 0 0 1px var(--rule); }
-.rp-cover--lav { background: var(--lavender); }
 .rp-cover--gayo { background: radial-gradient(120% 120% at 0% 100%, var(--lavender) 0%, var(--gayo) 45%, var(--indigo) 100%); }
-.rp-cover .c-on { fill: var(--gayo); }
-.rp-cover .c-off { fill: var(--track); }
-.rp-cover .c-num { fill: var(--ink-3); font-family: var(--mono); font-size: 12px; }
-.rp-cover .c-axis { stroke: var(--indigo); stroke-width: 1.5; opacity: .5; }
 .rp-cover .c-w { fill: #fff; }
 .rp-cover .c-w2 { fill: rgba(255,255,255,.72); }
 .rp-cover .c-big { fill: #fff; font-family: var(--mono); font-size: 34px; letter-spacing: -1px; }
-.rp-cover .c-small { fill: rgba(255,255,255,.8); font-family: var(--text); font-size: 13px; }
+.rp-cover .c-small { fill: rgba(255,255,255,.85); font-family: var(--text); font-size: 13px; }
+.rp-toc { align-self: start; border-radius: 28px; border: 1px solid var(--rule); padding: 28px 32px; background: var(--white); }
+.rp-toc__title { font-size: var(--t-12); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.rp-toc li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
+.rp-toc li:last-child { border-bottom: 0; padding-bottom: 0; }
+.rp-toc li .rp-num { color: var(--gayo); font-size: var(--t-14); }
 
 /* ---------- faq ---------- */
 .rp-faq { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; align-items: start; }
@@ -1371,22 +1863,9 @@ const CSS = `
 .rp-faq__sign::after { transform: rotate(90deg); }
 .rp-faq__item.is-open .rp-faq__sign::after { transform: rotate(0); }
 .rp-faq__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
-.rp-faq__a p { overflow: hidden; color: var(--ink-2); max-width: 60ch; }
+.rp-faq__a p { overflow: hidden; color: var(--ink-2); max-width: 62ch; }
 .rp-faq__item.is-open .rp-faq__a { grid-template-rows: 1fr; }
 .rp-faq__item.is-open .rp-faq__a p { padding-bottom: 26px; }
-
-/* ---------- open source ---------- */
-.rp-oss {
-  display: grid; grid-template-columns: 1.1fr 1fr; align-items: center;
-  border-radius: 32px; overflow: hidden;
-  background: radial-gradient(90% 120% at 100% 50%, #8a75fc 0%, var(--gayo) 45%, var(--indigo) 130%);
-  color: #fff;
-}
-.rp-oss__copy { padding: clamp(32px, 5vw, 72px); display: grid; gap: 22px; justify-items: start; }
-.rp-oss__copy .rp-h2 { max-width: 15ch; }
-.rp-oss__copy p { color: rgba(255,255,255,.86); max-width: 46ch; }
-.rp-oss__canvas { height: 100%; min-height: 380px; }
-.rp-oss__canvas canvas { display: block; width: 100% !important; height: 100% !important; }
 
 /* ---------- cta ---------- */
 .rp-cta { padding: clamp(80px, 12vw, 160px) 0; }
@@ -1394,7 +1873,7 @@ const CSS = `
 .rp-cta__title {
   font-family: var(--display); font-weight: 400;
   font-size: clamp(2.6rem, 7vw, 6.2rem); line-height: 1; letter-spacing: -0.045em;
-  max-width: 13ch;
+  max-width: 14ch;
 }
 .rp-striped {
   color: transparent;
@@ -1403,83 +1882,46 @@ const CSS = `
   -webkit-text-stroke: 1px var(--gayo);
 }
 
-/* ---------- footer ---------- */
-.rp-footer { background: var(--gayo); color: #fff; padding: 72px 0 28px; font-size: var(--t-14); }
-.rp-footer .rp-logo, .rp-footer .rp-logo span { color: #fff; }
-.rp-footer__top { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; padding-bottom: 48px; }
-.rp-footer__brand { display: grid; gap: 18px; max-width: 360px; }
-.rp-footer__brand p { color: rgba(255,255,255,.85); }
-.rp-socials { display: flex; gap: 8px; }
-.rp-socials a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); transition: background .2s; }
-.rp-socials a:hover { background: rgba(255,255,255,.14); }
-.rp-compliance h4, .rp-footer__cols h4 { font-family: var(--display); font-weight: 400; font-size: var(--t-16); margin-bottom: 14px; }
-.rp-compliance ul { display: flex; flex-wrap: wrap; gap: 8px; }
-.rp-compliance li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: rgba(255,255,255,.12); color: #fff; }
-.rp-footer__cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 40px 0; border-top: 1px solid rgba(255,255,255,.25); }
-.rp-footer__cols li a { display: inline-block; padding: 4px 0; color: rgba(255,255,255,.8); transition: color .2s; }
-.rp-footer__cols li a:hover { color: #fff; }
-.rp-footer__cols a[aria-current="page"] { color: #fff; display: inline-flex; align-items: center; gap: 8px; }
-.rp-footer__cols a[aria-current="page"]::before { content: ""; width: 14px; height: 14px; background: var(--lavender); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
-.rp-footer__bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.25); color: rgba(255,255,255,.8); }
-.rp-footer__bottom div { display: flex; gap: 22px; }
-.rp-footer__bottom a:hover { color: #fff; }
-
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
-  .rp-new { grid-template-columns: 1fr; }
-  .rp-new__list { grid-template-columns: repeat(2, 1fr); }
   .rp-dd { grid-template-columns: 240px 1fr; }
-  .rp-dd__top { grid-template-columns: 1fr; }
+  .rp-steps { grid-template-columns: repeat(2, 1fr); }
+  .rp-step + .rp-step::before { display: none; }
 }
 @media (max-width: 900px) {
-  .rp-nav__links {
-    display: none; position: absolute; top: 68px; left: 0; right: 0;
-    flex-direction: column; gap: 0; padding: 8px var(--gutter) 20px;
-    background: #fff; border-bottom: 1px solid var(--rule);
-  }
-  .rp-nav__links.is-open { display: flex; }
-  .rp-nav__links a { padding: 14px 0; font-size: var(--t-18); border-bottom: 1px solid var(--rule); }
-  .rp-burger { display: flex; }
-  .rp-gh { display: none; }
-  .rp-nav__in { justify-content: space-between; }
-
   .rp-hero__canvas { position: relative; width: 100%; height: 360px; }
   .rp-hero__grid { min-height: 0; padding-top: 0; }
   .rp-hero__copy { gap: 22px; }
-
   .rp-ledger { grid-template-columns: 1fr; }
   .rp-ledger__tokens { border-left: 0; border-top: 1px solid var(--rule); }
-
   .rp-head--split { grid-template-columns: 1fr; }
   .rp-dd { grid-template-columns: 1fr; }
   .rp-dd__index { position: static; grid-template-columns: repeat(2, 1fr); }
-    .rp-why__row { grid-template-columns: 1fr; gap: 14px; }
+  .rp-why__row { grid-template-columns: 1fr; gap: 14px; }
   .rp-lib { grid-template-columns: 1fr; }
   .rp-faq { grid-template-columns: 1fr; gap: 24px; }
   .rp-faq__title { position: static; max-width: none; }
-  .rp-oss { grid-template-columns: 1fr; }
-  .rp-oss__canvas { order: -1; min-height: 280px; }
-  .rp-footer__cols { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .rp-dd__kpis { grid-template-columns: 1fr; }
+  .rp-steps { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .rp-nav__end .rp-btn { display: none; }
   .rp-hero__canvas { height: 300px; }
   .rp-ledger__scores, .rp-ledger__tokens { padding: 22px 18px; }
   .rp-ledger__row { grid-template-columns: 1fr auto; gap: 8px 12px; }
   .rp-ledger__row .rp-meter { grid-column: 1 / -1; grid-row: 2; }
   .rp-ledger__val { font-size: var(--t-21); }
   .rp-meter { gap: 2px; }
-  .rp-cat { grid-template-columns: 1fr auto; gap: 8px; }
-  .rp-cat .rp-meter { grid-column: 1 / -1; grid-row: 2; }
-  .rp-dd__kpis { flex-wrap: wrap; }
-  .rp-dd__kpis > div { flex: 1; min-width: 0; }
-  .rp-new__list { grid-template-columns: 1fr; }
-  .rp-post--row { grid-template-columns: 110px 1fr; gap: 16px; }
-  .rp-post--row h3 { font-size: var(--t-18); }
-  .rp-post--lead h3 { font-size: var(--t-28); }
+  .rp-cat { grid-template-columns: 1fr auto; gap: 8px 12px; }
+  .rp-cat--cmp { grid-template-columns: 1fr auto auto; }
+  .rp-cat .rp-meterwrap { grid-column: 1 / -1; grid-row: 2; }
+  .rp-dd__index { grid-template-columns: 1fr; }
   .rp-faq__item button { font-size: var(--t-16); }
+  .rp-toc { padding: 22px 20px; }
+  .rp-post--lead h3 { font-size: var(--t-28); }
 }
 @media (prefers-reduced-motion: reduce) {
   .rp *, .rp *::before, .rp *::after { transition-duration: 0s !important; animation: none !important; }
 }
-`;
+`
