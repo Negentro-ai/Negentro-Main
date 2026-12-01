@@ -1,7 +1,7 @@
 /**
  * Benchmark results shown on negentro.tech.
  *
- * Every figure is quoted from "PiyAPI benchmark results" (November 2026), the report
+ * Every figure is quoted from "PiyAPI benchmark results" (version 1.1, 1 December 2026), the report
  * served at REPORT_PDF, or from the per-benchmark reports it cites. Change a figure only
  * together with the report. Sentences in src/lib/i18n.tsx (benchmarks, differentApproach,
  * pricing reason3/reason4) and README.md repeat some of these figures in prose; update
@@ -13,7 +13,7 @@
  */
 
 export const REPORT_PDF = "/reports/piyapi-benchmark-results-2026-11.pdf"
-export const REPORT_PAGES = 5
+export const REPORT_PAGES = 6
 
 /** BEAM pass rates (%) under mem0's published protocol: its answer prompt, judge prompt and pass rule. */
 export const BEAM = {

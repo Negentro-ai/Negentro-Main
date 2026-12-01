@@ -53,6 +53,32 @@ const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY! });
 
 ---
 
+## 📈 基准测试成绩（2026年12月）
+
+**BEAM-1M 84.1%** · **LongMemEval-S 93.6%** · **recall@10 99.4%** · **LoCoMo 96.0%** · **比完整历史少 97% 的 token**
+
+五项长期记忆基准测试，均不使用答案提示，并按各竞品自己的评测协议运行。PiyAPI 在 BEAM-1M 上领先 mem0 14 个百分点，
+在一千万 token 规模下领先 30 个百分点；在 LongMemEval 上以七分之一的上下文达到与 Mastra 相同的分数；在 Supermemory
+自己的基准 xAFS 上，每个正确答案所需 token 比 Supermemory 少 6 倍。
+
+| 基准（题数） | PiyAPI | 对比对象 | 领先幅度 | 评测条件 |
+|---|---|---|---|---|
+| BEAM-1M (700) | **84.1%** 通过 | mem0 70.1% | **+14.0 个百分点**；35 段对话中 29 段领先 | mem0 的答题提示、评判提示和通过规则；PiyAPI 由 Claude Sonnet 5.5 作答，mem0 由 gpt-5 作答 |
+| BEAM-10M (200) | **80.5%** 通过 | mem0 50.5% | **+30.0 个百分点**；10 段对话全部领先 | 同上；从 1M 到 10M，PiyAPI 下降 3.6 个百分点，mem0 下降 19.6 |
+| BEAM-1M，记忆对记忆 (500) | **397** 题通过 | past.dev 359 | **多 38 题**；评分 +5.7（95% CI 3.1 至 8.1） | 双方使用同一作答模型（Claude Haiku 5.5）、同一提示和同一评判；past.dev 公开的检索结果 |
+| LongMemEval-S (500) | **93.6%** 正确，每次读取 4.1k token | Mastra 93.6%，约 30k token | **分数相同，上下文少 7 倍** | 官方评判；gpt-5-mini 读取两次，两次答案不一致的 64 题由 gpt-5 作答 |
+| LongMemEval-S 检索 (470) | **99.4%** recall@10，**98.5%** recall@5 | 朴素向量检索 98.1%、96.8% | 前 5 条中命中确切证据轮次 **+13.2 个百分点** | LongMemEval 自带的检索指标；相同的记忆和嵌入模型 |
+| LoCoMo，正确标注题 (1,441) | **96.0%**（检索深度 50） | mem0 93.3% | **+2.6 个百分点**；仅 PiyAPI 答对 68 题，仅 mem0 答对 30 题 | mem0 的评判提示；评判模型不同 |
+| ConvoMem (2,843) | **95.6%**；事实召回 99.4% | 尚无厂商公布成绩 | | Supermemory 的 MemoryBench 协议 |
+| xAFS (102) | 每个正确答案 **59k** token | Supermemory SMFS 359k | **token 少 6.1 倍** | Supermemory 的基准及其核心指标 |
+| Claude 上的 token 成本 (120) | 每题 **4.5k** token | 完整历史 168k | **少 97.3%**；在 Claude Opus 5.5 上每 1,000 题 $24.30 对 $678 | Claude 精确 token 计数；不含提示缓存的模型费用 |
+
+若将超过 mem0 4,096 token 预算的答案计为失败，BEAM 成绩为 81.1% 和 76.5%。LongMemEval 成绩由已记录的答案重放得出，
+同样的双读路由已作为 `/ask` 的可选设置发布。LoCoMo 的检索深度 50 是在其自身题目上选定的。完整方法与全部说明：
+[PiyAPI 基准测试报告（PDF）](public/reports/piyapi-benchmark-results-2026-11.pdf) · [negentro.tech/research](https://www.negentro.tech/research)
+
+---
+
 ## 🚀 为什么选择 PiyAPI?
 
 传统的向量数据库是静态的黑盒：它们存储嵌入向量，但无法解决事实冲突、理解时态变化，或是保护敏感的医疗/金融数据。

@@ -22,7 +22,8 @@
 						"icon": "rocket",
 						"pages": [
 							"index",
-							"quickstart"
+							"quickstart",
+							"benchmarks"
 						]
 					}
 				]
@@ -367,9 +368,9 @@
 	"favicon": {
 		"light": "/images/light.png",
 		"dark": "/images/white.png"
-  },
-  "styling": {
-    "eyebrows": "section"
-  },
-  "description": "Negentro is the persistent memory and context layer for AI agents. Store, search, and recall context across sessions via SDK, REST API, or MCP."
+	},
+	"styling": {
+		"eyebrows": "section"
+	},
+	"description": "Negentro is the persistent memory and context layer for AI agents. Store, search, and recall context across sessions via SDK, REST API, or MCP."
 }

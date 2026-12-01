@@ -15,7 +15,7 @@ import {
 } from "@/data/benchmarks"
 
 /*
- * /research: PiyAPI's benchmark results, November 2026.
+ * /research: PiyAPI's benchmark results, report version 1.1 (December 2026).
  *
  * Every figure is quoted from the report served at REPORT_PDF ("PiyAPI benchmark results")
  * or from the per-benchmark reports it cites; headline figures come from
@@ -427,12 +427,13 @@ const TOC = [
 	"Results at a glance",
 	"Why published memory scores cannot be compared",
 	"BEAM: the largest lead, at one and ten million tokens",
-	"LongMemEval-S: top group at a fraction of the context",
+	"LongMemEval-S: Mastra's score from a seventh of the context",
 	"LoCoMo: ahead of mem0 on the correctly keyed questions",
-	"ConvoMem",
-	"xAFS: Supermemory's accuracy band at a fraction of the tokens",
+	"ConvoMem: 95.6%, and 99.4% of facts recalled",
+	"xAFS: 6.1 times fewer tokens per correct answer than Supermemory",
+	"Tokens and cost on Claude",
 	"What is still being measured",
-	"How these results were checked",
+	"How these results were checked, and what changed",
 ]
 
 const FAQ = [
@@ -955,7 +956,7 @@ function Hero() {
 					<p className="rp-crumb">
 						<span>Research</span>
 						<span aria-hidden="true">·</span>
-						<span>November 2026</span>
+						<span>December 2026</span>
 					</p>
 					<h1 className="rp-display">PiyAPI benchmark results</h1>
 					<p className="rp-lede">
@@ -1507,7 +1508,7 @@ function Report() {
 							<p className="rp-post__sub">
 								Five long-term memory benchmarks, measured without answer hints.
 							</p>
-							<time dateTime="2026-11">November 2026</time>
+							<time dateTime="2026-12-01">December 2026 · version 1.1</time>
 							<span className="rp-link">Read more</span>
 						</div>
 					</a>

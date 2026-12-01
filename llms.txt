@@ -6,6 +6,7 @@
 - [Build AI Applications With Negentro Memory and Context](https://docs.negentro.tech/index.md): Introduction to Negentro's memory, context, and developer infrastructure.
 - [Quickstart Guide](https://docs.negentro.tech/quickstart.md): Start using Negentro in less than 5 minutes.
 - [Platform Overview](https://docs.negentro.tech/platform/overview.md): Architecture, memory models, context assembly, and hybrid retrieval engine.
+- [Benchmarks](https://docs.negentro.tech/benchmarks.md): 84.1% on BEAM-1M (mem0 70.1%), 80.5% on BEAM-10M (mem0 50.5%), 93.6% on LongMemEval-S at 4.1k tokens per read (Mastra 93.6% at ~30k), 99.4% recall@10, 96.0% on LoCoMo's correctly keyed questions (mem0 93.3%), and 97% fewer tokens than the full history, each under the competitor's own protocol.
 
 ## Core Platform & Architecture
 - [Architecture](https://docs.negentro.tech/platform/architecture.md): Understand bitemporal graphs, bitemporal facts, and O(1) constant-time latency.
