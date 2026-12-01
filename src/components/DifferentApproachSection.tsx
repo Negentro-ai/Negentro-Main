@@ -21,6 +21,7 @@ import {
 	pct,
 } from "@/data/benchmarks"
 import { useLanguage } from "@/lib/i18n"
+import { BENCHMARKS_REPO_URL } from "@/lib/links"
 
 // Benchmark names inside the snapshot copy are set in the accent color.
 const BENCHMARK_NAMES = /(BEAM|LongMemEval|LoCoMo|ConvoMem|xAFS)/
@@ -281,6 +282,15 @@ export const DifferentApproachSection: React.FC<
 							>
 								{t.differentApproach.resultsLink}
 								<ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+							</a>
+							<a
+								href={BENCHMARKS_REPO_URL}
+								target="_blank"
+								rel="noopener"
+								className="group inline-flex items-center gap-1 hover:text-[#4846AC] transition-colors"
+							>
+								{t.differentApproach.dataLink}
+								<ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
 							</a>
 						</div>
 					</div>

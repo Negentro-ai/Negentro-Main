@@ -13,9 +13,10 @@ import {
 	TOKENS,
 	XAFS,
 } from "@/data/benchmarks"
+import { BENCHMARKS_REPO_URL } from "@/lib/links"
 
 /*
- * /research: PiyAPI's benchmark results, report version 1.1 (December 2026).
+ * /research: PiyAPI's benchmark results, November 2026 (report version 1.1).
  *
  * Every figure is quoted from the report served at REPORT_PDF ("PiyAPI benchmark results")
  * or from the per-benchmark reports it cites; headline figures come from
@@ -479,7 +480,7 @@ const FAQ = [
 	],
 	[
 		"Where can I read the full method?",
-		"In the report: every number with its basis, the practices that make published memory scores hard to compare, and what is still being measured.",
+		"In the report: every number with its basis, the practices that make published memory scores hard to compare, and what is still being measured. Every question, answer, verdict and context behind the results is on GitHub at Negentro-ai/piyapi-benchmarks, with scripts that recompute each score without calling a model.",
 	],
 ]
 
@@ -779,6 +780,11 @@ function Btn({ kind = "primary", children, href, onClick, ...rest }) {
 }
 
 const reportLink = { href: REPORT_PDF, target: "_blank", rel: "noopener" }
+const dataLink = {
+	href: BENCHMARKS_REPO_URL,
+	target: "_blank",
+	rel: "noopener",
+}
 
 /** A score drawn as a row of capsule dashes. */
 function DashMeter({ value, max = 100, count = 50, run = true, delay = 0 }) {
@@ -956,7 +962,7 @@ function Hero() {
 					<p className="rp-crumb">
 						<span>Research</span>
 						<span aria-hidden="true">·</span>
-						<span>December 2026</span>
+						<span>November 2026</span>
 					</p>
 					<h1 className="rp-display">PiyAPI benchmark results</h1>
 					<p className="rp-lede">
@@ -970,6 +976,9 @@ function Hero() {
 						<Btn {...reportLink}>Read the full report</Btn>
 						<Btn kind="quiet" href="#results">
 							See the results
+						</Btn>
+						<Btn kind="quiet" {...dataLink}>
+							Every answer, on GitHub
 						</Btn>
 					</div>
 				</div>
@@ -1508,7 +1517,7 @@ function Report() {
 							<p className="rp-post__sub">
 								Five long-term memory benchmarks, measured without answer hints.
 							</p>
-							<time dateTime="2026-12-01">December 2026 · version 1.1</time>
+							<time dateTime="2026-11">November 2026 · version 1.1</time>
 							<span className="rp-link">Read more</span>
 						</div>
 					</a>

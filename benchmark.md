@@ -1,6 +1,6 @@
 # PiyAPI benchmark results
 
-*December 2026. Every number below comes from the [PiyAPI benchmark results report (PDF)](public/reports/piyapi-benchmark-results-2026-11.pdf); the
+*November 2026. Every number below comes from the [PiyAPI benchmark results report (PDF)](public/reports/piyapi-benchmark-results-2026-11.pdf); the
 [research page](https://www.negentro.tech/research) shows them benchmark by benchmark.*
 
 **84.1% on BEAM-1M** · **93.6% on LongMemEval-S** · **99.4% recall@10** · **96.0% on LoCoMo** · **97% fewer tokens than the full history**
@@ -24,7 +24,7 @@ context, and needs 6× fewer tokens per correct answer than Supermemory on Super
 Counting answers longer than mem0's 4,096-token budget as failed, BEAM is 81.1% and 76.5%. The LongMemEval score is
 replayed from recorded answers, and the same two-read routing ships as an opt-in `/ask` setting. LoCoMo's depth 50 was
 chosen on its own questions. Full method and every caveat:
-[PiyAPI benchmark results (PDF)](public/reports/piyapi-benchmark-results-2026-11.pdf) · [negentro.tech/research](https://www.negentro.tech/research)
+[PiyAPI benchmark results (PDF)](public/reports/piyapi-benchmark-results-2026-11.pdf) · [negentro.tech/research](https://www.negentro.tech/research) · [every answer and verdict on GitHub](https://github.com/Negentro-ai/piyapi-benchmarks)
 
 ## BEAM: the largest lead at the largest scale
 
@@ -100,5 +100,7 @@ included.
 - Every LongMemEval question was examined during development, so those scores count as tuned; BEAM-10M was part of
   the development set.
 
-Read the full method, every caveat and what is still being measured in the
+Every question, answer, verdict and context behind these results is published at
+[github.com/Negentro-ai/piyapi-benchmarks](https://github.com/Negentro-ai/piyapi-benchmarks), with checksums and scripts that recompute every score without
+calling a model. Read the full method, every caveat and what is still being measured in the
 [report](public/reports/piyapi-benchmark-results-2026-11.pdf).

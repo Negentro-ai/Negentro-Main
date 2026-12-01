@@ -1,7 +1,7 @@
 /**
  * Benchmark results shown on negentro.tech.
  *
- * Every figure is quoted from "PiyAPI benchmark results" (version 1.1, 1 December 2026), the report
+ * Every figure is quoted from "PiyAPI benchmark results" (version 1.1, November 2026), the report
  * served at REPORT_PDF, or from the per-benchmark reports it cites. Change a figure only
  * together with the report. Sentences in src/lib/i18n.tsx (benchmarks, differentApproach,
  * pricing reason3/reason4) and README.md repeat some of these figures in prose; update

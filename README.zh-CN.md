@@ -53,7 +53,7 @@ const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY! });
 
 ---
 
-## 📈 基准测试成绩（2026年12月）
+## 📈 基准测试成绩（2026年11月）
 
 **BEAM-1M 84.1%** · **LongMemEval-S 93.6%** · **recall@10 99.4%** · **LoCoMo 96.0%** · **比完整历史少 97% 的 token**
 
@@ -75,7 +75,7 @@ const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY! });
 
 若将超过 mem0 4,096 token 预算的答案计为失败，BEAM 成绩为 81.1% 和 76.5%。LongMemEval 成绩由已记录的答案重放得出，
 同样的双读路由已作为 `/ask` 的可选设置发布。LoCoMo 的检索深度 50 是在其自身题目上选定的。完整方法与全部说明：
-[PiyAPI 基准测试报告（PDF）](public/reports/piyapi-benchmark-results-2026-11.pdf) · [negentro.tech/research](https://www.negentro.tech/research)
+[PiyAPI 基准测试报告（PDF）](public/reports/piyapi-benchmark-results-2026-11.pdf) · [negentro.tech/research](https://www.negentro.tech/research) · [GitHub 上公开的每道题、答案与评判](https://github.com/Negentro-ai/piyapi-benchmarks)
 
 ---
 

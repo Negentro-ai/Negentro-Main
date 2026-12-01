@@ -82,6 +82,7 @@ export interface TranslationDictionary {
 		metric3Line2: string
 		reportLink: string
 		resultsLink: string
+		dataLink: string
 		tableHeaderContext: string
 		tableHeaderWrapper: string
 		tableHeaderNative: string
@@ -523,6 +524,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			metric3Line2: "Exact Claude counts",
 			reportLink: "Read the benchmark report",
 			resultsLink: "See all results",
+			dataLink: "Every answer, on GitHub",
 			tableHeaderContext: "Context Stuffing",
 			tableHeaderWrapper: "Memory Wrapper",
 			tableHeaderNative: "Native Memory",
@@ -614,7 +616,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			headline: "Research & Insights",
 			paper1Overlay: "Benchmarks",
 			paper1Title: "84.1% on BEAM-1M, 93.6% on LongMemEval: the full results",
-			paper1Status: "December 2026",
+			paper1Status: "November 2026",
 			paper1Category: "Report · PDF",
 			paper2Overlay: "Tokens",
 			paper2Title: "97% fewer tokens than the full history, on Claude",
@@ -1022,6 +1024,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			metric3Line2: "Recuento exacto de Claude",
 			reportLink: "Leer el informe de benchmarks",
 			resultsLink: "Ver todos los resultados",
+			dataLink: "Todas las respuestas, en GitHub",
 			tableHeaderContext: "Relleno de Contexto",
 			tableHeaderWrapper: "Envoltorio de Memoria",
 			tableHeaderNative: "Memoria Nativa",
@@ -1116,7 +1119,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			paper1Overlay: "Benchmarks",
 			paper1Title:
 				"84,1 % en BEAM-1M, 93,6 % en LongMemEval: todos los resultados",
-			paper1Status: "Diciembre de 2026",
+			paper1Status: "Noviembre de 2026",
 			paper1Category: "Informe · PDF",
 			paper2Overlay: "Tokens",
 			paper2Title: "97 % menos tokens que el historial completo, en Claude",
@@ -1521,6 +1524,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			metric3Line2: "Comptage exact de Claude",
 			reportLink: "Lire le rapport de benchmarks",
 			resultsLink: "Voir tous les résultats",
+			dataLink: "Toutes les réponses, sur GitHub",
 			tableHeaderContext: "Remplissage de Contexte",
 			tableHeaderWrapper: "Conteneur de Mémoire",
 			tableHeaderNative: "Mémoire Native",
@@ -1614,7 +1618,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			paper1Overlay: "Benchmarks",
 			paper1Title:
 				"84,1 % sur BEAM-1M, 93,6 % sur LongMemEval : tous les résultats",
-			paper1Status: "Décembre 2026",
+			paper1Status: "Novembre 2026",
 			paper1Category: "Rapport · PDF",
 			paper2Overlay: "Tokens",
 			paper2Title:
@@ -2025,6 +2029,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			metric3Line2: "Exakte Claude-Zählung",
 			reportLink: "Benchmark-Bericht lesen",
 			resultsLink: "Alle Ergebnisse ansehen",
+			dataLink: "Jede Antwort, auf GitHub",
 			tableHeaderContext: "Kontext-Überladung",
 			tableHeaderWrapper: "Gedächtnis-Wrapper",
 			tableHeaderNative: "Natives Gedächtnis",
@@ -2118,7 +2123,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			paper1Overlay: "Benchmarks",
 			paper1Title:
 				"84,1 % bei BEAM-1M, 93,6 % bei LongMemEval: alle Ergebnisse",
-			paper1Status: "Dezember 2026",
+			paper1Status: "November 2026",
 			paper1Category: "Bericht · PDF",
 			paper2Overlay: "Tokens",
 			paper2Title: "97 % weniger Tokens als der volle Verlauf, auf Claude",
@@ -2529,6 +2534,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			metric3Line2: "Точный подсчёт Claude",
 			reportLink: "Читать отчёт о бенчмарках",
 			resultsLink: "Все результаты",
+			dataLink: "Все ответы — на GitHub",
 			tableHeaderContext: "Перегрузка Контекста",
 			tableHeaderWrapper: "Оболочка Памяти",
 			tableHeaderNative: "Нативная Память",
@@ -2621,7 +2627,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			headline: "Исследования & Инсайты",
 			paper1Overlay: "Бенчмарки",
 			paper1Title: "84,1 % в BEAM-1M, 93,6 % в LongMemEval: все результаты",
-			paper1Status: "Декабрь 2026",
+			paper1Status: "Ноябрь 2026",
 			paper1Category: "Отчёт · PDF",
 			paper2Overlay: "Токены",
 			paper2Title: "На 97 % меньше токенов, чем вся история, на Claude",
