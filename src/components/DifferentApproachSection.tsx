@@ -13,7 +13,7 @@ import {
 import WavyBackground from "@/components/ui/blue-meshy-background"
 import {
 	BEAM,
-	BEAM_MVM,
+	LONGMEMEVAL,
 	REPORT_PDF,
 	TOKENS,
 	fill,
@@ -24,6 +24,20 @@ import { useLanguage } from "@/lib/i18n"
 
 // Benchmark names inside the snapshot copy are set in the accent color.
 const BENCHMARK_NAMES = /(BEAM|LongMemEval|LoCoMo|ConvoMem|xAFS)/
+
+// The metric lines are set in capitals, where "MEM0" reads as "MEMO": keep the brand in its own case.
+const BRAND_NAMES = /(mem0)/
+const keepBrandCase = (line: string) =>
+	line.split(BRAND_NAMES).map((part, i) =>
+		BRAND_NAMES.test(part) ? (
+			// biome-ignore lint/suspicious/noArrayIndexKey: fixed pieces of one line
+			<span key={i} className="normal-case">
+				{part}
+			</span>
+		) : (
+			part
+		),
+	)
 
 export interface DifferentApproachSectionProps {
 	/** Opens the research page in place; without it the link loads /research. */
@@ -95,28 +109,28 @@ export const DifferentApproachSection: React.FC<
 		},
 	]
 
-	// Scale, token savings, and memory against memory (src/data/benchmarks.ts).
+	// Answers and recall, scale, and token savings (src/data/benchmarks.ts).
 	const metrics = [
 		{
-			value: pct(BEAM.piyapi.m10, language),
+			value: pct(LONGMEMEVAL.pct, language),
 			line1: t.differentApproach.metric1Line1,
 			line2: fill(t.differentApproach.metric1Line2, {
-				v: pct(BEAM.mem0.m10, language),
+				x: num(LONGMEMEVAL.lessContextThanMastra, language),
 			}),
 			sublabel: t.differentApproach.metric1Sublabel,
 		},
 		{
-			value: pct(TOKENS.fewerPct, language),
-			line1: t.differentApproach.metric2Line1,
+			value: pct(BEAM.piyapi.m10, language),
+			line1: fill(t.differentApproach.metric2Line1, {
+				d: num(Math.round(BEAM.piyapi.m10 - BEAM.mem0.m10), language),
+			}),
 			line2: t.differentApproach.metric2Line2,
 			sublabel: t.differentApproach.metric2Sublabel,
 		},
 		{
-			value: num(BEAM_MVM.piyapi, language),
+			value: pct(TOKENS.fewerPct, language),
 			line1: t.differentApproach.metric3Line1,
-			line2: fill(t.differentApproach.metric3Line2, {
-				v: num(BEAM_MVM.pastdev, language),
-			}),
+			line2: t.differentApproach.metric3Line2,
 			sublabel: t.differentApproach.metric3Sublabel,
 		},
 	]
@@ -287,8 +301,8 @@ export const DifferentApproachSection: React.FC<
 									</div>
 								</div>
 								<div className="text-[14.5px] sm:text-[15px] font-bold uppercase text-[#000410] tracking-[-0.01em] leading-[1.2] font-['DM_Sans',sans-serif] pt-4 sm:pt-6">
-									<div>{metric.line1}</div>
-									<div>{metric.line2}</div>
+									<div>{keepBrandCase(metric.line1)}</div>
+									<div>{keepBrandCase(metric.line2)}</div>
 								</div>
 							</div>
 						))}

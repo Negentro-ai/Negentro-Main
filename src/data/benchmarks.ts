@@ -38,20 +38,76 @@ export const BEAM = {
 	questions: { m1: 700, m10: 200 },
 } as const
 
-/** LongMemEval-S, all 500 questions, the benchmark's official judge, one gpt-5-mini read. */
+/**
+ * LongMemEval-S, all 500 questions, the benchmark's official judge (LongMemEval blueprint report v2,
+ * PiyAPI-Route-2): two gpt-5-mini reads of the /ask context, gpt-5 re-reading the 64 questions on which
+ * the two final answers differ. Replayed from recorded answers; the same routing ships as an opt-in
+ * /ask setting (ASK_ESCALATION_TRIGGER=disagree). The report also gives the one-read result.
+ */
 export const LONGMEMEVAL = {
-	correct: 457,
+	correct: 468,
 	of: 500,
-	pct: 91.4,
-	tokensPerQuestion: 3828,
-	/** Mastra's Observational Memory, same reader and judge. */
+	pct: 93.6,
+	/** Questions gpt-5 re-read because the two gpt-5-mini answers differed. */
+	escalated: 64,
+	/** Context per read (o200k tokens). */
+	tokensPerRead: 4086,
+	/** Mastra's Observational Memory, gpt-5-mini reader, same judge. */
 	mastraCorrect: 468,
 	mastraPct: 93.6,
 	mastraTokens: 30000,
 	/** Average length of one LongMemEval-S history (o200k tokens). */
 	fullHistoryTokens: 103888,
-	/** 30k / 3.8k, rounded: how much less context PiyAPI sends than Mastra. */
-	lessContextThanMastra: 8,
+	/** 30k / 4.1k, rounded down: how much less context per read PiyAPI sends than Mastra. */
+	lessContextThanMastra: 7,
+	/** Correct by category: [name, PiyAPI, Mastra as published, questions]. */
+	categories: [
+		["User facts", 69, 67, 70],
+		["Assistant recall", 56, 53, 56],
+		["Preferences", 27, 30, 30],
+		["Multi-session synthesis", 117, 116, 133],
+		["Knowledge updates", 75, 75, 78],
+		["Temporal reasoning", 124, 127, 133],
+	],
+} as const
+
+/**
+ * LongMemEval-S retrieval, the 470 answerable questions (same report, section 3.2; endpoint runs of 28 Nov).
+ * "Naive" ranks the same stored memories with the same embedder by whole-memory cosine similarity.
+ */
+export const LME_RECALL = {
+	answerable: 470,
+	/** At least one evidence session in the 3.8k-token context /ask sends: 468 of 470. */
+	evidenceInContextPct: 99.6,
+	contextTokens: 3818,
+	/** An evidence turn among the top 20 /search results (memory level). */
+	at20: 98.5,
+	naiveAt20: 94.5,
+	at10: 97.2,
+	naiveAt10: 91.3,
+	at5: 94.7,
+	naiveAt5: 81.5,
+	/** Every evidence turn among the top 20. */
+	allAt20: 92.8,
+	naiveAllAt20: 82.8,
+	/** Every evidence turn in a ~3.5k-token context: /ask packed, against naive ranking cut at the same size. */
+	allIn3500Tokens: 94.9,
+	naiveAllIn3500Tokens: 43.6,
+	/**
+	 * Recall@K, LongMemEval's own retrieval metric (evaluate_retrieval_turn2session, recall_any): an evidence
+	 * session among the first K distinct sessions of the /search ranking.
+	 */
+	sessionAt1: 93.2,
+	naiveSessionAt1: 86.4,
+	sessionAt3: 97.4,
+	naiveSessionAt3: 95.1,
+	sessionAt5: 98.5,
+	naiveSessionAt5: 96.8,
+	sessionAt10: 99.4,
+	naiveSessionAt10: 98.1,
+	/** Knowledge updates on which the newest value reached the context. */
+	newestValue: 72,
+	newestValueOf: 72,
 } as const
 
 /** LoCoMo under mem0's judge prompt. "Audited" = the 1,441 questions an independent audit found correctly keyed. */
@@ -60,6 +116,9 @@ export const LOCOMO = {
 	auditedPct: 95.0,
 	auditedDepth50Pct: 96.0,
 	mem0AuditedPct: 93.3,
+	/** Audited key, depth 50 against mem0: questions only one system answers correctly (exact McNemar p = 0.0002). */
+	depth50OnlyPiyapi: 68,
+	depth50OnlyMem0: 30,
 	fullKeyPct: 93.2,
 	fullKeyDepth50Pct: 94.4,
 	mem0FullKeyPct: 91.6,

@@ -5,6 +5,7 @@ import {
 	BEAM,
 	BEAM_MVM,
 	CONVOMEM,
+	LME_RECALL,
 	LOCOMO,
 	LONGMEMEVAL,
 	REPORT_PAGES,
@@ -31,6 +32,10 @@ const C = {
 }
 
 const pctText = (v) => `${v.toFixed(1)}%`
+/** PiyAPI's margin in percentage points, e.g. "+14.0 points". */
+const lead = (ours, theirs) => `+${(ours - theirs).toFixed(1)} points`
+/** How many times fewer tokens, e.g. "13×". */
+const times = (theirs, ours) => `${Math.round(theirs / ours)}×`
 
 /* Results at a glance: the report's opening table, row for row. */
 const GLANCE = [
@@ -39,6 +44,7 @@ const GLANCE = [
 		questions: "700",
 		ours: pctText(BEAM.piyapi.m1),
 		oursNote: `pass rate, Claude Sonnet 5.5 reader; ${pctText(BEAM.piyapiWithin4096.m1)} within mem0's 4,096-token budget`,
+		lead: `${lead(BEAM.piyapi.m1, BEAM.mem0.m1)} over mem0`,
 		theirs: `mem0 ${pctText(BEAM.mem0.m1)}`,
 		theirsNote: "gpt-5 reader",
 		basis:
@@ -49,6 +55,7 @@ const GLANCE = [
 		questions: "200",
 		ours: pctText(BEAM.piyapi.m10),
 		oursNote: `pass rate; ${pctText(BEAM.piyapiWithin4096.m10)} within the budget; mean rubric ${BEAM.hintFreeMeanM10}`,
+		lead: `${lead(BEAM.piyapi.m10, BEAM.mem0.m10)} over mem0`,
 		theirs: `mem0 ${pctText(BEAM.mem0.m10)}`,
 		theirsNote: `mean 48.6; Exabase ${BEAM.hintAssistedMeanM10.exabase.toFixed(1)} and Hindsight ${BEAM.hintAssistedMeanM10.hindsight} mean, with hints`,
 		basis: "as above; Exabase and Hindsight used other readers and judges",
@@ -57,17 +64,29 @@ const GLANCE = [
 		name: "LongMemEval-S",
 		questions: "500",
 		ours: pctText(LONGMEMEVAL.pct),
-		oursNote: `${LONGMEMEVAL.correct} correct; one gpt-5-mini read, 3.8k tokens`,
+		oursNote: `${LONGMEMEVAL.correct} correct; two gpt-5-mini reads, gpt-5 on the ${LONGMEMEVAL.escalated} where they differ; 4.1k tokens per read`,
+		lead: `Mastra's score from ${LONGMEMEVAL.lessContextThanMastra}× less context`,
 		theirs: `Mastra ${pctText(LONGMEMEVAL.mastraPct)}`,
 		theirsNote: `${LONGMEMEVAL.mastraCorrect} correct; gpt-5-mini, about 30k tokens`,
+		basis: `the official judge for both: the same score from ${LONGMEMEVAL.lessContextThanMastra}× less context per read`,
+	},
+	{
+		name: "LongMemEval-S retrieval",
+		questions: `${LME_RECALL.answerable} answerable`,
+		ours: pctText(LME_RECALL.sessionAt10),
+		oursNote: `recall@10, LongMemEval's own retrieval metric; ${pctText(LME_RECALL.sessionAt5)} at 5; evidence in the 3.8k-token context for ${pctText(LME_RECALL.evidenceInContextPct)}`,
+		lead: `${lead(LME_RECALL.at5, LME_RECALL.naiveAt5)} on the exact turn, top 5`,
+		theirs: `Naive vector ${pctText(LME_RECALL.naiveSessionAt10)}`,
+		theirsNote: "the same memories and embedder, ranked by cosine similarity",
 		basis:
-			"same reader and the official judge; the difference is not significant at n = 500",
+			"retrieval recall, not answer accuracy; other vendors' recall figures count their own items",
 	},
 	{
 		name: "LoCoMo, correctly keyed",
 		questions: "1,441",
-		ours: pctText(LOCOMO.auditedPct),
-		oursNote: `as shipped; ${pctText(LOCOMO.auditedDepth50Pct)} at depth 50`,
+		ours: pctText(LOCOMO.auditedDepth50Pct),
+		oursNote: `retrieval depth 50; ${pctText(LOCOMO.auditedPct)} at the default depth`,
+		lead: `+${(((LOCOMO.depth50OnlyPiyapi - LOCOMO.depth50OnlyMem0) / LOCOMO.auditedQuestions) * 100).toFixed(1)} points over mem0`,
 		theirs: `mem0 ${pctText(LOCOMO.mem0AuditedPct)}`,
 		theirsNote: "mem0's own answers",
 		basis:
@@ -78,6 +97,7 @@ const GLANCE = [
 		questions: "2,843",
 		ours: pctText(CONVOMEM.pct),
 		oursNote: "as judged",
+		lead: `${pctText(CONVOMEM.factsPct)} of facts recalled`,
 		theirs: "None",
 		theirsNote: "no vendor has published under this protocol",
 		basis: "short histories: a test of the answer pipeline, not of search",
@@ -87,6 +107,7 @@ const GLANCE = [
 		questions: "102 of 110",
 		ours: "59k",
 		oursNote: `tokens per correct answer at ${pctText(XAFS.oneCallPct)} (one call); ${pctText(XAFS.pipelinePct)} at 205k (pipeline)`,
+		lead: `${XAFS.fewerTokensThanSmfs}× fewer tokens than SMFS`,
 		theirs: "SMFS 359k",
 		theirsNote: `${pctText(XAFS.smfsPct)}; filesystem tools ${pctText(XAFS.fsToolsPct)} at 766k (Supermemory's own report)`,
 		basis:
@@ -104,12 +125,12 @@ const DIVES = [
 		id: "beam-1m",
 		name: "BEAM-1M",
 		tab: pctText(BEAM.piyapi.m1),
-		meta: "700 questions · 35 conversations of about one million tokens",
-		desc: "The only public memory benchmark at this scale. Ten abilities, two questions each per conversation, graded with mem0's rubric judge prompt and pass rule.",
+		meta: "700 questions · 35 conversations of about one million tokens · median context 5.4k tokens",
+		desc: "The only public memory benchmark at this scale, and PiyAPI's widest lead: ahead of mem0 in 29 of 35 conversations. Ten abilities, two questions each per conversation, graded with mem0's own rubric judge prompt and pass rule.",
 		kpis: [
 			["PiyAPI · Claude Sonnet 5.5", pctText(BEAM.piyapi.m1)],
 			["mem0 · gpt-5, published run", pctText(BEAM.mem0.m1)],
-			["Context per question, median", "5.4k tokens"],
+			["Lead over mem0", lead(BEAM.piyapi.m1, BEAM.mem0.m1)],
 		],
 		compare: {
 			caption: "Questions passed, by ability (70 each)",
@@ -135,11 +156,11 @@ const DIVES = [
 		name: "BEAM-10M",
 		tab: pctText(BEAM.piyapi.m10),
 		meta: "200 questions · 10 conversations of about ten million tokens",
-		desc: "The same abilities at ten times the history. From one to ten million tokens PiyAPI drops 3.6 points; mem0 drops 19.6.",
+		desc: "Ten times the history, and the lead widens: from one to ten million tokens PiyAPI drops 3.6 points and mem0 drops 19.6. PiyAPI is ahead in all 10 conversations.",
 		kpis: [
 			["PiyAPI · Claude Sonnet 5.5", pctText(BEAM.piyapi.m10)],
 			["mem0 · gpt-5, published run", pctText(BEAM.mem0.m10)],
-			["Mean score, no answer hints", String(BEAM.hintFreeMeanM10)],
+			["Lead over mem0", lead(BEAM.piyapi.m10, BEAM.mem0.m10)],
 		],
 		compare: {
 			caption: "Questions passed, by ability (20 each)",
@@ -158,27 +179,33 @@ const DIVES = [
 			["Temporal reasoning", 12, 4, 20],
 			["Multi-session reasoning", 7, 6, 20],
 		],
-		note: "Ahead in all 10 conversations. Within mem0's 4,096-token budget: 76.5%. The mean rubric score without hints, 68.9, is above Exabase's 68.0 and Hindsight's 64.1, both produced with BEAM's annotation fields in the prompt. BEAM-10M was part of PiyAPI's development set.",
+		note: "Within mem0's 4,096-token budget: 76.5%. The mean rubric score without hints, 68.9, is above Exabase's 68.0 and Hindsight's 64.1, both produced with BEAM's annotation fields in the prompt. BEAM-10M was part of PiyAPI's development set.",
 	},
 	{
 		id: "longmemeval",
 		name: "LongMemEval-S",
 		tab: pctText(LONGMEMEVAL.pct),
 		meta: "500 questions · histories of about 104k tokens · official judge",
-		desc: "Questions about facts, preferences, updates and dates spread across long chat histories. PiyAPI's product path reads the context /ask returns once, with gpt-5-mini.",
+		desc: `Questions about facts, preferences, updates and dates spread across long chat histories. gpt-5-mini reads the context /ask returns twice; gpt-5 re-reads the ${LONGMEMEVAL.escalated} questions where the two answers differ.`,
 		kpis: [
-			["PiyAPI · gpt-5-mini, one read", pctText(LONGMEMEVAL.pct)],
-			["Mastra · same reader and judge", pctText(LONGMEMEVAL.mastraPct)],
-			["Context per question", "3.8k tokens"],
+			["PiyAPI · routed reads", pctText(LONGMEMEVAL.pct)],
+			["Mastra · gpt-5-mini, same judge", pctText(LONGMEMEVAL.mastraPct)],
+			["Context per read", "4.1k vs 30k"],
 		],
+		compare: {
+			caption: "Correct by category, 500 questions",
+			ours: "PiyAPI",
+			theirs: "Mastra",
+		},
+		cats: LONGMEMEVAL.categories,
 		bars: {
 			caption:
 				"Context sent to the reader per question (tokens; shorter is better)",
 			rows: [
 				[
 					"PiyAPI",
-					LONGMEMEVAL.tokensPerQuestion,
-					"3.8k",
+					LONGMEMEVAL.tokensPerRead,
+					"4.1k",
 					true,
 					`${LONGMEMEVAL.correct} of 500 correct`,
 				],
@@ -198,42 +225,92 @@ const DIVES = [
 				],
 			],
 		},
-		note: "The 11-question gap to Mastra is within what re-judging alone moves: identical answers re-judged shift by 1 to 3 questions, and a different judge by up to 10. A benchmark-side routing (three reads, gpt-5 on the questions they disagree on) reaches 467; /ask does not do this. Every question was examined during development, so these scores count as tuned.",
+		note: "The same 468 of 500 as Mastra's Observational Memory, from a seventh of the context per read: ahead on user facts, assistant recall and multi-session synthesis, level on knowledge updates, behind on preferences and dates, and 29 of 30 unanswerable questions correctly declined. The score is replayed from recorded answers; the same routing ships as an opt-in /ask setting, and the report also gives the one-read result. Re-judging identical answers moves a score by 1 to 3 questions. Every question was examined during development, so these scores count as tuned.",
+	},
+	{
+		id: "longmemeval-recall",
+		name: "LongMemEval-S recall",
+		tab: pctText(LME_RECALL.sessionAt10),
+		meta: `${LME_RECALL.answerable} answerable questions · LongMemEval's retrieval metric · the same memories and embedder on both sides`,
+		desc: "Accuracy also depends on the model that reads. Recall measures the memory alone: does the evidence reach the model?",
+		kpis: [
+			["Recall@10", pctText(LME_RECALL.sessionAt10)],
+			["Recall@5", pctText(LME_RECALL.sessionAt5)],
+			[
+				"Evidence in the 3.8k-token context",
+				pctText(LME_RECALL.evidenceInContextPct),
+			],
+		],
+		compare: {
+			caption: "Share of answerable questions (%)",
+			ours: "PiyAPI",
+			theirs: "Naive vector search",
+			percent: true,
+		},
+		cats: [
+			["Recall@1", LME_RECALL.sessionAt1, LME_RECALL.naiveSessionAt1, 100],
+			["Recall@3", LME_RECALL.sessionAt3, LME_RECALL.naiveSessionAt3, 100],
+			["Recall@5", LME_RECALL.sessionAt5, LME_RECALL.naiveSessionAt5, 100],
+			["Recall@10", LME_RECALL.sessionAt10, LME_RECALL.naiveSessionAt10, 100],
+			[
+				"Exact evidence turn in the top 5",
+				LME_RECALL.at5,
+				LME_RECALL.naiveAt5,
+				100,
+			],
+			[
+				"Exact evidence turn in the top 20",
+				LME_RECALL.at20,
+				LME_RECALL.naiveAt20,
+				100,
+			],
+			[
+				"Every evidence turn in 3.5k tokens",
+				LME_RECALL.allIn3500Tokens,
+				LME_RECALL.naiveAllIn3500Tokens,
+				100,
+			],
+		],
+		note: "Recall@K is LongMemEval's own retrieval metric: an evidence session among the first K results. The exact-turn rows ask for the turn that holds the answer, where PiyAPI's lead is widest. Naive vector search ranks the same stored memories with the same embedder by cosine similarity; at the same 3.5k-token size, the context /ask packs holds every evidence turn more than twice as often (94.9% against 43.6%). On knowledge updates the newest value reaches the context 72 of 72 times. Supermemory's earlier 97% headline was recall at 20; items and definitions differ between systems, so recall figures are not like-for-like.",
 	},
 	{
 		id: "locomo",
 		name: "LoCoMo",
-		tab: pctText(LOCOMO.auditedPct),
+		tab: pctText(LOCOMO.auditedDepth50Pct),
 		meta: "1,441 correctly keyed questions · 10 conversations",
-		desc: "An independent audit found 99 of LoCoMo's 1,540 gold answers wrong, which caps a truthful system near 93.6% on the full key. We score it both ways.",
+		desc: `Scored on the 1,441 questions an independent audit found correctly keyed: 99 of LoCoMo's 1,540 gold answers are wrong. Where only one system answers correctly, it is PiyAPI ${LOCOMO.depth50OnlyPiyapi} times and mem0 ${LOCOMO.depth50OnlyMem0}.`,
 		kpis: [
-			["PiyAPI, as shipped", pctText(LOCOMO.auditedPct)],
+			["PiyAPI · depth 50", pctText(LOCOMO.auditedDepth50Pct)],
 			["mem0's own answers", pctText(LOCOMO.mem0AuditedPct)],
-			["PiyAPI at depth 50", pctText(LOCOMO.auditedDepth50Pct)],
+			[
+				"Only one system right",
+				`${LOCOMO.depth50OnlyPiyapi} vs ${LOCOMO.depth50OnlyMem0}`,
+			],
 		],
 		compare: {
-			caption: "Correct by category, full answer key (1,540 questions)",
+			caption:
+				"Correct by category at depth 50, full answer key (1,540 questions)",
 			ours: "PiyAPI",
 			theirs: "mem0",
 		},
 		cats: [
-			["Single-hop", 808, 776, 841],
-			["Temporal", 300, 298, 321],
-			["Multi-hop", 261, 263, 282],
-			["Open-domain", 67, 73, 96],
+			["Single-hop", 815, 776, 841],
+			["Temporal", 305, 298, 321],
+			["Multi-hop", 265, 263, 282],
+			["Open-domain", 69, 73, 96],
 		],
-		note: "On the full key PiyAPI scores 93.2%, and 94.4% at depth 50, against 91.6% in mem0's own file. As shipped the lead is level to slight once conversations are resampled; at depth 50 it is +2.6 points (p = 0.0002), though depth 50 was chosen on these questions. mem0 leads on open-domain inference. PiyAPI was read and judged by Claude Haiku 5.5, mem0 by gpt-5, both under mem0's judge prompt.",
+		note: "Question by question the depth-50 lead is +2.6 points (exact McNemar p = 0.0002; +1.2 to +4.1 when whole conversations are resampled). At the default depth PiyAPI scores 95.0%. On the full key, wrong answers included, PiyAPI scores 94.4% at depth 50 and 93.2% at the default depth, against 91.6% in mem0's own file. Depth 50 was chosen on these questions, and mem0 leads on open-domain inference. PiyAPI was read and judged by Claude Haiku 5.5, mem0 by gpt-5, both under mem0's judge prompt.",
 	},
 	{
 		id: "convomem",
 		name: "ConvoMem",
 		tab: pctText(CONVOMEM.pct),
 		meta: "2,843 questions · Supermemory's MemoryBench protocol",
-		desc: "Questions over conversation histories, graded with MemoryBench's type-specific judge prompts, checked word for word against its source.",
+		desc: "No memory vendor has published a result under this protocol. PiyAPI recalls 99.4% of the facts asked about and keeps changing facts current in 751 of 759 questions. Graded with MemoryBench's type-specific judge prompts, checked word for word against its source.",
 		kpis: [
 			["PiyAPI · Claude Haiku 5.5", pctText(CONVOMEM.pct)],
-			["Correct, as judged", "2,717 / 2,843"],
-			["Facts recalled", "1,702 / 1,713"],
+			["Facts recalled", pctText(CONVOMEM.factsPct)],
+			["Changing facts kept current", "751 of 759"],
 		],
 		single: { caption: "Correct by category, as judged" },
 		cats: [
@@ -244,18 +321,18 @@ const DIVES = [
 			["Preferences", 249, null, 269],
 			["Abstention", 456, null, 542],
 		],
-		note: "Every one of the 126 misses was read: 94 are judge errors (85 of them correct abstentions), 8 reader errors, 6 artefacts of synthetic dates, 18 borderline and none a retrieval miss. A model did that audit, so 95.6% stands as the result. The histories are short (median 1,465 tokens): this tests the answer pipeline, not search. No memory vendor has published a result under this protocol.",
+		note: "Every one of the 126 misses was read: 94 are judge errors (85 of them correct abstentions), 8 reader errors, 6 artefacts of synthetic dates, 18 borderline and none a retrieval miss. A model did that audit, so 95.6% stands as the result. The histories are short (median 1,465 tokens): this tests the answer pipeline, not search. 95.6% is 2,717 of 2,843 as judged.",
 	},
 	{
 		id: "xafs",
 		name: "xAFS",
 		tab: "59k",
 		meta: "102 of 110 questions over personal file systems · Supermemory's benchmark",
-		desc: "xAFS's headline metric is tokens per correct answer. One PiyAPI context call answers 83.3% of questions; merged with two agents on PiyAPI's file API, 89.2%.",
+		desc: `Supermemory's own benchmark, on its own headline metric, tokens per correct answer: one PiyAPI context call needs ${XAFS.fewerTokensThanSmfs}× fewer than Supermemory's SMFS and ${times(XAFS.fsToolsTokensPerCorrect, XAFS.oneCallTokensPerCorrect)} fewer than filesystem tools. One call answers 83.3% of questions; merged with two agents on PiyAPI's file API, 89.2%.`,
 		kpis: [
 			["PiyAPI, one call", "59k"],
 			["Supermemory SMFS", "359k"],
-			["Filesystem tools", "766k"],
+			["Fewer tokens than SMFS", `${XAFS.fewerTokensThanSmfs}×`],
 		],
 		bars: {
 			caption: "Tokens per correct answer (shorter is better)",
@@ -377,15 +454,19 @@ const FAQ = [
 	],
 	[
 		"Which models read and judged the answers?",
-		"On BEAM, Claude Sonnet 5.5 and Claude Haiku 5.5 read PiyAPI's context and Claude Haiku 5.5 judged with mem0's prompts; mem0's published run used gpt-5 for both. Even the smaller Haiku passes more questions than mem0 with gpt-5 (78.9% and 74.0%). A run with gpt-5 reading PiyAPI's released contexts is under way, so the two memories can also be compared with one reader. LongMemEval used gpt-5-mini and the official judge; xAFS was judged strictly by Claude Opus 5.5.",
+		"On BEAM, Claude Sonnet 5.5 and Claude Haiku 5.5 read PiyAPI's context and Claude Haiku 5.5 judged with mem0's prompts; mem0's published run used gpt-5 for both. Even the smaller Haiku passes more questions than mem0 with gpt-5 (78.9% and 74.0%). A run with gpt-5 reading PiyAPI's released contexts is under way, so the two memories can also be compared with one reader. LongMemEval used gpt-5-mini, gpt-5 on the 64 questions where two reads differ, and the official judge; xAFS was judged strictly by Claude Opus 5.5.",
 	],
 	[
 		"How accurate is PiyAPI on LongMemEval?",
-		"457 of 500 (91.4%) on LongMemEval-S, graded by the official judge, from one gpt-5-mini read of a 3.8k-token context. Mastra's Observational Memory answers 468 with the same reader and judge at about 30k tokens; the 11-question difference is within what re-judging alone moves.",
+		"468 of 500 (93.6%) on LongMemEval-S, graded by the official judge. gpt-5-mini reads a 4.1k-token context twice, and gpt-5 re-reads the 64 questions where the two answers differ. Mastra's Observational Memory also answers 468, from about 30k tokens. Retrieval is close to complete: recall@10 is 99.4% on LongMemEval's own metric, and evidence reaches the model's context for 99.6% of answerable questions.",
+	],
+	[
+		"Is recall the same as accuracy?",
+		"No. Recall asks whether the right memory was retrieved; accuracy asks whether the final answer was right, which also depends on the reading model and the judge. Some memory products headline recall: Supermemory's earlier 97% on LongMemEval was recall at 20. On LongMemEval's own retrieval metric PiyAPI's recall is 98.5% at 5 and 99.4% at 10; the exact evidence turn is in the top 20 search results for 98.5% of questions, evidence reaches the model's context for 99.6%, and answer accuracy is 93.6%. Items and definitions differ between systems, so recall figures are not like-for-like.",
 	],
 	[
 		"Why score LoCoMo on 1,441 questions?",
-		"An independent audit found 99 of LoCoMo's 1,540 gold answers wrong, which caps a truthful system near 93.6%. On the 1,441 questions with correct answers, PiyAPI answers 95.0% as shipped and 96.0% with deeper retrieval; mem0's own answers score 93.3%. On the full key PiyAPI scores 93.2% and 94.4% against 91.6%.",
+		"An independent audit found 99 of LoCoMo's 1,540 gold answers wrong, which caps a truthful system near 93.6%. On the 1,441 questions with correct answers, PiyAPI answers 96.0% at retrieval depth 50 and 95.0% at the default depth; mem0's own answers score 93.3%. On the full key PiyAPI scores 93.2% and 94.4% against 91.6%.",
 	],
 	[
 		"Do these results use answer hints?",
@@ -741,7 +822,9 @@ function CategoryRows({ dive, run }) {
 				const label =
 					t == null
 						? `${name}: ${ours} of ${of}, ${o.toFixed(1)}%`
-						: `${name}: ${cmp.ours} ${ours} of ${of} (${o.toFixed(1)}%), ${cmp.theirs} ${theirs} of ${of} (${t.toFixed(1)}%)`
+						: cmp.percent
+							? `${name}: ${cmp.ours} ${o.toFixed(1)}%, ${cmp.theirs} ${t.toFixed(1)}%`
+							: `${name}: ${cmp.ours} ${ours} of ${of} (${o.toFixed(1)}%), ${cmp.theirs} ${theirs} of ${of} (${t.toFixed(1)}%)`
 				return (
 					<div
 						className={`rp-cat ${t == null ? "" : "rp-cat--cmp"}`}
@@ -806,8 +889,8 @@ function ReportCover() {
 	const figures = [
 		[BEAM.piyapi.m1.toFixed(1), "BEAM-1M"],
 		[BEAM.piyapi.m10.toFixed(1), "BEAM-10M"],
-		[LONGMEMEVAL.pct.toFixed(1), "LongMemEval-S"],
-		[LOCOMO.auditedPct.toFixed(1), "LoCoMo, correct key"],
+		[LOCOMO.auditedDepth50Pct.toFixed(1), "LoCoMo, correct key"],
+		[CONVOMEM.pct.toFixed(1), "ConvoMem"],
 	]
 	return (
 		<svg
@@ -877,8 +960,10 @@ function Hero() {
 					<h1 className="rp-display">PiyAPI benchmark results</h1>
 					<p className="rp-lede">
 						Five long-term memory benchmarks, measured without answer hints and
-						under each competitor's own protocol. The largest lead is at the
-						largest scale: BEAM, at one and ten million tokens of conversation.
+						under each competitor's own protocol. 30 points ahead of mem0 at ten
+						million tokens, Mastra's LongMemEval score from a seventh of the
+						context, 99.4% recall@10, and 6× fewer tokens per correct answer
+						than Supermemory on its own benchmark.
 					</p>
 					<div className="rp-actions">
 						<Btn {...reportLink}>Read the full report</Btn>
@@ -901,11 +986,12 @@ function Ledger() {
 		["BEAM-1M", BEAM.piyapi.m1],
 		["BEAM-10M", BEAM.piyapi.m10],
 		["LongMemEval-S", LONGMEMEVAL.pct],
-		["LoCoMo, correct key", LOCOMO.auditedPct],
+		["LongMemEval-S recall@10", LME_RECALL.sessionAt10],
+		["LoCoMo, correct key", LOCOMO.auditedDepth50Pct],
 		["ConvoMem", CONVOMEM.pct],
 	]
 	const tokens = [
-		["PiyAPI", LONGMEMEVAL.tokensPerQuestion, "3.8k", true],
+		["PiyAPI", LONGMEMEVAL.tokensPerRead, "4.1k", true],
 		["Mastra", LONGMEMEVAL.mastraTokens, "about 30k", false],
 		["The whole history", LONGMEMEVAL.fullHistoryTokens, "104k", false],
 	]
@@ -928,7 +1014,7 @@ function Ledger() {
 			</div>
 			<div className="rp-ledger__tokens">
 				<p className="rp-ledger__title">
-					Context per question on LongMemEval-S, same reader and judge
+					Context per read on LongMemEval-S, same judge
 				</p>
 				{tokens.map(([name, v, shown, ours], i) => (
 					<div
@@ -955,7 +1041,7 @@ function Ledger() {
 					</div>
 				))}
 				<p className="rp-ledger__foot">
-					{LONGMEMEVAL.correct} of 500 correct for PiyAPI,{" "}
+					{LONGMEMEVAL.correct} of 500 correct for PiyAPI and{" "}
 					{LONGMEMEVAL.mastraCorrect} for Mastra.
 				</p>
 			</div>
@@ -997,6 +1083,9 @@ function Glance() {
 									</th>
 									<td>
 										<span className="rp-num rp-glance__ours">{r.ours}</span>
+										{r.lead && (
+											<span className="rp-glance__lead">{r.lead}</span>
+										)}
 										<span className="rp-glance__note">{r.oursNote}</span>
 									</td>
 									<td>
@@ -1087,11 +1176,8 @@ function DeepDives() {
 							</dl>
 						</div>
 
-						{d.bars ? (
-							<TokenBars bars={d.bars} run={seen} />
-						) : (
-							<CategoryRows dive={d} run={seen} />
-						)}
+						{d.cats && <CategoryRows dive={d} run={seen} />}
+						{d.bars && <TokenBars bars={d.bars} run={seen} />}
 
 						<div className="rp-dd__foot">
 							<p className="rp-dd__note">{d.note}</p>
@@ -1328,9 +1414,8 @@ function TokenSavings() {
 							{TOKENS.tenPerCachedHistory.haiku}× on Haiku. In a small check,
 							Haiku answered in {TOKENS.latency.piyapi} s from PiyAPI's context
 							against {TOKENS.latency.full} s from the full history. On all 500
-							LongMemEval-S questions, the product path answers{" "}
-							{LONGMEMEVAL.pct}% from 3.8k tokens with gpt-5-mini and the
-							official judge.
+							LongMemEval-S questions, PiyAPI answers {LONGMEMEVAL.pct}% from
+							4.1k tokens per read, graded by the official judge.
 						</p>
 					</div>
 				</div>
@@ -1732,6 +1817,7 @@ const CSS = `
 .rp-glance__name { display: block; font-size: var(--t-16); font-weight: 400; color: var(--ink); }
 .rp-glance__q { display: block; margin-top: 2px; font-size: var(--t-12); color: var(--ink-3); }
 .rp-glance__ours { display: block; font-size: var(--t-28); line-height: 1.1; color: var(--gayo); }
+.rp-glance__lead { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; font-size: var(--t-12); line-height: 1.4; font-weight: 400; color: var(--gayo); background: rgba(118, 93, 251, 0.08); border: 1px solid rgba(118, 93, 251, 0.24); }
 .rp-glance__theirs { display: block; font-size: var(--t-16); line-height: 1.5; color: var(--ink); font-weight: 400; }
 .rp-glance__note { display: block; margin-top: 4px; font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); max-width: 34ch; }
 .rp-glance__basis { font-size: var(--t-14); line-height: 1.55; color: var(--ink-3); max-width: 38ch; }

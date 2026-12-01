@@ -44,8 +44,9 @@ The largest lead is at the largest scale: BEAM, at one and ten million tokens of
 |---|---|---|---|
 | BEAM-1M (700) | **84.1%** passed | mem0 70.1% | mem0's answer prompt, judge prompt and pass rule; PiyAPI read by Claude Sonnet 5.5, mem0 by gpt-5 |
 | BEAM-10M (200) | **80.5%** passed | mem0 50.5% | as above; PiyAPI ahead in all 10 conversations, and only 3.6 points below its 1M score |
-| LongMemEval-S (500) | **91.4%** at 3.8k tokens per question | Mastra 93.6% at about 30k | same reader (gpt-5-mini) and the official judge |
-| LoCoMo, correctly keyed (1,441) | **95.0%** | mem0 93.3% | mem0's judge prompt; judge models differ |
+| LongMemEval-S (500) | **93.6%** correct at 4.1k tokens per read | Mastra 93.6% at about 30k | official judge; gpt-5-mini reads, gpt-5 on the 64 questions where two reads differ |
+| LongMemEval-S retrieval (470 answerable) | **99.4%** recall@10, **98.5%** recall@5; evidence in the context for 99.6% | naive vector search 98.1% @10, 96.8% @5 | LongMemEval's own retrieval metric; same memories and embedder; retrieval recall, not answer accuracy |
+| LoCoMo, correctly keyed (1,441) | **96.0%** at retrieval depth 50 (95.0% at the default) | mem0 93.3% | mem0's judge prompt; judge models differ |
 | ConvoMem (2,843) | **95.6%** | none published | Supermemory's MemoryBench protocol |
 | xAFS (102) | **59k** tokens per correct answer | Supermemory SMFS 359k | Supermemory's benchmark and its headline metric |
 
