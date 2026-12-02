@@ -23,11 +23,12 @@ interface CategoryInfo {
 }
 
 /*
- * Every sample below runs against the published packages: `@piyapi/sdk` 1.0.0 on npm
- * (PiyAPIClient: memories.create / batchCreate, search.semantic, context.retrieve),
- * `piyapi-memory` 0.2.0 on PyPI (PiyAPIClient: create_memory, hybrid_search) and
- * `@piyapi/mcp-server` 2.2.0 (whose installer supports 19 apps). Check a sample against
- * those packages before changing it: the copy button hands it to developers as is.
+ * Every sample below runs against the published packages: `@piyapi/sdk` 1.1.1 on npm
+ * (PiyAPIClient: memories.create / batchCreate, search.semantic, context.retrieve; type-checked
+ * against 1.1.0 on 2 December 2026, and 1.1.1 has the same types), `piyapi-memory` 0.3.1 on PyPI
+ * (PiyAPIClient: create_memory, hybrid_search) and `@piyapi/mcp-server` 2.3.2 (whose installer
+ * supports 20 apps). Check a sample against those packages before changing it: the copy button
+ * hands it to developers as is.
  */
 const MCP_SAMPLE = `# Give your coding agent a memory, in one line
 npx -y @piyapi/mcp-server install cursor --api-key YOUR_PIYAPI_API_KEY

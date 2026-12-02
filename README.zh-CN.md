@@ -17,7 +17,7 @@
   <a href="#-testing"><img src="https://img.shields.io/badge/Tests-9258%20passed-brightgreen.svg" alt="Tests"/></a>
   <a href="#-testing"><img src="https://img.shields.io/badge/Property_Tests-1329-blueviolet.svg" alt="Property Tests"/></a>
   <a href="docs/API.md"><img src="https://img.shields.io/badge/API_Endpoints-16-informational.svg" alt="Endpoints"/></a>
-  <a href="packages/mcp-server/"><img src="https://img.shields.io/badge/MCP_Tools-40%2B-orange.svg" alt="MCP Tools"/></a>
+  <a href="packages/mcp-server/"><img src="https://img.shields.io/badge/MCP_Tools-63-orange.svg" alt="MCP Tools"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-purple.svg" alt="License"/></a>
 </p>
 
@@ -89,7 +89,7 @@ flowchart TB
         Agents["AI 代理 (Claude, Cursor, AutoGen, CrewAI)"]
         TSSDK["TypeScript SDK (@piyapi/sdk)"]
         PySDK["Python SDK (piyapi-memory)"]
-        MCP["模型上下文协议 (40+ 工具)"]
+        MCP["模型上下文协议 (63 个工具)"]
         CDC["12+ 变更数据捕获 (CDC) 连接器"]
     end
     subgraph SecurityGateway["2. 网关与主权安全"]
@@ -159,7 +159,7 @@ graph LR
 | **测试套件** | **9,258** 个测试用例，覆盖 **673** 个测试文件 (100% Jest) |
 | **基于属性的测试** | **1,329** 个 `fc.property()` 数学正确性断言 |
 | **HTTP 路由端点** | **16** 个对外 API 端点 (内部共 516 个) |
-| **MCP 工具** | **40 个核心工具 / 52 个注册项** (`@piyapi/mcp-server` v2.0.0) |
+| **MCP 工具** | **63 个工具**（core 配置为 6 个）（`@piyapi/mcp-server` 2.3.2） |
 | **数据库迁移** | **298** 个 SQL 迁移文件，包含 **90** 个 RLS 安全策略 |
 | **CDC 数据连接器** | **12** 个内置提供商 |
 | **认知子系统** | **51** 个专用服务模块 |

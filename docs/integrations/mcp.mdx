@@ -1,32 +1,70 @@
 ---
 title: "Model Context Protocol (MCP) Server"
 sidebarTitle: "MCP"
-description: "Official @piyapi/mcp-server providing standard stdio transport for IDE tools (Cursor, Windsurf, Claude Desktop, VS Code) with 30 Tools, 3 Resources, and 3 Prompts."
+description: "@piyapi/mcp-server gives Claude Code, Cursor, Codex, Claude Desktop, VS Code, Windsurf, Zed and other MCP clients long-term memory: 63 tools (6 in the core profile), 7 prompts, 7 resources and 3 resource templates."
 icon: "puzzle"
 ---
 
-## IDE Configuration (Cursor / Windsurf / Claude Desktop)
+[`@piyapi/mcp-server`](https://www.npmjs.com/package/@piyapi/mcp-server) connects any MCP client to PiyAPI memory: the agent can store, search and answer from memories, and what it learns in one session is there in the next.
 
-```json JSON
+## Install
+
+The installer writes the configuration for you (it supports 20 apps; `--list` shows them):
+
+```bash
+npx -y @piyapi/mcp-server install cursor --api-key YOUR_PIYAPI_API_KEY
+```
+
+Or add it by hand. MCP clients that take a JSON block accept this one:
+
+```json
 {
   "mcpServers": {
     "piyapi": {
       "command": "npx",
       "args": ["-y", "@piyapi/mcp-server"],
-      "env": {
-        "PIYAPI_API_KEY": "sk_live_your_key_here"
-      }
+      "env": { "PIYAPI_API_KEY": "YOUR_PIYAPI_API_KEY" }
     }
   }
 }
 ```
 
-## Core Tools Catalog (from User Guide §6.2)
+Get a key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free.
 
-| TOOL NAME | INPUT PARAMETERS | DESCRIPTION |
-| :-- | :-- | :-- |
-| store_memory | content (str), tags (array), metadata (obj) | Store memory with vector embedding and graph links |
-| get_memory | id (uuid) | Retrieve specific memory object by UUID |
-| search_memories | query (str), limit (int), min_score (float) | Hybrid search (semantic vector + BM25 trigram) |
-| get_context | query (str), max_tokens (int) | Token-budget-aware context assembly for prompt injection |
-| pin_memory | id (uuid), is_pinned (bool) | Pin/unpin memory in LLM context window budget |
+## Profiles
+
+The full profile serves all 63 tools. `PIYAPI_MCP_PROFILE=core` serves the six memory tools below, which keeps the tool list, and the tokens it costs in every request, small.
+
+## Core tools
+
+| Tool | Main parameters | What it does |
+| --- | --- | --- |
+| `get_memory_context` | `query` (required), `namespace`, `top_k`, `context_mode`, `max_context_tokens`, `include_deprecated`, … | Call this first for any question about the user, their projects or past events |
+| `search_memories` | `query` (required), `namespace`, `limit`, `threshold`, `as_of`, `project`, … | Hybrid search (semantic + keyword) across memories |
+| `ask_memory` | `query`, `question`, `namespace`, `ref`, `refs_any`, `end_user_id` | Ask a question against stored memories |
+| `store_memory` | `content` (required), `namespace`, `project`, `topic`, `memory_type`, `importance_score`, … | Store a new memory in PiyAPI |
+| `update_memory` | `memory_id`, `content`, `namespace`, `project`, `topic`, `memory_type`, … | Update an existing memory |
+| `delete_memory` | `memory_id` | Delete a memory by ID (soft delete) |
+
+## All tools
+
+| Group | Tools |
+| --- | --- |
+| Memories (15) | `store_memory`, `batch_create`, `get_memory`, `list_memories`, `update_memory`, `delete_memory`, `pin_memory`, `rollback_memory`, `version_history`, `memory_status`, `deduplicate`, `feedback_positive`, `feedback_negative`, `memory_add_media`, `memory_add_transcript` |
+| Search and answers (7) | `search_memories`, `fuzzy_search`, `get_memory_context`, `get_context`, `ask_memory`, `check_before_acting`, `export_citations` |
+| Files and documents (7) | `files_find`, `files_grep`, `files_read`, `files_search`, `list_documents`, `document_stats`, `clip_web_page` |
+| Knowledge graph (14) | `kg_ingest`, `kg_search`, `kg_entities`, `kg_stats`, `kg_time_travel`, `get_graph`, `graph_traverse`, `graph_edge_types`, `graph_consolidate`, `create_relationship`, `delete_relationship`, `get_clusters`, `list_topics`, `list_topic_tunnels` |
+| Sessions and conversations (5) | `create_context_session`, `get_conversation`, `session_mine`, `session_propose`, `session_commit` |
+| Branches (5) | `branch_create`, `branch_get`, `branch_list`, `branch_merge`, `branch_discard` |
+| Connectors (3) | `list_connectors`, `trigger_connector_sync`, `get_connector_logs` |
+| Account and records (7) | `get_status`, `get_user_profile`, `cognitive_health`, `list_projects`, `list_record_refs`, `export_all`, `check_phi` |
+
+## Prompts
+
+`summarize_namespace`, `find_contradictions`, `memory_audit`, `session_retrospective`, `project_deep_dive`, `memory_consolidation`, `speculative_branch_workflow`.
+
+## Resources
+
+Resources: `piyapi://profile/summary`, `piyapi://health/cognitive`, `piyapi://graph/stats`, `piyapi://graph/edge-types`, `piyapi://memories/recent`, `piyapi://documents/stats`, `piyapi://usage/dashboard`. Templates: `piyapi://memory/{memory_id}`, `piyapi://profile/{namespace}`, `piyapi://skills/{namespace}/{name}`.
+
+Every option, environment variable and transport (stdio, Streamable HTTP and SSE) is in the [package README](https://github.com/Negentro-ai/piyapi-sdks/tree/main/packages/mcp-server).

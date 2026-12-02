@@ -29,7 +29,7 @@
   <a href="https://discord.gg/negentro"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Discord"/></a>
   <a href="https://github.com/NegentroWorld/Piyapi-by-Negentro/actions/workflows/ci.yml"><img src="https://github.com/NegentroWorld/Piyapi-by-Negentro/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
   <a href="docs/API.md"><img src="https://img.shields.io/badge/API_Endpoints-16-informational.svg" alt="Endpoints"/></a>
-  <a href="packages/mcp-server/"><img src="https://img.shields.io/badge/MCP_Tools-40%2B-orange.svg" alt="MCP Tools"/></a>
+  <a href="packages/mcp-server/"><img src="https://img.shields.io/badge/MCP_Tools-63-orange.svg" alt="MCP Tools"/></a>
   <a href="#-testing--verification"><img src="https://img.shields.io/badge/Tests-9258%20passed-brightgreen.svg" alt="Tests"/></a>
 </p>
 
@@ -78,7 +78,7 @@ Your AI forgets everything between conversations. PiyAPI fixes that — with a 4
 | 📄 **Multi-modal Processing** | PDFs, images (OCR), videos (transcription), code (AST-aware chunking). Upload and it works. |
 | 🔐 **Privacy & Compliance** | PHI/PII redaction, tokenization, SAML 2.0 & OIDC SSO, legal hold, data residency, geo-fencing. |
 | 🌿 **Speculative Branching** | Create memory branches, diff them, and merge — like Git for your AI's knowledge. |
-| 🧩 **40+ MCP Tools** | Full Model Context Protocol integration for Cursor, Windsurf, Claude Desktop, and VS Code. |
+| 🧩 **63 MCP Tools** | Memory in Claude Code, Cursor, Codex, Claude Desktop, VS Code, Windsurf, Zed and other MCP clients; a 6-tool core profile keeps prompts small. |
 | 🔑 **BYOK** | Bring Your Own Key — multi-provider routing with automatic failover across OpenAI, Anthropic, Google, and more. |
 
 ---
@@ -113,7 +113,7 @@ curl -fsSL https://piyapi.cloud/install | bash
 
 ## Give Your AI Memory — MCP Setup
 
-PiyAPI ships with a full Model Context Protocol server exposing 40+ tools, 3 resources, and 3 prompts.
+PiyAPI ships with a full Model Context Protocol server exposing 63 tools (6 in the core profile), 7 prompts, 7 resources and 3 resource templates.
 
 Add to your `claude_desktop_config.json` or `mcp_config.json`:
 
@@ -362,7 +362,7 @@ const client = new PiyAPIClient({
 | **TypeScript / Node.js** | `@piyapi/sdk` |
 | **Python** | `piyapi-memory` |
 | **LangChain** | `packages/langchain-adapter` |
-| **MCP Server** | 40+ tools, 3 resources, 3 prompts |
+| **MCP Server** | 63 tools, 7 prompts, 7 resources and 3 resource templates |
 
 ---
 
@@ -388,7 +388,7 @@ const client = new PiyAPIClient({
 | **Test Suites** | **9,258** test cases across **673** test files (100% Jest) |
 | **Property-Based Tests** | **1,329** `fc.property()` mathematical correctness assertions |
 | **Client-Facing API Endpoints** | **16** endpoints (516 total internal) |
-| **MCP Tools** | **40 core tools / 52 registrations** in `@piyapi/mcp-server` v2.0.0 |
+| **MCP Tools** | **63 tools** (6 in the core profile) in `@piyapi/mcp-server` 2.3.2 |
 | **Database Migrations** | **298** SQL migration files with **90** RLS security policies |
 | **CDC Data Connectors** | **12** built-in providers |
 | **Cognitive Subsystems** | **51** specialized service modules |

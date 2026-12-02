@@ -12,29 +12,19 @@ A persistent AI companion requires three synchronized subsystems: (1) Fact Extra
 ```python
 from piyapi_memory import PiyAPIClient
 
-client = PiyAPIClient(api_key="sk_live_your_api_key_here")
+client = PiyAPIClient(api_key="YOUR_PIYAPI_API_KEY")
 
 def chat_turn(user_id: str, prompt: str) -> str:
-    # Step 1: Recall relevant facts using hybrid RRF scoring
-    context_records = client.search.query(
-        query=prompt,
-        filter={"metadata.user_id": user_id},
-        limit=4
-    )
-    
-    # Step 2: Format context injection
-    memory_context = "\n".join([f"- {r['content']}" for r in context_records['results']])
-    
-    # Step 3: Run LLM inference with augmented context
-    system_prompt = f"""You are a helpful personal companion.
-User Background & Memories:
-{memory_context}"""
-    
-    # Step 4: After replying, mine new facts for persistence
-    client.memories.create(
-        content=prompt,
-        tags=["conversation"],
-        metadata={"user_id": user_id}
-    )
-    return "Response generated with active context."
+    namespace = f"user_{user_id}"  # one namespace per user keeps each user's memories apart
+
+    # Step 1: recall what PiyAPI knows that is relevant to this message (hybrid search)
+    memory_context = "\n".join(f"- {r.content}" for r in client.hybrid_search(query=prompt, namespace=namespace, limit=4))
+
+    # Step 2: put the memories in the newest user message; the system prompt stays fixed, so it caches
+    user_message = f"What I know about you:\n{memory_context}\n\n{prompt}"
+    reply = your_llm(system="You are a helpful personal companion.", user=user_message)
+
+    # Step 3: remember what the user said
+    client.create_memory(content=prompt, namespace=namespace, tags=["conversation"])
+    return reply
 ```

@@ -1,38 +1,69 @@
 ---
 title: "Client SDKs (TypeScript & Python)"
 sidebarTitle: "SDKs"
-description: "Official client libraries for TypeScript/Node.js ( @piyapi/sdk ) and Python ( piyapi-memory )."
+description: "Official PiyAPI client libraries: @piyapi/sdk for TypeScript and Node.js, piyapi-memory for Python."
 icon: "code"
 ---
 
-## TypeScript / Node.js SDK (@piyapi/sdk)
+Both SDKs cover the whole API: memories, search, `/ask`, context for your own model, documents, files and end-user
+controls. Get an API key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free.
 
-```typescript TypeScript
-import { PiyAPIClient } from '@piyapi/sdk';
+## TypeScript / Node.js
 
-const client = new PiyAPIClient({
-  apiKey: process.env.PIYAPI_API_KEY || 'sk_live_...',
+```bash
+npm install @piyapi/sdk
+```
+
+```typescript
+import { PiyAPIClient } from "@piyapi/sdk";
+
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY! });
+
+// Remember: one memory per fact, scoped to the user
+const memory = await client.memories.create({
+  content: "User prefers PostgreSQL and Python for AI projects.",
+  namespace: "user_123",
+  tags: ["preferences", "tech-stack"],
 });
 
-async function main() {
-  const memory = await client.memories.create({
-    content: 'User prefers PostgreSQL and Python for AI projects.',
-    tags: ['preferences', 'tech-stack'],
-  });
-  console.log('Created Memory ID:', memory.id);
-}
-main();
+// Recall: semantic search over that user's memories
+const { results } = await client.search.semantic("Which database does the user like?", {
+  namespace: "user_123",
+  limit: 5,
+});
+results.forEach((r) => console.log(r.similarity.toFixed(2), r.memory.content));
 ```
 
-## Python SDK (piyapi-memory)
+Works in Node.js 18 or newer, with ESM and CommonJS. Reference:
+[package README](https://github.com/Negentro-ai/piyapi-sdks/tree/main/packages/sdk).
 
-```python Python
+## Python
+
+```bash
+pip install piyapi-memory
+```
+
+```python
 from piyapi_memory import PiyAPIClient
 
-client = PiyAPIClient(api_key="sk_live_your_key_here")
-memory = client.memories.create(
+client = PiyAPIClient(api_key="YOUR_PIYAPI_API_KEY")  # or set PIYAPI_API_KEY
+
+# Remember: one memory per fact, scoped to the user
+memory = client.create_memory(
     content="User prefers PostgreSQL and Python for AI projects.",
-    tags=["preferences", "tech-stack"]
+    namespace="user_123",
+    tags=["preferences", "tech-stack"],
 )
-print("Created Memory ID:", memory.id)
+
+# Recall: hybrid search over that user's memories
+for r in client.hybrid_search(query="Which database does the user like?", namespace="user_123", limit=5):
+    print(f"{r.score:.2f}  {r.content}")
 ```
+
+An async client is included. Reference:
+[package README](https://github.com/Negentro-ai/piyapi-sdks/tree/main/packages/python-sdk).
+
+## Framework integrations
+
+[Vercel AI SDK](/integrations/vercel-ai) · [LangChain](/integrations/langchain) · [LangGraph](/integrations/langgraph) ·
+[LlamaIndex](/integrations/llamaindex) · [MCP clients](/integrations/mcp)
