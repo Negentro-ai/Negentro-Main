@@ -1,30 +1,38 @@
 ---
 title: "LangGraph Integration"
 sidebarTitle: "LangGraph"
-description: "Give LangGraph long-term memory with PiyAPI, through the SDK or the MCP server."
+description: "Long-term memory for LangGraph: piyapi-langgraph is a LangGraph BaseStore backed by PiyAPI."
 icon: "git-fork"
 ---
 
-Agents built with LangGraph can use PiyAPI in two ways: call the SDK from a tool, as below, or register PiyAPI's MCP
-server (`npx -y @piyapi/mcp-server` with `PIYAPI_API_KEY`) if you already use LangGraph's MCP support.
+[`piyapi-langgraph`](https://pypi.org/project/piyapi-langgraph/) is a LangGraph long-term memory store
+(`BaseStore`) backed by PiyAPI. Pass it to `compile(store=...)` and every node can read and write memories that
+persist across threads and sessions, with PiyAPI's hybrid search behind `store.search`.
 
-## With the SDK
+## Install
 
-Store what the user tells the agent, and retrieve that user's memories before the model answers. Use one namespace per
-user.
-
-```python
-# pip install piyapi-memory
-from piyapi_memory import PiyAPIClient
-
-client = PiyAPIClient(api_key="YOUR_PIYAPI_API_KEY")
-
-# Remember: one memory per fact, scoped to the user
-client.create_memory(content="User prefers concise answers", namespace="user_123")
-
-# Recall before the model answers: hybrid search over that user's memories
-results = client.hybrid_search(query="How should I format replies?", namespace="user_123", limit=5)
-context = "\n".join(r.content for r in results)
+```bash
+pip install piyapi-langgraph
 ```
 
-Get an API key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free.
+Set `PIYAPI_API_KEY` (get a key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free).
+
+## Quick start
+
+```python
+from langgraph.graph import StateGraph
+from piyapi_langgraph import PiyAPIStore
+
+store = PiyAPIStore(namespace="my-app")  # api_key defaults to PIYAPI_API_KEY
+
+store.put(("users", "u1"), "prefs", {"food": "pizza", "units": "metric"})
+store.get(("users", "u1"), "prefs").value          # {'food': 'pizza', 'units': 'metric'}
+store.search(("users",), query="what does u1 eat")  # hybrid search, with scores
+store.search(("users",), filter={"units": "metric"})
+
+graph = StateGraph(...).compile(store=store)        # nodes receive it as `store`
+```
+
+Async graphs use the same object (`aget`, `aput`, `asearch`, `alist_namespaces`, `adelete`). Items are stored
+as PiyAPI memory files, so they also show in the dashboard and in PiyAPI search. Every operation and the path encoding
+are in the [package README](https://github.com/Negentro-ai/piyapi-sdks/tree/main/packages/langgraph-store).

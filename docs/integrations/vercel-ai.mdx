@@ -1,32 +1,46 @@
 ---
 title: "Vercel AI SDK"
-description: "Give the Vercel AI SDK long-term memory with PiyAPI, through the SDK or the MCP server."
+description: "Long-term memory for the Vercel AI SDK: @piyapi/ai-sdk adds a memory middleware and agent tools to any AI SDK model."
 icon: "triangle"
 ---
 
-Agents built with the Vercel AI SDK can use PiyAPI in two ways: call the SDK from a tool, as below, or register PiyAPI's MCP
-server (`npx -y @piyapi/mcp-server` with `PIYAPI_API_KEY`) if you already use the Vercel AI SDK's MCP support.
+[`@piyapi/ai-sdk`](https://www.npmjs.com/package/@piyapi/ai-sdk) gives any Vercel AI SDK model a memory. The
+middleware looks up what PiyAPI remembers about the user before each call and can store each finished exchange; the
+tools let an agent decide for itself when to read and write memory.
 
-## With the SDK
+## Install
 
-Store what the user tells the agent, and retrieve that user's memories before the model answers. Use one namespace per
-user.
-
-```typescript
-// npm install @piyapi/sdk
-import { PiyAPIClient } from "@piyapi/sdk";
-
-const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY! });
-
-// Remember: one memory per fact, scoped to the user
-await client.memories.create({ content: "User prefers concise answers", namespace: "user_123" });
-
-// Recall before the model answers: semantic search over that user's memories
-const { results } = await client.search.semantic("How should I format replies?", {
-  namespace: "user_123",
-  limit: 5,
-});
-const context = results.map((r) => r.memory.content).join("\n");
+```bash
+npm install @piyapi/ai-sdk ai zod
 ```
 
-Get an API key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free.
+Set `PIYAPI_API_KEY` (get a key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free).
+
+## Quick start
+
+```ts
+import { openai } from "@ai-sdk/openai";
+import { generateText, wrapLanguageModel } from "ai";
+import { piyapiMemory } from "@piyapi/ai-sdk";
+
+const model = wrapLanguageModel({
+  model: openai("gpt-5-mini"), // any AI SDK model
+  middleware: piyapiMemory({ namespace: "user-42", remember: true }),
+});
+
+const { text } = await generateText({ model, prompt: "Where do I live?" });
+```
+
+`streamText` and agents (`ToolLoopAgent`, tool loops with `stopWhen`) go through the wrapped model the same way.
+For agents that should choose when to use memory, `piyapiTools()` adds `searchMemories` and `saveMemory` tools.
+
+## How it works
+
+- Before each call, the middleware takes the newest user message, asks PiyAPI for the relevant memories (a
+  retrieval-only request, no server-side model) and inserts them at the start of that message. The system prompt and
+  older messages stay byte-identical, so the provider's prompt cache keeps matching.
+- With `remember: true` it stores each finished exchange.
+- It fails open: a timeout, network error or missing key never fails the model call.
+
+Requires AI SDK 7 and Node.js 22 or newer. Every option is in the
+[package README](https://github.com/Negentro-ai/piyapi-sdks/tree/main/packages/ai-sdk).

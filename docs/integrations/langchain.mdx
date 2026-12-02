@@ -1,32 +1,48 @@
 ---
 title: "LangChain Integration"
 sidebarTitle: "LangChain"
-description: "Official LangChain adapter ( packages/langchain-adapter ) providing persistent bitemporal memory retrieval and context injection for LangChain chains and agents."
+description: "PiyAPI as a LangChain vector store and retriever: piyapi-langchain stores documents in PiyAPI and retrieves them in chains."
 icon: "link"
 ---
 
-## Installation
+[`piyapi-langchain`](https://pypi.org/project/piyapi-langchain/) is a LangChain `VectorStore` backed by PiyAPI:
+add documents, search them with scores, or use the store as a retriever in any chain.
 
-```bash Terminal
-pip install packages/langchain-adapter
-# Or install client memory library
-pip install piyapi-memory
+## Install
+
+```bash
+pip install piyapi-langchain
 ```
 
-## Code Example (from User Guide §5.3)
+Get an API key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free.
 
-```python Python
-from piyapi_langchain import PiyAPIMemoryRetriever
+## Quick start
 
-# Initialize memory retriever with API key and namespace scope
-retriever = PiyAPIMemoryRetriever(
-    api_key="sk_live_your_key_here",
-    user_id="dev_lead",
-    scope="project"
+```python
+from langchain_core.documents import Document
+from langchain_openai import OpenAIEmbeddings
+from piyapi_langchain import PiyAPIVectorStore
+
+vectorstore = PiyAPIVectorStore(
+    api_key="your-api-key",
+    namespace="my-app",
+    embedding=OpenAIEmbeddings(),
 )
 
-# Retrieve relevant context documents directly for LangChain chains and agents
-docs = retriever.get_relevant_documents("user database preferences")
-for doc in docs:
-    print(doc.page_content)
+vectorstore.add_documents([
+    Document(page_content="The user prefers vegetarian food", metadata={"source": "chat"}),
+])
+
+for doc, score in vectorstore.similarity_search_with_score("what does the user eat", k=5):
+    print(score, doc.page_content)
 ```
+
+## As a retriever
+
+```python
+retriever = vectorstore.as_retriever(search_type="similarity", search_kwargs={"k": 5})
+```
+
+Put the retrieved text in the newest user message, not the system message: the system prompt then stays identical from
+call to call and the provider's prompt cache keeps matching. The [package README](https://github.com/Negentro-ai/piyapi-sdks/tree/main/packages/langchain-adapter) has a full
+chain example.

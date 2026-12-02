@@ -1,30 +1,37 @@
 ---
 title: "LlamaIndex Integration"
 sidebarTitle: "LlamaIndex"
-description: "Give LlamaIndex long-term memory with PiyAPI, through the SDK or the MCP server."
+description: "Long-term memory for LlamaIndex agents: piyapi-llamaindex is a memory block for LlamaIndex's Memory."
 icon: "library"
 ---
 
-Agents built with LlamaIndex can use PiyAPI in two ways: call the SDK from a tool, as below, or register PiyAPI's MCP
-server (`npx -y @piyapi/mcp-server` with `PIYAPI_API_KEY`) if you already use LlamaIndex's MCP support.
+[`piyapi-llamaindex`](https://pypi.org/project/piyapi-llamaindex/) is a LlamaIndex memory block. Add it to
+`Memory`: before each turn it recalls what PiyAPI knows that is relevant to the latest user message, and the turns
+`Memory` flushes out of its short-term queue are stored in PiyAPI.
 
-## With the SDK
+## Install
 
-Store what the user tells the agent, and retrieve that user's memories before the model answers. Use one namespace per
-user.
-
-```python
-# pip install piyapi-memory
-from piyapi_memory import PiyAPIClient
-
-client = PiyAPIClient(api_key="YOUR_PIYAPI_API_KEY")
-
-# Remember: one memory per fact, scoped to the user
-client.create_memory(content="User prefers concise answers", namespace="user_123")
-
-# Recall before the model answers: hybrid search over that user's memories
-results = client.hybrid_search(query="How should I format replies?", namespace="user_123", limit=5)
-context = "\n".join(r.content for r in results)
+```bash
+pip install piyapi-llamaindex
 ```
 
-Get an API key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free.
+Set `PIYAPI_API_KEY` (get a key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free).
+
+## Quick start
+
+```python
+from llama_index.core.agent.workflow import FunctionAgent
+from llama_index.core.memory import Memory
+from piyapi_llamaindex import PiyAPIMemoryBlock
+
+block = PiyAPIMemoryBlock(namespace="user-123")  # api_key defaults to PIYAPI_API_KEY
+memory = Memory.from_defaults(session_id="user-123", token_limit=30000, memory_blocks=[block])
+
+agent = FunctionAgent(tools=[...], llm=llm)
+response = await agent.run("Which seat should I book?", memory=memory)
+```
+
+`Memory` puts the block's text into the system message, or into the latest user message with
+`insert_method=InsertMethod.USER`, which keeps the system prompt stable for prompt caching. When the memories match
+the question only weakly, the block adds one line saying so instead of dropping them. Options and request details are
+in the [package README](https://github.com/Negentro-ai/piyapi-sdks/tree/main/packages/llamaindex-memory).

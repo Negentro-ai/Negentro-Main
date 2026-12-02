@@ -35,14 +35,14 @@
 
 ## Framework & Tool Integrations
 - [Integrations Overview](https://docs.negentro.tech/integrations/overview.md): Connect Negentro with the frameworks, agent platforms, developer tools, and infrastructure you already use.
-- [LangChain Integration](https://docs.negentro.tech/integrations/langchain.md): Official LangChain adapter ( packages/langchain-adapter ) providing persistent bitemporal memory retrieval and context injection for LangChain chains and agents.
-- [LangGraph Integration](https://docs.negentro.tech/integrations/langgraph.md): State management and persistent memory retrieval for LangGraph cyclical graphs.
-- [LlamaIndex Integration](https://docs.negentro.tech/integrations/llamaindex.md): Connect Negentro bitemporal memory and vector stores to LlamaIndex query engines.
+- [LangChain Integration](https://docs.negentro.tech/integrations/langchain.md): PiyAPI as a LangChain vector store and retriever (pip install piyapi-langchain).
+- [LangGraph Integration](https://docs.negentro.tech/integrations/langgraph.md): Long-term memory for LangGraph: a BaseStore backed by PiyAPI (pip install piyapi-langgraph).
+- [LlamaIndex Integration](https://docs.negentro.tech/integrations/llamaindex.md): Long-term memory for LlamaIndex agents: a memory block for Memory (pip install piyapi-llamaindex).
 - [CrewAI Integration](https://docs.negentro.tech/integrations/crewai.md): Persistent shared memory and state recall for CrewAI multi-agent crews.
 - [AutoGen Integration](https://docs.negentro.tech/integrations/autogen.md): Connect Negentro persistent memory to Microsoft AutoGen multi-agent conversations.
 - [Mastra Integration](https://docs.negentro.tech/integrations/mastra.md): Persistent memory and workflow state integration for Mastra TypeScript agents.
 - [Google ADK](https://docs.negentro.tech/integrations/google-adk.md): Memory and bitemporal context integration for Google Agent Development Kit (ADK).
-- [Vercel AI SDK](https://docs.negentro.tech/integrations/vercel-ai.md): Integrate Negentro memory provider into Next.js and Vercel AI SDK applications.
+- [Vercel AI SDK](https://docs.negentro.tech/integrations/vercel-ai.md): Memory middleware and agent tools for the Vercel AI SDK (npm install @piyapi/ai-sdk).
 - [LiveKit Integration](https://docs.negentro.tech/integrations/livekit.md): Real-time voice and multimodal agent memory integration with LiveKit WebRTC sessions.
 - [Pipecat](https://docs.negentro.tech/integrations/pipecat.md): Voice agent memory integration with Pipecat WebRTC and real-time audio pipelines.
 - [ElevenLabs](https://docs.negentro.tech/integrations/elevenlabs.md): Real-time voice context and conversational memory for ElevenLabs conversational agents.
