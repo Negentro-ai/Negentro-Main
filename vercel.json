@@ -1,6 +1,10 @@
 {
 	"rewrites": [
 		{
+			"source": "/research",
+			"destination": "/research/index.html"
+		},
+		{
 			"source": "/(.*)",
 			"destination": "/index.html"
 		}

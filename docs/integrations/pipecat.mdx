@@ -1,10 +1,24 @@
 ---
 title: "Pipecat"
-description: "Integrations / Voice & Real-Time / Pipecat Pipecat &#9888; Content Pending in Source Documentation No documentation found for Pipecat in sources. Styled in RED"
+description: "Give Pipecat long-term memory with PiyAPI, so voice agents remember callers."
 icon: "radio"
 ---
 
-<Warning>
-  **Documentation in Preview**
-  Official production specifications and reference implementations for this section are currently in developer preview.
-</Warning>
+Voice agents built with Pipecat can remember callers across conversations. Store what the caller says, and
+retrieve that caller's memories before the model replies; use one namespace per caller.
+
+```python
+# pip install piyapi-memory
+from piyapi_memory import PiyAPIClient
+
+client = PiyAPIClient(api_key="YOUR_PIYAPI_API_KEY")
+
+# Remember: one memory per fact, scoped to the user
+client.create_memory(content="User prefers concise answers", namespace="user_123")
+
+# Recall before the model answers: hybrid search over that user's memories
+results = client.hybrid_search(query="How should I format replies?", namespace="user_123", limit=5)
+context = "\n".join(r.content for r in results)
+```
+
+Get an API key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free. Retrieval runs in tens of milliseconds on the server, so it fits within a conversational turn.

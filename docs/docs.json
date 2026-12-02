@@ -100,7 +100,6 @@
 							"integrations/crewai",
 							"integrations/autogen",
 							"integrations/mastra",
-							"integrations/uxpilot",
 							"integrations/google-adk",
 							"integrations/vercel-ai"
 						]
@@ -130,8 +129,7 @@
 						"pages": [
 							"integrations/postgresql",
 							"integrations/redis",
-							"integrations/vectordbs",
-							"integrations/cloud-providers"
+							"integrations/vectordbs"
 						]
 					}
 				]
@@ -275,24 +273,7 @@
 							"api-reference/memory-history",
 							"api-reference/submit-update",
 							"api-reference/batch-delete",
-							"api-reference/delete-memories",
-							"api-reference/create-export",
-							"api-reference/get-export"
-						]
-					},
-					{
-						"group": "Organizations & Projects",
-						"icon": "building",
-						"pages": [
-							"api-reference/organizations",
-							"api-reference/projects"
-						]
-					},
-					{
-						"group": "Events",
-						"icon": "activity",
-						"pages": [
-							"api-reference/get-events"
+							"api-reference/delete-memories"
 						]
 					}
 				]

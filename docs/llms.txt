@@ -41,7 +41,6 @@
 - [CrewAI Integration](https://docs.negentro.tech/integrations/crewai.md): Persistent shared memory and state recall for CrewAI multi-agent crews.
 - [AutoGen Integration](https://docs.negentro.tech/integrations/autogen.md): Connect Negentro persistent memory to Microsoft AutoGen multi-agent conversations.
 - [Mastra Integration](https://docs.negentro.tech/integrations/mastra.md): Persistent memory and workflow state integration for Mastra TypeScript agents.
-- [UX Pilot AI Agents SDK](https://docs.negentro.tech/integrations/uxpilot.md): UX Pilot AI Agents SDK integration with persistent user preference memory.
 - [Google ADK](https://docs.negentro.tech/integrations/google-adk.md): Memory and bitemporal context integration for Google Agent Development Kit (ADK).
 - [Vercel AI SDK](https://docs.negentro.tech/integrations/vercel-ai.md): Integrate Negentro memory provider into Next.js and Vercel AI SDK applications.
 - [LiveKit Integration](https://docs.negentro.tech/integrations/livekit.md): Real-time voice and multimodal agent memory integration with LiveKit WebRTC sessions.
@@ -54,7 +53,6 @@
 - [PostgreSQL & pgvector](https://docs.negentro.tech/integrations/postgresql.md): Enterprise-grade bitemporal storage substrate and dense vector indexes backing Negentro / PiAPI.
 - [Redis Semantic Caching](https://docs.negentro.tech/integrations/redis.md): Ultra-low latency semantic caching layer and token budget acceleration.
 - [Vector Databases & Hybrid Search](https://docs.negentro.tech/integrations/vectordbs.md): Multi-signal hybrid retrieval engine combining dense vector search and BM25 trigram full-text search.
-- [Cloud Providers](https://docs.negentro.tech/integrations/cloud-providers.md): Deployment guides for running Negentro memory clusters on AWS, GCP, and Azure.
 
 ## Agent Plugins & Coding Harnesses
 - [Claude Code](https://docs.negentro.tech/agent-plugins/claude-code.md): Connect Negentro to your coding agent so relevant context can persist across sessions and become available when you need it.
@@ -116,11 +114,6 @@
 - [Bulk Update Memories](https://docs.negentro.tech/api-reference/submit-update.md): Bulk append or replace tags and metadata across multiple memory records in a single transactional operation.
 - [Batch Delete Memories](https://docs.negentro.tech/api-reference/batch-delete.md): Bulk delete memories matching specific tag criteria, category filters, or time boundaries.
 - [Delete Memories](https://docs.negentro.tech/api-reference/delete-memories.md): Targeted multi-record soft deletion and namespace purge operations.
-- [Create Memory Export](https://docs.negentro.tech/api-reference/create-export.md): Create an atomic export of memory datasets for compliance and data portability.
-- [Get Memory Export](https://docs.negentro.tech/api-reference/get-export.md): Retrieve the download status and URL for an active memory export job.
-- [Organizations API](https://docs.negentro.tech/api-reference/organizations.md): Manage multi-tenant organizations, API keys, and access controls.
-- [Projects API](https://docs.negentro.tech/api-reference/projects.md): Manage projects, scopes, and isolation boundaries within an organization.
-- [Get Events](https://docs.negentro.tech/api-reference/get-events.md): Query audit logs and lifecycle events for memory mutations.
 
 ## Release Notes & Platform Updates
 - [Release Notes](https://docs.negentro.tech/release-notes.md): Overview of releases, major features, and improvements across Negentro.

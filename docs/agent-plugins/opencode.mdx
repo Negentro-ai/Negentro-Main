@@ -1,10 +1,32 @@
 ---
 title: "OpenCode"
-description: "Agent Plugins / Coding Agents / OpenCode OpenCode Context-aware OpenCode workflows. &#9888; Content Pending in Source Documentation No relevant documentation wa"
+description: "Give OpenCode long-term memory with PiyAPI, through the MCP server."
 icon: "code"
 ---
 
-<Warning>
-  **Documentation in Preview**
-  Official production specifications and reference implementations for this section are currently in developer preview.
-</Warning>
+OpenCode connects to PiyAPI through PiyAPI's MCP server. The agent gets tools to store and search
+memories and to answer from them, so what it learns in one session is there in the next.
+
+## Connect
+
+Add PiyAPI as an MCP server in OpenCode's MCP settings. The server runs as `npx -y @piyapi/mcp-server` with your key in
+`PIYAPI_API_KEY`; MCP clients that take a JSON block accept this one:
+
+```json
+{
+  "mcpServers": {
+    "piyapi": {
+      "command": "npx",
+      "args": ["-y", "@piyapi/mcp-server"],
+      "env": { "PIYAPI_API_KEY": "YOUR_PIYAPI_API_KEY" }
+    }
+  }
+}
+```
+
+Get an API key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free.
+
+## Check it works
+
+Tell the agent a preference ("I prefer tabs over spaces"), start a new session, and ask what it remembers about your
+preferences.

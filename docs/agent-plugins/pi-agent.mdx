@@ -1,10 +1,27 @@
 ---
 title: "Pi Agent"
-description: "Agent Plugins / Agent Harnesses / Pi Agent Pi Agent Persistent memory integration for Pi Agent. &#9888; Content Pending in Source Documentation No documentation"
+description: "Give Pi Agent long-term memory with PiyAPI, through the TypeScript SDK."
 icon: "cpu"
 ---
 
-<Warning>
-  **Documentation in Preview**
-  Official production specifications and reference implementations for this section are currently in developer preview.
-</Warning>
+Pi Agent can use PiyAPI from a tool that calls the TypeScript SDK: store what the user tells the agent, and
+retrieve that user's memories before the model answers.
+
+```typescript
+// npm install @piyapi/sdk
+import { PiyAPIClient } from "@piyapi/sdk";
+
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY! });
+
+// Remember: one memory per fact, scoped to the user
+await client.memories.create({ content: "User prefers concise answers", namespace: "user_123" });
+
+// Recall before the model answers: semantic search over that user's memories
+const { results } = await client.search.semantic("How should I format replies?", {
+  namespace: "user_123",
+  limit: 5,
+});
+const context = results.map((r) => r.memory.content).join("\n");
+```
+
+Get an API key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free.
