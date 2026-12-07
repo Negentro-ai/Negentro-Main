@@ -22,16 +22,16 @@
 </p>
 
 <p align="center">
-  <b>PiyAPI by Negentro: 专为 AI 代理打造的视觉与认知内存操作系统</b>
+  <b>PiyAPI by Negentro：面向 AI 代理的记忆层</b>
 </p>
 
 > **"不要只给你的 AI 一个数据库。给它一个大脑。"**
 
-**PiyAPI** 是首个专为 AI 代理设计的**神经符号化、可自我纠错且具备主权的认知内存操作系统**。我们通过集成了**主动推理**、**贝叶斯真相引擎**、**双时态知识图谱 (`PiyGraph`)**、**双系统认知**、**离线睡眠巩固**、**6 种策略的 PRM 评分**以及**兼容 20+ 司法管辖区 PHI 合规**的认知引擎，取代了碎片化的向量技术栈。
+**PiyAPI** 是面向 AI 代理的记忆层，由 [Negentro](https://www.negentro.tech) 打造。你的应用保存每位用户的对话、文档和事实；当用户提问时，PiyAPI 只返回回答所需的几千个 token（附带日期，以及所用记忆的回执），而不是整段历史。可通过 REST API、TypeScript 与 Python SDK，或在 Claude Code、Cursor 等 MCP 客户端中通过 MCP 服务器使用。
 
-- **主动推理 (Friston FEP)。** 在内存写入时计算变分惊讶得分。高新奇度的事实会触发图谱重新巩固，而冗余文本则被压缩。
-- **贝叶斯真相引擎。** 使用 Beta-Binomial 信念分布更新机制，通过 `invalid_at` 时间戳无损取代过时的事实。
-- **双时态 PiyGraph。** 支持时间旅行查询的双时钟时态追踪。
+按各竞品自己的评测协议测量：PiyAPI 在 BEAM-1M 上通过 **84.1%**（mem0 70.1%），在 BEAM-10M 上通过 **80.5%**（mem0 50.5%）；在 LongMemEval-S 上以每次读取 4.1k token 答对 **500 题中的 468 题**（Mastra 用约 30k token 同样答对 468 题）；recall@10 达 **99.4%**；发送的 token 比完整历史少 **97%**。[所有答案均已公开](https://github.com/Negentro-ai/piyapi-benchmarks) · [PiyAPI 与 mem0、Mastra、Supermemory 的对比](https://www.negentro.tech/compare)。
+
+<sub>PiyAPI 是 Negentro（negentro.tech）的产品，与 PiAPI（piapi.ai）无关；Negentro 也不是 negentro.com。</sub>
 
 <p align="center">
   <img src="piyapi.png" alt="PiyAPI" width="400">

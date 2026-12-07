@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <b>The cognitive memory API for AI agents. Persistent memory, knowledge graphs, bitemporal time-travel, and hybrid search — one API.</b>
+  <b>The memory layer for AI agents. PiyAPI remembers every user across sessions and sends your model only what each answer needs.</b>
 </p>
 
 <p align="center">
-  <a href="https://piyapi.cloud/docs">Docs</a> ·
-  <a href="https://piyapi.cloud/docs/quickstart">Quickstart</a> ·
-  <a href="https://piyapi.cloud/docs/self-hosting">Self-host</a> ·
+  <a href="https://docs.negentro.tech">Docs</a> ·
+  <a href="https://docs.negentro.tech/quickstart">Quickstart</a> ·
+  <a href="https://www.negentro.tech/research">Benchmarks</a> ·
   <a href="https://piyapi.cloud/login">Dashboard</a> ·
   <a href="https://discord.gg/negentro">Discord</a>
 </p>
@@ -64,9 +64,11 @@ chosen on its own questions. Full method and every caveat:
 
 ## What is PiyAPI?
 
-**PiyAPI** is the first **Neuro-Symbolic, Self-Correcting, and Sovereign Cognitive Memory Operating System** for AI agents, built by [Negentro](https://negentro.com). We replace fragmented vector stacks with an integrated cognitive engine featuring **Active Inference**, a **Bayesian Truth Engine**, **Bitemporal Knowledge Graphs (`PiyGraph`)**, **Dual-Process Cognition**, **Offline Sleep Consolidation**, **6-Strategy PRM Scoring**, and **20+ Jurisdiction PHI Compliance**.
+**PiyAPI** is the memory layer for AI agents, built by [Negentro](https://www.negentro.tech). Your application stores each user's conversations, documents and facts; when the user asks something, PiyAPI returns the few thousand tokens that answer needs, with their dates and a receipt of the memories it used, instead of the whole history. Use it over a REST API, the TypeScript and Python SDKs, or the MCP server in Claude Code, Cursor and other MCP clients.
 
-Your AI forgets everything between conversations. PiyAPI fixes that — with a 426,524+ LOC cognitive engine that goes far beyond simple RAG.
+Measured under each competitor's own protocol, PiyAPI passes **84.1%** of BEAM-1M questions (mem0 70.1%) and **80.5%** of BEAM-10M (mem0 50.5%), answers **468 of 500** LongMemEval-S questions from 4.1k tokens per read (Mastra: 468 from about 30k), reaches **99.4% recall@10**, and sends **97% fewer tokens** than the full history. [Every answer is published](https://github.com/Negentro-ai/piyapi-benchmarks) · [PiyAPI vs mem0, Mastra and Supermemory](https://www.negentro.tech/compare).
+
+<sub>PiyAPI is a product of Negentro (negentro.tech). It is not PiAPI (piapi.ai), and Negentro is not negentro.com.</sub>
 
 | | |
 |---|---|
@@ -289,7 +291,7 @@ response = conversation.predict(input="What was our roadmap decision last Tuesda
 | `POST /api/v1/documents` | Document processing & upload |
 | `POST /api/v1/feedback` | Adaptive learning feedback |
 
-Full API reference → [piyapi.cloud/docs](https://piyapi.cloud/docs) · OpenAPI Spec → [api.piyapi.cloud/docs/raw/openapi.json](https://api.piyapi.cloud/docs/raw/openapi.json)
+Full API reference → [docs.negentro.tech](https://docs.negentro.tech) · OpenAPI Spec → [api.piyapi.cloud/docs/raw/openapi.json](https://api.piyapi.cloud/docs/raw/openapi.json)
 
 ---
 
@@ -454,7 +456,7 @@ Your app / AI tool
 
 - 🐛 **Issues:** [GitHub Issues](https://github.com/NegentroWorld/Piyapi-by-Negentro/issues)
 - 💬 **Discussions:** [GitHub Discussions](https://github.com/NegentroWorld/Piyapi-by-Negentro/discussions)
-- 📖 **Documentation:** [piyapi.cloud/docs](https://piyapi.cloud/docs)
+- 📖 **Documentation:** [docs.negentro.tech](https://docs.negentro.tech)
 - 🏢 **Enterprise & BAA:** `care.piyapi@outlook.com`
 - 🔒 **Security:** `piyapi.cloud@gmail.com`
 
@@ -472,7 +474,7 @@ Your app / AI tool
 
 ## License
 
-Apache 2.0 © [Negentro](https://negentro.com)
+Apache 2.0 © [Negentro](https://www.negentro.tech)
 
 <p align="center">
 <strong>PiyAPI by Negentro — Giving AI Agents a True Persistent Mind.</strong>

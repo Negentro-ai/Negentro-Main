@@ -981,6 +981,11 @@ function Hero() {
 							Every answer, on GitHub
 						</Btn>
 					</div>
+					<p className="rp-compare">
+						Compared one by one: <a href="/compare/mem0">PiyAPI vs mem0</a> ·{" "}
+						<a href="/compare/mastra">vs Mastra</a> ·{" "}
+						<a href="/compare/supermemory">vs Supermemory</a>
+					</p>
 				</div>
 			</div>
 			<div className="rp-wrap">
@@ -1765,6 +1770,8 @@ const CSS = `
 .rp-btn--ink { --bg: var(--ink); }
 .rp-btn--ink:hover { --bg: #1d2030; }
 .rp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.rp-compare { margin-top: 18px; font-size: var(--t-14); color: var(--ink-3); }
+.rp-compare a { color: var(--gayo); }
 
 .rp-link { display: inline-flex; align-items: center; gap: 10px; color: var(--gayo) !important; font-size: var(--t-14); font-weight: 400; }
 .rp-link::after { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform .25s var(--ease); }

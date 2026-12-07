@@ -1,12 +1,15 @@
 {
+	"redirects": [
+		{ "source": "/benchmarks", "destination": "/research", "permanent": true }
+	],
 	"rewrites": [
-		{
-			"source": "/research",
-			"destination": "/research/index.html"
-		},
-		{
-			"source": "/(.*)",
-			"destination": "/index.html"
-		}
+		{ "source": "/research", "destination": "/research/index.html" },
+		{ "source": "/pricing", "destination": "/pricing/index.html" },
+		{ "source": "/use-cases", "destination": "/use-cases/index.html" },
+		{ "source": "/company", "destination": "/company/index.html" },
+		{ "source": "/blog", "destination": "/blog/index.html" },
+		{ "source": "/compare", "destination": "/compare/index.html" },
+		{ "source": "/compare/:slug", "destination": "/compare/:slug/index.html" },
+		{ "source": "/benchmarks/:slug", "destination": "/benchmarks/:slug/index.html" }
 	]
 }

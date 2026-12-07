@@ -13,16 +13,29 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { Plugin, ResolvedConfig } from "vite"
+import {
+	APP_PAGES,
+	CONTENT_DATE,
+	DATA_REPO,
+	DOCS,
+	ORGANIZATION,
+	REPORT_PDF,
+	SIGNUP,
+	SITE,
+	SOFTWARE,
+	STANDALONE_PAGES,
+	fileFor,
+	llmsTxt,
+	notFoundHtml,
+	readContent,
+	sitemapXml,
+	standaloneHtml,
+	standaloneJsonLd,
+} from "./sitePages"
 
-const SITE = "https://www.negentro.tech"
-const REPORT_PDF = "/reports/piyapi-benchmark-results-2026-11.pdf"
-const DATA_REPO = "https://github.com/Negentro-ai/piyapi-benchmarks"
-const DOCS = "https://docs.negentro.tech"
-const SIGNUP = "https://piyapi.cloud"
-
-const escape = (s: string) =>
+const escapeHtml = (s: string) =>
 	s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-const attr = (s: string) => escape(s).replace(/"/g, "&quot;")
+const attr = (s: string) => escapeHtml(s).replace(/"/g, "&quot;")
 
 /** Inline markdown: code, links, bold, italics. Input is already HTML-escaped. */
 function inline(s: string): string {
@@ -51,7 +64,7 @@ export function markdownToHtml(md: string): string {
 		const h = /^(#{1,4})\s+(.*)$/.exec(line)
 		if (h) {
 			const level = h[1].length
-			out.push(`<h${level}>${inline(escape(h[2]))}</h${level}>`)
+			out.push(`<h${level}>${inline(escapeHtml(h[2]))}</h${level}>`)
 			i++
 			continue
 		}
@@ -68,10 +81,10 @@ export function markdownToHtml(md: string): string {
 			}
 			const [head, ...body] = rows
 			out.push(
-				`<table><thead><tr>${head.map((c) => `<th>${inline(escape(c))}</th>`).join("")}</tr></thead><tbody>${body
+				`<table><thead><tr>${head.map((c) => `<th>${inline(escapeHtml(c))}</th>`).join("")}</tr></thead><tbody>${body
 					.map(
 						(r) =>
-							`<tr>${r.map((c) => `<td>${inline(escape(c))}</td>`).join("")}</tr>`,
+							`<tr>${r.map((c) => `<td>${inline(escapeHtml(c))}</td>`).join("")}</tr>`,
 					)
 					.join("")}</tbody></table>`,
 			)
@@ -80,11 +93,14 @@ export function markdownToHtml(md: string): string {
 		if (/^[-*]\s+/.test(line)) {
 			const items: string[] = []
 			while (i < lines.length && /^\s*([-*]\s+|\s{2,}\S)/.test(lines[i])) {
-				if (/^[-*]\s+/.test(lines[i])) items.push(lines[i].replace(/^[-*]\s+/, ""))
+				if (/^[-*]\s+/.test(lines[i]))
+					items.push(lines[i].replace(/^[-*]\s+/, ""))
 				else items[items.length - 1] += ` ${lines[i].trim()}`
 				i++
 			}
-			out.push(`<ul>${items.map((it) => `<li>${inline(escape(it))}</li>`).join("")}</ul>`)
+			out.push(
+				`<ul>${items.map((it) => `<li>${inline(escapeHtml(it))}</li>`).join("")}</ul>`,
+			)
 			continue
 		}
 		const para: string[] = []
@@ -96,7 +112,7 @@ export function markdownToHtml(md: string): string {
 			para.push(lines[i].trim())
 			i++
 		}
-		out.push(`<p>${inline(escape(para.join(" ")))}</p>`)
+		out.push(`<p>${inline(escapeHtml(para.join(" ")))}</p>`)
 	}
 	return out.join("\n")
 }
@@ -111,38 +127,11 @@ interface Route {
 	jsonLd: object[]
 }
 
-const ORGANIZATION = {
-	"@type": "Organization",
-	name: "Negentro",
-	url: SITE,
-}
-
-const SOFTWARE = {
-	"@context": "https://schema.org",
-	"@type": "SoftwareApplication",
-	name: "PiyAPI",
-	alternateName: "PiyAPI by Negentro",
-	applicationCategory: "DeveloperApplication",
-	operatingSystem: "Any",
-	url: SITE,
-	description:
-		"The memory layer for AI agents: PiyAPI remembers every user across sessions and sends the model only what each answer needs. 84.1% on BEAM-1M, 93.6% on LongMemEval-S, 99.4% recall@10 and 97% fewer tokens than the full history, with every answer published.",
-	offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Free Explore plan" },
-	publisher: ORGANIZATION,
-	sameAs: [
-		"https://github.com/Negentro-ai/Piyapi",
-		DATA_REPO,
-		"https://www.npmjs.com/package/@piyapi/sdk",
-		"https://www.npmjs.com/package/@piyapi/mcp-server",
-		"https://pypi.org/project/piyapi-memory/",
-	],
-}
-
 function homeBody(results: string): string {
 	return `<header>
 <h1>PiyAPI by Negentro: the memory layer for AI agents</h1>
 <p>PiyAPI remembers every user across sessions and sends your model only what each answer needs. Store memories over a REST API, the TypeScript and Python SDKs or the Model Context Protocol, and ask questions answered from them, each with a receipt of the memories it used.</p>
-<p><a href="${SIGNUP}">Start for free</a> · <a href="${DOCS}">Read the docs</a> · <a href="/research">Benchmark results</a> · <a href="${REPORT_PDF}">Report (PDF)</a> · <a href="${DATA_REPO}">Every answer, on GitHub</a></p>
+<p><a href="${SIGNUP}">Start for free</a> · <a href="${DOCS}">Read the docs</a> · <a href="/research">Benchmark results</a> · <a href="/compare">PiyAPI vs mem0, Mastra and Supermemory</a> · <a href="${REPORT_PDF}">Report (PDF)</a> · <a href="${DATA_REPO}">Every answer, on GitHub</a></p>
 </header>
 <section>
 <h2>Install</h2>
@@ -156,7 +145,7 @@ ${results}
 </section>`
 }
 
-function routes(md: string): Route[] {
+function routes(md: string, contentRoot: string): Route[] {
 	const research = markdownToHtml(md)
 	// The summary (headline line, paragraph, table and footnote): from the bold headline line to the first section.
 	const intro = md.split("\n## ")[0]
@@ -175,7 +164,8 @@ function routes(md: string): Route[] {
 		{
 			file: "research/index.html",
 			url: `${SITE}/research`,
-			title: "PiyAPI benchmark results: BEAM, LongMemEval, LoCoMo, ConvoMem, xAFS",
+			title:
+				"PiyAPI benchmark results: BEAM, LongMemEval, LoCoMo, ConvoMem, xAFS",
 			description:
 				"PiyAPI on five long-term memory benchmarks under each competitor's own protocol: 80.5% on BEAM-10M against mem0's 50.5%, 468 of 500 on LongMemEval-S at 4.1k tokens per read, 99.4% recall@10, 96.0% on LoCoMo. Every answer and verdict is published.",
 			body: research,
@@ -187,10 +177,21 @@ function routes(md: string): Route[] {
 					headline:
 						"PiyAPI benchmark results: five long-term memory benchmarks, measured without answer hints",
 					datePublished: "2026-11-29",
-					author: { "@type": "Organization", name: "PiyAPI Research, Negentro", url: SITE },
+					author: {
+						"@type": "Organization",
+						name: "PiyAPI Research, Negentro",
+						url: SITE,
+					},
 					url: `${SITE}${REPORT_PDF}`,
 					encodingFormat: "application/pdf",
-					about: ["AI agent memory", "BEAM", "LongMemEval", "LoCoMo", "ConvoMem", "xAFS"],
+					about: [
+						"AI agent memory",
+						"BEAM",
+						"LongMemEval",
+						"LoCoMo",
+						"ConvoMem",
+						"xAFS",
+					],
 				},
 				{
 					"@context": "https://schema.org",
@@ -200,7 +201,14 @@ function routes(md: string): Route[] {
 						"Every question, answer, verdict and context behind PiyAPI's results on BEAM, LongMemEval-S, LoCoMo, ConvoMem and xAFS, with checksums and scripts that recompute every score without calling a model.",
 					url: DATA_REPO,
 					creator: ORGANIZATION,
-					keywords: ["agent memory", "LLM memory", "benchmark", "BEAM", "LongMemEval", "LoCoMo"],
+					keywords: [
+						"agent memory",
+						"LLM memory",
+						"benchmark",
+						"BEAM",
+						"LongMemEval",
+						"LoCoMo",
+					],
 					isAccessibleForFree: true,
 					distribution: {
 						"@type": "DataDownload",
@@ -210,6 +218,14 @@ function routes(md: string): Route[] {
 				},
 			],
 		},
+		...APP_PAGES.map((page) => ({
+			file: fileFor(page.url),
+			url: `${SITE}${page.url}`,
+			title: page.title,
+			description: page.description,
+			body: markdownToHtml(readContent(contentRoot, page.source)),
+			jsonLd: [SOFTWARE],
+		})),
 	]
 }
 
@@ -230,7 +246,10 @@ function closingDivEnd(html: string, start: number): number {
 
 function render(shell: string, route: Route): string {
 	let html = shell
-		.replace(/<title>[^<]*<\/title>/, `<title>${escape(route.title)}</title>`)
+		.replace(
+			/<title>[^<]*<\/title>/,
+			`<title>${escapeHtml(route.title)}</title>`,
+		)
 		.replace(
 			/(<meta\s+name="description"\s+content=")[^"]*(")/,
 			`$1${attr(route.description)}$2`,
@@ -243,16 +262,25 @@ function render(shell: string, route: Route): string {
 			/(<meta name="twitter:description" content=")[^"]*(")/,
 			`$1${attr(route.description)}$2`,
 		)
-		.replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${attr(route.title)}$2`)
-		.replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${attr(route.title)}$2`)
+		.replace(
+			/(<meta property="og:title" content=")[^"]*(")/,
+			`$1${attr(route.title)}$2`,
+		)
+		.replace(
+			/(<meta name="twitter:title" content=")[^"]*(")/,
+			`$1${attr(route.title)}$2`,
+		)
 		.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${route.url}$2`)
 		.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${route.url}$2`)
 	const ld = route.jsonLd
-		.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`)
+		.map(
+			(o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`,
+		)
 		.join("\n")
 	html = html.replace("</head>", `${ld}\n</head>`)
 	const rootStart = html.indexOf('<div id="root">')
-	if (rootStart < 0) throw new Error("staticPages: no #root in the built index.html")
+	if (rootStart < 0)
+		throw new Error("staticPages: no #root in the built index.html")
 	const end = closingDivEnd(html, rootStart)
 	const article = `<article id="static-content" style="${ARTICLE_STYLE}">\n${route.body}\n</article>\n`
 	return html.slice(0, end) + article + html.slice(end)
@@ -270,12 +298,57 @@ export function staticPages(): Plugin {
 			const outDir = path.resolve(config.root, config.build.outDir)
 			const shellPath = path.join(outDir, "index.html")
 			const shell = fs.readFileSync(shellPath, "utf8")
-			const md = fs.readFileSync(path.resolve(config.root, "benchmark.md"), "utf8")
-			for (const route of routes(md)) {
-				const file = path.join(outDir, route.file)
+			const md = fs.readFileSync(
+				path.resolve(config.root, "benchmark.md"),
+				"utf8",
+			)
+			const write = (rel: string, text: string) => {
+				const file = path.join(outDir, rel)
 				fs.mkdirSync(path.dirname(file), { recursive: true })
-				fs.writeFileSync(file, render(shell, route))
+				fs.writeFileSync(file, text)
 			}
+			const all = routes(md, config.root)
+			for (const route of all) write(route.file, render(shell, route))
+			// Standalone pages: comparisons and per-benchmark results, readable without the app.
+			const full: string[] = [llmsTxt(), md]
+			for (const page of STANDALONE_PAGES) {
+				const text = readContent(config.root, page.source)
+				write(
+					fileFor(page.url),
+					standaloneHtml(
+						page,
+						markdownToHtml(text),
+						standaloneJsonLd(page, text),
+					),
+				)
+				full.push(text)
+			}
+			full.push(readContent(config.root, "pages/pricing.md"))
+			write("404.html", notFoundHtml())
+			write("llms.txt", llmsTxt())
+			// Links in the full text point at the site, so an assistant reading the file can cite them.
+			write(
+				"llms-full.txt",
+				full
+					.join("\n\n---\n\n")
+					.replace(/\]\(\//g, `](${SITE}/`)
+					.replace(/\]\(public\//g, `](${SITE}/`),
+			)
+			const pages = [
+				...all.map((r) => ({
+					loc: r.url,
+					priority: r.url === `${SITE}/` ? "1.0" : "0.8",
+				})),
+				...STANDALONE_PAGES.map((p) => ({
+					loc: `${SITE}${p.url}`,
+					priority: "0.9",
+				})),
+				{ loc: `${SITE}${REPORT_PDF}`, priority: "0.7" },
+			]
+			write(
+				"sitemap.xml",
+				sitemapXml(pages.map((p) => ({ ...p, lastmod: CONTENT_DATE }))),
+			)
 		},
 	}
 }
