@@ -67,9 +67,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
 					: "relative z-50 bg-white border-b border-[#e5e7eb]"
 			}`}
 		>
-			<div className="container-universal h-19 flex items-center justify-between relative">
+			<div className="container-universal h-19 flex items-center justify-between gap-6 relative lg:grid lg:grid-cols-[1fr_auto_1fr]">
 				{/* Left: Negentro Brand Logo */}
-				<div className="flex items-center z-10">
+				<div className="flex items-center justify-self-start z-10">
 					<button
 						onClick={() => setActiveTab("overview")}
 						className="flex items-center transition-all duration-300 ease-out hover:opacity-85 hover:scale-[1.03] active:scale-[0.97] cursor-pointer focus:outline-none"
@@ -84,8 +84,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
 					</button>
 				</div>
 
-				{/* Center: Soft Rounded Rectangle Nav Container */}
-				<div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+				{/* Center: Soft Rounded Rectangle Nav Container. A grid column, not absolutely positioned: below 1024px the
+				    logo, this and the button do not fit side by side and it covered the logo, so narrower screens use the menu. */}
+				<div className="hidden lg:flex justify-self-center z-10">
 					<nav
 						className={`flex items-center rounded-[10px] h-11.5 px-8 gap-7 sm:gap-8 transition-all duration-300 ${
 							isOverview
@@ -512,7 +513,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
 				</div>
 
 				{/* Right: Try PiyApi Button */}
-				<div className="hidden md:flex items-center z-10">
+				<div className="hidden lg:flex items-center justify-self-end z-10">
 					<a
 						href="https://piyapi.cloud"
 						target="_blank"
@@ -529,7 +530,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
 				</div>
 
 				{/* Mobile Hamburger Button */}
-				<div className="flex md:hidden">
+				<div className="flex lg:hidden">
 					<button
 						onClick={() => setMobileOpen(!mobileOpen)}
 						className={`p-2 rounded-lg transition-all duration-200 active:scale-95 ${
@@ -551,7 +552,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
 			{/* Mobile Drawer with smooth animation */}
 			{mobileOpen && (
 				<div
-					className={`md:hidden border-t px-5 py-4 space-y-3 animate-fade-in max-h-[calc(100vh-80px)] overflow-y-auto ${
+					className={`lg:hidden border-t px-5 py-4 space-y-3 animate-fade-in max-h-[calc(100vh-80px)] overflow-y-auto ${
 						isOverview
 							? "border-white/15 bg-[#04050c]/98 backdrop-blur-2xl"
 							: "border-neutral-200 bg-white"

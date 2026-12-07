@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import type { IndustryPageData, SessionStep, BuildingBlockItem } from "@/data/industryPages"
 import { industryPages } from "@/data/industryPages"
 import { useLanguage } from "@/lib/i18n"
+import IndustryDiagram from "./IndustryDiagram"
 
 export interface NewIndustryTemplateProps {
 	data?: Partial<IndustryPageData>
@@ -99,10 +100,10 @@ const DEFAULT_INFRA = [
 ]
 
 const DEFAULT_ENGINE = [
-	{ title: "Extract", text: "Transform interaction into reusable knowledge" },
-	{ title: "Search", text: "Retrieve relevant context" },
-	{ title: "Knowledge", text: "Course material and learner signals" },
-	{ title: "Retrieval system", text: "Semantic retrieval and relevant results" },
+	{ title: "Extract", text: "Saves what each user shows, asks and decides, with dates" },
+	{ title: "Search", text: "Finds it again by meaning or by exact words" },
+	{ title: "Documents", text: "Material you upload, searched alongside" },
+	{ title: "Context", text: "Only what the question needs, dated, for your model" },
 ]
 
 const DEFAULT_FAQ = [
@@ -525,40 +526,12 @@ export default function NewIndustryTemplate({
 							))}
 						</ul>
 
-						<figure
-							className="ed-arch"
-							aria-label="Architecture diagram showing inputs, memory engine, and outputs"
-						>
-							<div className="ed-arch__inputs">
-								{archInputs.map((inp, i) => (
-									<div className="ed-arch__in" key={i}>
-										<b>{inp.title}</b>
-										<span>{inp.subtitle}</span>
-									</div>
-								))}
-							</div>
-							<div className="ed-arch__core">
-								<span className="ed-arch__eyebrow">{archCore.eyebrow}</span>
-								<b>{archCore.title}</b>
-								<span className="ed-arch__ops">{archCore.ops}</span>
-							</div>
-							<div className="ed-arch__outs">
-								{engineItems.map((e, i) => (
-									<div className="ed-arch__out" key={i}>
-										<b>{e.title}</b>
-										<span>{e.text}</span>
-									</div>
-								))}
-							</div>
-							<figcaption className="ed-arch__loop">
-								{archLoop.map((s, i) => (
-									<span className="ed-arch__step" key={s + i}>
-										{i > 0 && <Arrow />}
-										<span>{s}</span>
-									</span>
-								))}
-							</figcaption>
-						</figure>
+						<IndustryDiagram
+							inputs={archInputs}
+							core={archCore}
+							engine={engineItems}
+							loop={archLoop}
+						/>
 					</div>
 				</div>
 			</section>
@@ -777,27 +750,6 @@ const CSS = `
 .ed-infra__list h3 { font-size: 19px; font-weight: 500; letter-spacing: -0.02em; }
 .ed-infra__list p { font-size: 15px; color: rgba(255, 255, 255, 0.66); max-width: 50ch; }
 
-.ed-arch { display: grid; gap: 0; justify-items: center; padding: clamp(20px, 3vw, 32px); border-radius: 26px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); }
-.ed-arch__inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
-.ed-arch__in, .ed-arch__out { display: grid; gap: 2px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
-.ed-arch__in b, .ed-arch__out b { font-size: 15px; font-weight: 500; }
-.ed-arch__in span, .ed-arch__out span { font-size: 13px; color: rgba(255, 255, 255, 0.6); line-height: 1.4; }
-.ed-arch__core {
-  position: relative; display: grid; justify-items: center; gap: 4px; width: 78%; margin-block: 34px; padding: 22px 16px; border-radius: 18px; text-align: center;
-  background: radial-gradient(80% 90% at 50% 0%, rgba(236, 205, 245, 0.35), transparent 70%), linear-gradient(150deg, #8b76fc, var(--gayo) 50%, var(--indigo));
-}
-.ed-arch__core::before, .ed-arch__core::after { content: ""; position: absolute; left: 50%; width: 2px; height: 34px; background: repeating-linear-gradient(#b6a8ff 0 4px, transparent 4px 8px); }
-.ed-arch__core::before { bottom: 100%; }
-.ed-arch__core::after { top: 100%; }
-.ed-arch__eyebrow { font-size: 12.5px; color: rgba(255, 255, 255, 0.8); }
-.ed-arch__core b { font-size: clamp(22px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.03em; }
-.ed-arch__ops { font-size: 13px; color: rgba(255, 255, 255, 0.8); }
-.ed-arch__outs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-.ed-arch__loop { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 22px; font-size: 13px; color: rgba(255, 255, 255, 0.7); }
-.ed-arch__step { display: inline-flex; align-items: center; gap: 6px; }
-.ed-arch__step .ed-arrow { width: 13px; height: 13px; color: #b6a8ff; }
-.ed-arch__step > span { padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.16); }
-.ed-arch__step:last-child > span { color: #fff; border-color: var(--gayo); background: rgba(118, 93, 251, 0.25); }
 
 /* faq */
 .ed-faq__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
@@ -843,10 +795,9 @@ const CSS = `
   .ed-other__list li:nth-child(odd) { border-right: 1px solid var(--rule); }
 }
 @media (max-width: 640px) {
-  .ed-blocks, .ed-other__list, .ed-sm__facts, .ed-arch__outs { grid-template-columns: 1fr; }
+  .ed-blocks, .ed-other__list, .ed-sm__facts { grid-template-columns: 1fr; }
   .ed-other__list li:nth-child(odd) { border-right: 0; }
   .ed-hero__facts > div { grid-template-columns: 1fr; gap: 2px; }
-  .ed-arch__core { width: 100%; }
   .ed-sm__facts { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
