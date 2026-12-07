@@ -444,6 +444,7 @@ function buildComparisonData(t: Translations) {
 			rows: [
 				{ name: t.pricing.rowApiKeys, cells: everyPlan },
 				{ name: t.pricing.rowMemoryExport, cells: everyPlan },
+				{ name: t.pricing.rowAuditLogs, cells: everyPlan },
 				{ name: t.pricing.rowWebhooks, cells: from("starter") },
 				{ name: t.pricing.rowProfiles, cells: from("starter") },
 				{ name: t.pricing.rowBatch, cells: from("pro") },

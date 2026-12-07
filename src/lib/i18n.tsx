@@ -324,6 +324,7 @@ export interface TranslationDictionary {
 		rowMcpSdks: string
 		rowApiKeys: string
 		rowMemoryExport: string
+		rowAuditLogs: string
 		rowWebhooks: string
 		rowProfiles: string
 		rowBatch: string
@@ -755,6 +756,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			rowMcpSdks: "MCP server and SDKs",
 			rowApiKeys: "API keys",
 			rowMemoryExport: "Memory export",
+			rowAuditLogs: "Audit logs",
 			rowWebhooks: "Webhooks",
 			rowProfiles: "User profiles and summaries",
 			rowBatch: "Batch operations",
@@ -1208,6 +1210,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			rowMcpSdks: "Servidor MCP y SDK",
 			rowApiKeys: "Claves de API",
 			rowMemoryExport: "Exportación de memoria",
+			rowAuditLogs: "Registros de auditoría",
 			rowWebhooks: "Webhooks",
 			rowProfiles: "Perfiles de usuario y resúmenes",
 			rowBatch: "Operaciones por lotes",
@@ -1664,6 +1667,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			rowMcpSdks: "Serveur MCP et SDK",
 			rowApiKeys: "Clés API",
 			rowMemoryExport: "Export de mémoire",
+			rowAuditLogs: "Journaux d'audit",
 			rowWebhooks: "Webhooks",
 			rowProfiles: "Profils utilisateur et résumés",
 			rowBatch: "Opérations par lots",
@@ -2114,6 +2118,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			rowMcpSdks: "MCP-Server und SDKs",
 			rowApiKeys: "API-Schlüssel",
 			rowMemoryExport: "Gedächtnisexport",
+			rowAuditLogs: "Audit-Protokolle",
 			rowWebhooks: "Webhooks",
 			rowProfiles: "Nutzerprofile und Zusammenfassungen",
 			rowBatch: "Batch-Operationen",
@@ -2564,6 +2569,7 @@ export const translations: Record<Language, TranslationDictionary> = {
 			rowMcpSdks: "MCP-сервер и SDK",
 			rowApiKeys: "Ключи API",
 			rowMemoryExport: "Экспорт памяти",
+			rowAuditLogs: "Журналы аудита",
 			rowWebhooks: "Вебхуки",
 			rowProfiles: "Профили пользователей и сводки",
 			rowBatch: "Пакетные операции",

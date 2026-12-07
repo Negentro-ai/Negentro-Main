@@ -13,8 +13,8 @@ instead of $678.
 | Enterprise | **Custom** | Unlimited | Unlimited | Unlimited | Unlimited |
 
 A search is one call to `/ask`. Every plan includes hybrid search, `/ask`, context retrieval for agents, the MCP server
-and SDKs, scoped API keys and export. API requests a minute: 60 on Free, 300 on Starter, 1,000 on Pro and 2,000 on
-Team.
+and SDKs, scoped API keys, an audit log and export. API requests a minute: 60 on Free, 300 on Starter, 1,000 on Pro
+and 2,000 on Team.
 
 - **Free:** for trying PiyAPI on a real project. No card needed; 5 MB a file and community support.
 - **Starter:** for your first application in production. Adds webhooks, user profiles and rolling summaries, 10 MB a
