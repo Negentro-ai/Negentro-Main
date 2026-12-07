@@ -1,14 +1,16 @@
 # PiyAPI vs mem0, Mastra, Supermemory and Zep
 
-PiyAPI by Negentro is the memory layer for AI agents. Measured on the benchmarks these vendors publish, under each
-vendor's own protocol, PiyAPI leads at the largest scale and matches Mastra's LongMemEval score with a seventh of the
-context.
+PiyAPI by Negentro is the memory layer for AI agents, and it holds up as histories grow. From one to ten million
+tokens of conversation on BEAM, PiyAPI's score drops 6.0 points; Mastra's drops 14.2 and mem0's 15.5. Measured on the
+benchmarks these vendors publish, under each vendor's own protocol, PiyAPI leads at the largest scale and matches
+Mastra's LongMemEval score with a seventh of the context.
 
 | Benchmark | PiyAPI | Published by the other system | PiyAPI's margin |
 |---|---|---|---|
 | BEAM-1M, mem0's protocol (700 questions) | **84.1%** passed | mem0 70.1% | **+14.0 points** |
 | BEAM-10M, mem0's protocol (200 questions) | **80.5%** passed | mem0 50.5% | **+30.0 points** |
 | BEAM-10M mean score, no answer hints | **68.9** | Mastra 66.4 · mem0 48.6 | **+2.5 over Mastra** |
+| BEAM mean score lost from 1M to 10M tokens | **6.0 points** | Mastra 14.2 · mem0 15.5 | **holds up at scale** |
 | BEAM-1M, one reader for both (500 questions) | **397** passed | past.dev's published retrieval: 359 | **+38 questions** |
 | LongMemEval-S (500 questions) | **468 correct** at 4.1k tokens per read | Mastra 468 at about 30k · Zep 356 | **Mastra's score with 7× less context** |
 | LongMemEval-S retrieval | **99.4% recall@10** | Supermemory's headline: 97% recall@20 | **higher, at 10 results instead of 20** |

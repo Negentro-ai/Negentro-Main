@@ -9,11 +9,12 @@ Under mem0's published protocol, with no answer hints, PiyAPI with Claude Sonnet
 | BEAM-1M, questions passed | **84.1%** (589 of 700) | 70.1% | **+14.0 points** |
 | BEAM-10M, questions passed | **80.5%** (161 of 200) | 50.5% | **+30.0 points** |
 | BEAM-10M, mean score | **68.9** | 48.6 | **+20.3** |
-| Drop from 1M to 10M tokens | **3.6 points** | 19.6 points | |
+| Pass rate lost from 1M to 10M tokens | **3.6 points** | 19.6 points | |
+| Mean score lost from 1M to 10M tokens | **6.0 points** | 15.5 points (Mastra: 14.2) | |
 
 PiyAPI is ahead of mem0 in 29 of 35 one-million-token conversations and in all 10 ten-million-token conversations.
 
-## The highest BEAM-10M score without answer hints
+## Ahead at ten million tokens, without answer hints
 
 Several published BEAM scores pass the answer key's annotation fields (the ability tested, rubric items, dates) to the
 answering model. Without them, PiyAPI's BEAM-10M mean score is **68.9**: above Exabase M-1 (68.0) and Hindsight

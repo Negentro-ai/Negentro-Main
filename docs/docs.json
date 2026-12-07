@@ -1,5 +1,5 @@
 {
-	"name": "Negentro Docs",
+	"name": "PiyAPI by Negentro",
 	"theme": "mint",
 	"colors": {
 		"primary": "#765DFB",
@@ -353,5 +353,5 @@
 	"styling": {
 		"eyebrows": "section"
 	},
-	"description": "Negentro is the persistent memory and context layer for AI agents. Store, search, and recall context across sessions via SDK, REST API, or MCP."
+	"description": "PiyAPI by Negentro is the memory layer for AI agents: it remembers every user across sessions and sends your model only what each answer needs. Store, search and recall context via SDK, REST API or MCP."
 }

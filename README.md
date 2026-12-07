@@ -66,7 +66,7 @@ chosen on its own questions. Full method and every caveat:
 
 **PiyAPI** is the memory layer for AI agents, built by [Negentro](https://www.negentro.tech). Your application stores each user's conversations, documents and facts; when the user asks something, PiyAPI returns the few thousand tokens that answer needs, with their dates and a receipt of the memories it used, instead of the whole history. Use it over a REST API, the TypeScript and Python SDKs, or the MCP server in Claude Code, Cursor and other MCP clients.
 
-Measured under each competitor's own protocol, PiyAPI passes **84.1%** of BEAM-1M questions (mem0 70.1%) and **80.5%** of BEAM-10M (mem0 50.5%), answers **468 of 500** LongMemEval-S questions from 4.1k tokens per read (Mastra: 468 from about 30k), reaches **99.4% recall@10**, and sends **97% fewer tokens** than the full history. [Every answer is published](https://github.com/Negentro-ai/piyapi-benchmarks) · [PiyAPI vs mem0, Mastra and Supermemory](https://www.negentro.tech/compare).
+Measured under each competitor's own protocol, PiyAPI passes **84.1%** of BEAM-1M questions (mem0 70.1%) and **80.5%** of BEAM-10M (mem0 50.5%), answers **468 of 500** LongMemEval-S questions from 4.1k tokens per read (Mastra: 468 from about 30k), reaches **99.4% recall@10**, and sends **97% fewer tokens** than the full history. It holds up as histories grow: from one to ten million tokens on BEAM it loses 6.0 points, where Mastra loses 14.2 and mem0 15.5. [Every answer is published](https://github.com/Negentro-ai/piyapi-benchmarks) · [PiyAPI vs mem0, Mastra and Supermemory](https://www.negentro.tech/compare).
 
 <sub>PiyAPI is a product of Negentro (negentro.tech). It is not PiAPI (piapi.ai), and Negentro is not negentro.com.</sub>
 

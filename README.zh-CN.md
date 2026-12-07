@@ -29,7 +29,7 @@
 
 **PiyAPI** 是面向 AI 代理的记忆层，由 [Negentro](https://www.negentro.tech) 打造。你的应用保存每位用户的对话、文档和事实；当用户提问时，PiyAPI 只返回回答所需的几千个 token（附带日期，以及所用记忆的回执），而不是整段历史。可通过 REST API、TypeScript 与 Python SDK，或在 Claude Code、Cursor 等 MCP 客户端中通过 MCP 服务器使用。
 
-按各竞品自己的评测协议测量：PiyAPI 在 BEAM-1M 上通过 **84.1%**（mem0 70.1%），在 BEAM-10M 上通过 **80.5%**（mem0 50.5%）；在 LongMemEval-S 上以每次读取 4.1k token 答对 **500 题中的 468 题**（Mastra 用约 30k token 同样答对 468 题）；recall@10 达 **99.4%**；发送的 token 比完整历史少 **97%**。[所有答案均已公开](https://github.com/Negentro-ai/piyapi-benchmarks) · [PiyAPI 与 mem0、Mastra、Supermemory 的对比](https://www.negentro.tech/compare)。
+按各竞品自己的评测协议测量：PiyAPI 在 BEAM-1M 上通过 **84.1%**（mem0 70.1%），在 BEAM-10M 上通过 **80.5%**（mem0 50.5%）；在 LongMemEval-S 上以每次读取 4.1k token 答对 **500 题中的 468 题**（Mastra 用约 30k token 同样答对 468 题）；recall@10 达 **99.4%**；发送的 token 比完整历史少 **97%**。历史越长优势越明显：在 BEAM 上从一百万 token 增至一千万 token，PiyAPI 只下降 6.0 分，Mastra 下降 14.2 分，mem0 下降 15.5 分。[所有答案均已公开](https://github.com/Negentro-ai/piyapi-benchmarks) · [PiyAPI 与 mem0、Mastra、Supermemory 的对比](https://www.negentro.tech/compare)。
 
 <sub>PiyAPI 是 Negentro（negentro.tech）的产品，与 PiAPI（piapi.ai）无关；Negentro 也不是 negentro.com。</sub>
 
