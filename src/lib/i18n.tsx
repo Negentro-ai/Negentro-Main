@@ -209,10 +209,10 @@ export interface TranslationDictionary {
 		useEdu: string
 		useSales: string
 		useEcom: string
-		soc2: string
-		gdpr: string
-		hipaa: string
-		complianceTitle: string
+		encryption: string
+		isolation: string
+		dataControl: string
+		securityTitle: string
 		contactTitle: string
 		contactEmail: string
 		copyright: string
@@ -675,10 +675,10 @@ export const translations: Record<Language, TranslationDictionary> = {
 			useEdu: "Education",
 			useSales: "Sales & CRM",
 			useEcom: "E-Commerce",
-			soc2: "SOC 2 Type I & Type II Ready",
-			gdpr: "GDPR Ready",
-			hipaa: "HIPAA Ready",
-			complianceTitle: "Compliance",
+			encryption: "Encrypted in transit and at rest",
+			isolation: "Each account kept apart",
+			dataControl: "Export or delete any time",
+			securityTitle: "Security",
 			contactTitle: "Contact Us",
 			contactEmail: "ceo@negentro.tech",
 			copyright: "© 2026 INFORAVIUM TECHNOLOGIES PRIVATE LIMITED",
@@ -850,7 +850,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			rowDedicatedSupport: "Dedicated support",
 			rowSla: "SLA",
 			reason1Title: "Enterprise-grade security",
-			reason1Desc: "SOC 2, HIPAA, and GDPR compliant infrastructure.",
+			reason1Desc:
+				"Encrypted in transit and at rest, each account isolated in the database, and every memory exportable and deletable.",
 			reason2Title: "Sub-500ms recall latency",
 			reason2Desc: "Real-time deterministic memory for production AI.",
 			reason3Title: "7× less context",
@@ -1178,10 +1179,10 @@ export const translations: Record<Language, TranslationDictionary> = {
 			useEdu: "Educación",
 			useSales: "Ventas y CRM",
 			useEcom: "Comercio Electrónico",
-			soc2: "SOC 2 Tipo I y Tipo II Listo",
-			gdpr: "Listo para GDPR",
-			hipaa: "Listo para HIPAA",
-			complianceTitle: "Cumplimiento",
+			encryption: "Cifrado en tránsito y en reposo",
+			isolation: "Cada cuenta, aislada",
+			dataControl: "Exporta o elimina cuando quieras",
+			securityTitle: "Seguridad",
 			contactTitle: "Contáctenos",
 			contactEmail: "ceo@negentro.tech",
 			copyright: "© 2026 INFORAVIUM TECHNOLOGIES PRIVATE LIMITED",
@@ -1351,7 +1352,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			rowDedicatedSupport: "Soporte dedicado",
 			rowSla: "SLA",
 			reason1Title: "Seguridad de nivel empresarial",
-			reason1Desc: "Infraestructura con cumplimiento SOC 2, HIPAA y GDPR.",
+			reason1Desc:
+				"Cifrado en tránsito y en reposo, cada cuenta aislada en la base de datos y cada memoria exportable y eliminable.",
 			reason2Title: "Latencia de recuperacion sub-500ms",
 			reason2Desc: "Memoria determinista en tiempo real para IA en produccion.",
 			reason3Title: "7× menos contexto",
@@ -1678,10 +1680,10 @@ export const translations: Record<Language, TranslationDictionary> = {
 			useEdu: "Éducation",
 			useSales: "Ventes & CRM",
 			useEcom: "E-Commerce",
-			soc2: "SOC 2 Type I & Type II Prêt",
-			gdpr: "Prêt pour RGPD",
-			hipaa: "Prêt pour HIPAA",
-			complianceTitle: "Conformité",
+			encryption: "Chiffré en transit et au repos",
+			isolation: "Chaque compte isolé",
+			dataControl: "Exportez ou supprimez à tout moment",
+			securityTitle: "Sécurité",
 			contactTitle: "Contactez-nous",
 			contactEmail: "ceo@negentro.tech",
 			copyright: "© 2026 INFORAVIUM TECHNOLOGIES PRIVATE LIMITED",
@@ -1857,7 +1859,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			rowDedicatedSupport: "Support dedie",
 			rowSla: "SLA",
 			reason1Title: "Securite de niveau entreprise",
-			reason1Desc: "Infrastructure conforme SOC 2, HIPAA et RGPD.",
+			reason1Desc:
+				"Chiffré en transit et au repos, chaque compte isolé dans la base de données, chaque mémoire exportable et supprimable.",
 			reason2Title: "Latence de rappel sub-500ms",
 			reason2Desc: "Memoire deterministe en temps reel pour IA en production.",
 			reason3Title: "7× moins de contexte",
@@ -2182,10 +2185,10 @@ export const translations: Record<Language, TranslationDictionary> = {
 			useEdu: "Bildung",
 			useSales: "Vertrieb & CRM",
 			useEcom: "E-Commerce",
-			soc2: "SOC 2 Typ I & Typ II Bereit",
-			gdpr: "DSGVO Bereit",
-			hipaa: "HIPAA Bereit",
-			complianceTitle: "Compliance",
+			encryption: "Verschlüsselt bei Übertragung und Speicherung",
+			isolation: "Jedes Konto getrennt",
+			dataControl: "Jederzeit exportieren oder löschen",
+			securityTitle: "Sicherheit",
 			contactTitle: "Kontaktieren Sie Uns",
 			contactEmail: "ceo@negentro.tech",
 			copyright: "© 2026 INFORAVIUM TECHNOLOGIES PRIVATE LIMITED",
@@ -2360,7 +2363,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			rowDedicatedSupport: "Dedizierter Support",
 			rowSla: "SLA",
 			reason1Title: "Sicherheit auf Enterprise-Niveau",
-			reason1Desc: "SOC 2, HIPAA und DSGVO-konforme Infrastruktur.",
+			reason1Desc:
+				"Verschlüsselt bei Übertragung und Speicherung, jedes Konto in der Datenbank getrennt, jede Erinnerung exportier- und löschbar.",
 			reason2Title: "Abruflatenz unter 500ms",
 			reason2Desc:
 				"Echtzeit-deterministisches Gedaechtnis fuer Produktions-KI.",
@@ -2686,10 +2690,10 @@ export const translations: Record<Language, TranslationDictionary> = {
 			useEdu: "Образование",
 			useSales: "Продажи и CRM",
 			useEcom: "Электронная коммерция",
-			soc2: "SOC 2 Type I и Type II готов",
-			gdpr: "Соответствие GDPR",
-			hipaa: "Соответствие HIPAA",
-			complianceTitle: "Соответствие",
+			encryption: "Шифрование при передаче и хранении",
+			isolation: "Данные каждого аккаунта изолированы",
+			dataControl: "Экспорт и удаление в любой момент",
+			securityTitle: "Безопасность",
 			contactTitle: "Связаться с нами",
 			contactEmail: "ceo@negentro.tech",
 			copyright: "© 2026 INFORAVIUM TECHNOLOGIES PRIVATE LIMITED",
@@ -2861,7 +2865,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			rowDedicatedSupport: "Vydelennaya podderzhka",
 			rowSla: "SLA",
 			reason1Title: "Korporativnyy uroven bezopasnosti",
-			reason1Desc: "Infrastruktura, sootvetstvuyushchaya SOC 2, HIPAA i GDPR.",
+			reason1Desc:
+				"Shifrovanie pri peredache i khranenii, kazhdyy akkaunt izolirovan v baze dannykh, lyubuyu pamyat mozhno eksportirovat ili udalit.",
 			reason2Title: "Zaderzhka izvlecheniya meneye 500ms",
 			reason2Desc:
 				"Deterministicheskaya pamyat v realnom vremeni dlya proizvodstvennogo II.",

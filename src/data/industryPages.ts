@@ -888,7 +888,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "How does PiyAPI ensure financial data confidentiality?",
 				answer:
-					"Financial memory is encrypted with tenant-specific keys, maintaining complete data isolation compliant with SOC2 and financial security standards.",
+					"Financial memory is encrypted in transit and at rest, and row-level security keeps each account's data apart. PiyAPI holds no SOC 2 report today.",
 			},
 			{
 				question: "Can PiyAPI search PDF invoices and scanned receipts?",
@@ -1479,7 +1479,7 @@ export const industryPages: IndustryPageData[] = [
 		whyHeading: "Clinical care demands rigorous context continuity.",
 		whyParagraphs: [
 			"Medical mistakes and provider burnout frequently stem from fragmented EHR records where critical allergies, previous therapies, and patient histories are buried across disparate tabs.",
-			"PiyAPI provides a HIPAA-compliant memory layer that synthesizes diagnostic reports, clinical notes, and patient timelines into an intuitive context stream for healthcare providers.",
+			"PiyAPI provides a memory layer that brings diagnostic reports, clinical notes and patient timelines into one context stream for healthcare teams. It is not HIPAA compliant today, so use it with de-identified or synthetic data.",
 		],
 		blocksHeading: "Four building blocks, one memory layer.",
 		blocks: [
@@ -1512,9 +1512,9 @@ export const industryPages: IndustryPageData[] = [
 					"Previous consultations, lab trends and medication adjustments carry seamlessly into follow-up visits.",
 			},
 			{
-				title: "Strict patient data isolation and HIPAA compliance",
+				title: "Strict data isolation for every account",
 				description:
-					"Each patient's PHI is encrypted with unique keys meeting stringent healthcare privacy standards.",
+					"Row-level security keeps each account's memories apart, and everything is encrypted in transit and at rest.",
 			},
 			{
 				title: "Medical literature and protocols searchable by meaning",
@@ -1550,7 +1550,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "Is PiyAPI HIPAA-compliant?",
 				answer:
-					"Yes. PiyAPI supports HIPAA-compliant deployments with Business Associate Agreements (BAAs), end-to-end PHI encryption, and audit logging.",
+					"Not yet. PiyAPI does not sign Business Associate Agreements today, so keep protected health information out of it and use de-identified or synthetic data. Every account is isolated by row-level security and encrypted in transit and at rest.",
 			},
 			{
 				question: "How does PiyAPI integrate with existing EHR systems?",
@@ -1565,7 +1565,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "How is patient data isolated across clinics?",
 				answer:
-					"Multi-tenant cryptographic boundaries ensure each healthcare organization and patient record remains strictly segregated.",
+					"Each organization works in its own account, which row-level security in the database keeps apart from every other account; everything is encrypted in transit and at rest.",
 			},
 			{
 				question: "Can clinicians search scanned lab PDFs?",

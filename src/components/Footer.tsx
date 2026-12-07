@@ -317,34 +317,49 @@ export const Footer: React.FC<FooterProps> = ({
 						</a>
 					</div>
 
-					{/* Right: Compliance Badges */}
+					{/* Right: Security facts (what PiyAPI does today; no certification is claimed) */}
 					<div className="space-y-3 md:text-right">
 						<h4 className="text-sm font-medium text-white">
-							{t.footer.complianceTitle}
+							{t.footer.securityTitle}
 						</h4>
 						<div className="flex flex-wrap items-center md:justify-end gap-5 text-xs text-white">
-							{/* SOC 2 Badge */}
+							{/* Encryption */}
 							<div className="flex items-center gap-2">
-								<div className="w-6 h-6 rounded-full bg-[#4846AC] border border-[#765DFB] flex items-center justify-center text-[8px] font-bold text-white shadow-sm">
-									SOC
+								<div
+									aria-hidden="true"
+									className="w-6 h-6 rounded-full bg-[#4846AC] border border-[#765DFB] flex items-center justify-center text-[8px] font-bold text-white shadow-sm"
+								>
+									AES
 								</div>
-								<span className="text-xs text-white/90">{t.footer.soc2}</span>
+								<span className="text-xs text-white/90">
+									{t.footer.encryption}
+								</span>
 							</div>
 
-							{/* GDPR Badge */}
+							{/* Isolation */}
 							<div className="flex items-center gap-2">
-								<div className="w-6 h-6 rounded-full bg-[#765DFB] border border-[#ECCDF5]/40 flex items-center justify-center text-[7px] font-bold text-white shadow-sm">
-									GDPR
+								<div
+									aria-hidden="true"
+									className="w-6 h-6 rounded-full bg-[#765DFB] border border-[#ECCDF5]/40 flex items-center justify-center text-[8px] font-bold text-white shadow-sm"
+								>
+									RLS
 								</div>
-								<span className="text-xs text-white/90">{t.footer.gdpr}</span>
+								<span className="text-xs text-white/90">
+									{t.footer.isolation}
+								</span>
 							</div>
 
-							{/* HIPAA Badge */}
+							{/* Data control */}
 							<div className="flex items-center gap-2">
-								<div className="w-6 h-6 rounded-full bg-[#4846AC] border border-[#765DFB] flex items-center justify-center text-[7px] font-bold text-white shadow-sm">
-									HIPAA
+								<div
+									aria-hidden="true"
+									className="w-6 h-6 rounded-full bg-[#4846AC] border border-[#765DFB] flex items-center justify-center text-[8px] font-bold text-white shadow-sm"
+								>
+									EXP
 								</div>
-								<span className="text-xs text-white/90">{t.footer.hipaa}</span>
+								<span className="text-xs text-white/90">
+									{t.footer.dataControl}
+								</span>
 							</div>
 						</div>
 					</div>

@@ -89,7 +89,7 @@
 - [Collaborative Task Assistant](https://docs.negentro.tech/cookbooks/collaborative-task.md): Multi-user task synchronization and collaborative thread memory.
 - [Memory-Powered Agent SDK (TypeScript, Python, LangChain)](https://docs.negentro.tech/cookbooks/agent-sdk.md): Standardized SDK integrations for autonomous agent frameworks.
 - [Memory as an API Tool (Function Calling)](https://docs.negentro.tech/cookbooks/api-tool.md): Expose atomic memory storage and recall tools to OpenAI, Anthropic, and Gemini function calling.
-- [Healthcare Context & PHI/PII Redaction](https://docs.negentro.tech/cookbooks/healthcare-adk.md): HIPAA-compliant patient memory storage with cryptographic tokenization and zero-knowledge redaction.
+- [Healthcare Context & PHI/PII Redaction](https://docs.negentro.tech/cookbooks/healthcare-adk.md): Check text for personal and health details before you store it, and store placeholders instead. PiyAPI is not HIPAA compliant today: use de-identified or synthetic data.
 - [Personal Context Search & RAG Summaries](https://docs.negentro.tech/cookbooks/personal-search.md): High-throughput hybrid search fused with Reciprocal Rank Fusion (RRF_K=30) and token-budget context assembly.
 - [Persistent Mastra Agents](https://docs.negentro.tech/cookbooks/mastra-agents.md): Connecting Negentro memory to the Mastra TypeScript agent framework.
 - [AWS Bedrock with Persistent Memory](https://docs.negentro.tech/cookbooks/bedrock-memory.md): Combining AWS Bedrock foundation models with Negentro cognitive memory stores.
