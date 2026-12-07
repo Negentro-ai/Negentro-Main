@@ -1,18 +1,45 @@
 ---
 title: "Installation"
-description: "Install plugins via the Negentro CLI or configure your IDE's Model Context Protocol client."
+description: "Install the PiyAPI MCP server into Claude Code, Cursor, Codex, VS Code, Windsurf, Zed and other MCP clients with one command."
 icon: "download"
 ---
 
-## Via Negentro CLI
+## One command
 
-```bash Terminal
-npm install -g @piyapi/cli
-negentro plugin install <plugin-name>
+```bash
+npx -y @piyapi/mcp-server install cursor --api-key YOUR_PIYAPI_API_KEY
 ```
 
-## Via npx stdio (Cursor / Claude Desktop)
+Replace `cursor` with your app, or name several (`install cursor vscode codex`). To see every supported app:
 
-```bash Terminal
-npx -y @piyapi/mcp-server
+```bash
+npx -y @piyapi/mcp-server install --list
+```
+
+To find the apps on this machine and preview the changes:
+
+```bash
+npx -y @piyapi/mcp-server install --detect --dry-run
+```
+
+## Check
+
+```bash
+npx -y @piyapi/mcp-server status
+```
+
+## Manual configuration
+
+Any MCP client that runs a local (stdio) server can use this entry:
+
+```json
+{
+  "mcpServers": {
+    "piyapi": {
+      "command": "npx",
+      "args": ["-y", "@piyapi/mcp-server"],
+      "env": { "PIYAPI_API_KEY": "sk_live_your_api_key_here" }
+    }
+  }
+}
 ```

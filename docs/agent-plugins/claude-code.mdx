@@ -1,124 +1,56 @@
 ---
 title: "Claude Code"
-description: "Connect Negentro to your coding agent so relevant context can persist across sessions and become available when you need it."
+description: "Give Claude Code long-term memory with PiyAPI: one command installs the PiyAPI MCP server, so what Claude learns in one session is there in the next."
 icon: "bot"
 ---
 
-## Prerequisites
+PiyAPI gives Claude Code a memory that lasts across sessions: decisions, conventions and project context are stored as
+memories and come back when they matter.
 
-## Quick start
+## Install
 
-Copy export NEGENTRO_API_KEY = "your-api-key" negentro plugin install claude-code negentro plugin status This installs the plugin, wires it into your Claude Code session, and confirms the connection is active.
+Get an API key at [piyapi.cloud](https://piyapi.cloud), then run:
 
-<CodeGroup>
-
-```bash Terminal
-export NEGENTRO_API_KEY="your-api-key"
-negentro plugin install claude-code
-negentro plugin status
+```bash
+npx -y @piyapi/mcp-server install claude-code --api-key YOUR_PIYAPI_API_KEY
 ```
 
-```bash Terminal
-export NEGENTRO_API_KEY="..."
-export NEGENTRO_USER_ID="..."
-export NEGENTRO_SEARCH_SCOPE="repo"
+The installer adds a `piyapi` server to Claude Code's configuration (`~/.claude.json`). Restart Claude Code to load it.
+
+You can also add it with Claude Code's own command:
+
+```bash
+claude mcp add piyapi --scope user -e PIYAPI_API_KEY=YOUR_PIYAPI_API_KEY -e PIYAPI_MCP_PROFILE=core -- npx -y @piyapi/mcp-server
 ```
 
-```bash Terminal
-negentro plugin install claude-code
-negentro plugin update claude-code
-negentro plugin uninstall claude-code
-negentro plugin status
+## Check the setup
+
+```bash
+npx -y @piyapi/mcp-server status
 ```
 
-```json JSON
-{
-  "results": [
-    {
-      "memory_id": "mem_123",
-      "content": "Authentication uses JWT tokens for the main API...",
-      "score": 0.91
-    }
-  ]
-}
-```
+`status` shows every app's PiyAPI entry, its tool profile and the package version it runs.
+`npx -y @piyapi/mcp-server doctor --offline` checks the local setup without a network call.
 
-</CodeGroup>
+## What Claude Code gets
 
-## Managing the plugin
+The core profile gives Claude six tools:
 
-## What you can do
-
-## Commands
-
-## Search tool
-
-Use the search tool to query prior sessions and retrieve context matched by relevance and scope.
-
-## Sidekick agent
-
-The sidekick agent handles isolated investigation or implementation work in a separate context, then returns findings to the main agent without polluting its working memory.
-
-| COMMAND | WHAT IT DOES |
+| Tool | What it does |
 | :-- | :-- |
-| /memory:search | Search memories from earlier sessions. |
-| /memory:status | Check current memory/configuration state. |
-| /memory:forget | Delete or forget selected memories. |
-| /memory:pause | Pause automatic memory capture. |
-| /memory:resume | Resume automatic memory capture. |
-| /memory:remember | Explicitly capture something important. |
+| `get_memory_context` | The context a question needs: dated memories, ready to answer from |
+| `search_memories` | Search stored memories |
+| `store_memory` | Remember something new |
+| `ask_memory` | Answer a question from memory, with the memories used |
+| `update_memory` | Correct a memory |
+| `delete_memory` | Forget a memory |
 
-## How it works
+Set `PIYAPI_MCP_PROFILE=full` for all 63 tools.
 
-## Memory scoping
+Try: "Remember that this repo uses pnpm and Vitest." Later, in a new session: "Which test runner do we use?"
 
-Memory is scoped between shared project context and personal context, with relevant overlap surfaced during retrieval.
+## Remove
 
-## Search scope
-
-Example: setting scope to dir narrows retrieval to memories captured within the current working directory only.
-
-| SCOPE | WHAT YOU GET |
-| :-- | :-- |
-| repo | Project memory. |
-| dir | Directory-specific context. |
-| user | Personal memory. |
-| session | Current session context. |
-
-## Settings
-
-| SETTING | DEFAULT | WHAT IT CONTROLS |
-| :-- | :-- | :-- |
-| api_key | none | Authenticates requests to Negentro. |
-| user_id | none | Identifies the memory owner. |
-| top_k | 5 | Number of memories returned per search. |
-| max_content_chars | 4000 | Max characters captured per memory. |
-| search_scope | repo | Default scope used for retrieval. |
-| telemetry | true | Enables anonymous usage telemetry. |
-
-## Upgrading
-
-Before upgrading to a new plugin version, walk through the checklist below to avoid breaking existing configuration or memory behavior.
-
-## Troubleshooting
-
-| PROBLEM | FIX |
-| :-- | :-- |
-| Missing API key | Configure the Negentro API key and restart the plugin. |
-| Unauthorized | Verify the API key and account permissions. |
-| No memory after session | Check that memory capture is enabled and that the plugin completed its session flush. |
-| Plugin won't start | Verify the supported agent version and plugin installation. |
-| Search returns nothing | Check the active search scope and confirm memories exist for that scope. |
-
-## Telemetry
-
-### What may be collected
-
-Document the exact telemetry behavior here before production release.
-
-- Event type
-- Plugin version
-- Runtime information
-- Basic performance/error metadata
-
-## Related agent plugins
+```bash
+claude mcp remove piyapi --scope user
+```

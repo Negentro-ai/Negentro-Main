@@ -1,84 +1,33 @@
 ---
-title: "Self Hosted Overview"
-sidebarTitle: "Platform Overview"
-description: "Run Negentro on your own infrastructure with full control over your data, configuration, and deployment environment."
+title: "Open source and deployment"
+sidebarTitle: "Overview"
+description: "What is open source in PiyAPI, and how it runs: the hosted API, dedicated infrastructure for enterprises, and MIT-licensed client libraries and MCP server."
 icon: "git-compare"
 ---
 
-## Run Negentro your way
+## How PiyAPI runs
+
+- **Hosted:** the PiyAPI API at [piyapi.cloud](https://piyapi.cloud). Start on the free Explore plan.
+- **Dedicated infrastructure:** the Enterprise plan adds dedicated infrastructure, SSO/SAML, audit logs and data and
+  deployment controls. [Talk to us](https://www.negentro.tech/company).
+
+## What is open source
 
 <CardGroup cols={2}>
-  <Card title="As a library" icon="file-lines">
-    Install the SDK directly into your application for embedded memory without external dependencies.
+  <Card title="Client libraries" icon="code" href="https://github.com/Negentro-ai/piyapi-sdks">
+    The TypeScript and Python SDKs, the MCP server and the LangChain, LangGraph, LlamaIndex and Vercel AI SDK
+    integrations. MIT.
   </Card>
-  <Card title="As a self-hosted server" icon="server">
-    Run Negentro as an independent service with control over infrastructure, storage, models, and configuration.
+  <Card title="Benchmark data" icon="chart-line" href="https://github.com/Negentro-ai/piyapi-benchmarks">
+    Every question, answer, verdict and context behind PiyAPI's published results, with scripts that recompute each
+    score.
   </Card>
-  <Card title="Python Quickstart" icon="file-lines">
-    Install the negentro-memory package and verify that hybrid memory storage and retrieval work in a few lines of code.
+  <Card title="Python quickstart" icon="python" href="/open-source/python-sdk">
+    Install `piyapi-memory` and store your first memory.
   </Card>
-  <Card title="Node.js Quickstart" icon="file-lines">
-    Install the @negentro/sdk package and connect your first stateful agent workflow.
-  </Card>
-  <Card title="Self-hosted server" icon="server">
-    Deploy the Negentro Docker container locally or on your Kubernetes cluster and configure your bitemporal infrastructure.
-  </Card>
-  <Card title="Web Studio" icon="file-lines">
-    Launch the visual administrative dashboard to inspect live memories, debug scoring, and browse entities.
-  </Card>
-  <Card title="Configure components" icon="sliders">
-    Configure BYOK routing, embedding providers, pgvector storage, and tune the UnifiedScorer.
-  </Card>
-  <Card title="Self-hosting features" icon="server">
-    Explore enterprise namespace isolation, semantic cache purging, and redaction tools.
-  </Card>
-  <Card title="Build with cookbooks" icon="book-open">
-    Use practical examples for LangChain agents, CrewAI, MCP server integrations, and compliance.
+  <Card title="Node.js quickstart" icon="js" href="/open-source/nodejs-quickstart">
+    Install `@piyapi/sdk` and store your first memory.
   </Card>
 </CardGroup>
 
-## Get started
-
-## Go further
-
-## Default components
-
-Negentro ships with sane, production-ready defaults for each part of the pipeline. Every component can be replaced or explicitly configured to match your existing VPC infrastructure and provider preferences.
-
-| Component | Default | Description |
-| :-- | :-- | :-- |
-| LLM | OpenAI (via BYOK) | Used for fact extraction and entity summarization. |
-| Embeddings | OpenAI text-embedding-3-small | 1536-dimensional dense vector embeddings. |
-| Vector store | pgvector | PostgreSQL vector extension with HNSW index. |
-| History store | PostgreSQL | Transactional relational store for memory records. |
-
-| Component | Default | Description |
-| :-- | :-- | :-- |
-| Reranker | UnifiedScorer (BM25 + RRF) | Evaluates 11 signals including vector and trigram text match. |
-| Storage | PostgreSQL (Bitemporal KG) | Tracks valid_at real-world validity alongside system time. |
-| Metadata cache | Redis | Low-latency session caching and rate limit coordination. |
-| Providers | Multi-Provider BYOK Routing | Natively handles OpenAI, Anthropic, Gemini, DeepSeek, and Ollama. |
-
-## Configure your stack
-
-```typescript negentro.config.ts
-import { createNegentro } from '@negentro/sdk';
-
-const negentro = createNegentro({
-  llm: "openai:gpt-4o",
-  embeddings: "openai:text-embedding-3-small",
-  // Connect directly to your existing infrastructure
-  vectorStore: "pgvector://localhost:5432/negentro",
-  storage: "postgres://localhost:5432/negentro_graph",
-  cache: "redis://localhost:6379"
-});
-```
-
-## Self-hosted architecture
-
-## Build on the open-source stack
-
-- Replace infrastructure components (e.g., swap Redis for an alternative caching layer or SQLite for embedded use).
-- Configure multi-provider routing and failover logic to prevent LLM downtime.
-- Integrate directly with your existing enterprise PostgreSQL databases without migrating schemas.
-- Build custom Active Inference workflows and agent MCP tools with private model access.
+The MCP server runs on your own machine (`npx -y @piyapi/mcp-server`) and talks to the PiyAPI API with your key.

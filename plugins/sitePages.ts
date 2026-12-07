@@ -424,7 +424,7 @@ export function llmsTxt(): string {
 	const a = (u: string) => `${SITE}${u}`
 	return `# PiyAPI by Negentro
 
-> PiyAPI is the memory layer for AI agents, made by Negentro (negentro.tech). It remembers each user across sessions and sends the model only the context each answer needs, with a receipt of the memories it used, and it holds up as histories grow: from one to ten million tokens on BEAM its score drops 6.0 points, against 14.2 for Mastra and 15.5 for mem0. Measured under each competitor's own protocol: 84.1% on BEAM-1M (mem0 70.1%), 80.5% on BEAM-10M (mem0 50.5%), 468 of 500 on LongMemEval-S at 4.1k tokens per read (Mastra 468 at about 30k), 99.4% recall@10 on LongMemEval, 96.0% on LoCoMo's correctly keyed questions (mem0 93.3%), and 97% fewer tokens than the full history. Every answer is published at ${DATA_REPO}.
+> PiyAPI is the memory layer for AI agents, made by Negentro (negentro.tech). It remembers each user across sessions and sends the model only the context each answer needs, with a receipt of the memories it used, and it holds up as histories grow: from one to ten million tokens on BEAM its score drops 6.0 points, against 14.2 for Mastra and 15.5 for mem0. On its competitors' own benchmarks, under their own rules, it is ahead of mem0 on mem0's protocol, needs 6× fewer tokens per correct answer than Supermemory on Supermemory's xAFS, and matches Mastra's LongMemEval score with a seventh of the context: 84.1% on BEAM-1M (mem0 70.1%), 80.5% on BEAM-10M (mem0 50.5%), 468 of 500 on LongMemEval-S at 4.1k tokens per read (Mastra 468 at about 30k), 99.4% recall@10 on LongMemEval, 96.0% on LoCoMo's correctly keyed questions (mem0 93.3%), and 97% fewer tokens than the full history. Every answer is published at ${DATA_REPO}.
 
 ${IDENTITY}
 

@@ -169,10 +169,9 @@ const memory = await client.memories.create({
 ```
 
 ```javascript example.js
-const results = await client.search({
-  query: 'What frontend framework does the user prefer?',
+const results = await client.search.semantic('What frontend framework does the user prefer?', {
   limit: 5,
-  min_score: 0.25
+  minSimilarity: 0.25,
 });
 ```
 

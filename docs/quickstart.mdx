@@ -1,18 +1,25 @@
 ---
 title: "Quickstart"
-description: "Start using Negentro in less than 5 minutes."
+description: "Give your AI agent long-term memory in five minutes: install @piyapi/sdk or piyapi-memory, store a memory and retrieve the context each answer needs."
 icon: "zap"
 ---
 
-# Getting Started
+PiyAPI by Negentro is the memory layer for AI agents. It remembers each user across sessions and returns only the
+context an answer needs: 84.1% on BEAM-1M against mem0's 70.1%, and 97% fewer tokens than the full history.
+[See the results](/benchmarks).
 
-To get started with Negentro, follow these simple steps to install the client, configure your API credentials, and store your first persistent memory.
+## 1. Get an API key
 
-## 1. Install the SDK
+Sign up at [piyapi.cloud](https://piyapi.cloud) (the Explore plan is free) and export the key:
 
-Install the official client for your preferred runtime:
+```bash
+export PIYAPI_API_KEY="sk_live_your_key_here"
+```
+
+## 2. Install the SDK
 
 <CodeGroup>
+
 ```bash npm
 npm install @piyapi/sdk
 ```
@@ -20,61 +27,67 @@ npm install @piyapi/sdk
 ```bash pip
 pip install piyapi-memory
 ```
+
 </CodeGroup>
 
-## 2. Configure Your API Key
-
-Get your API key from the [Negentro Dashboard](https://piyapi.cloud/) and export it in your environment:
-
-```bash
-export PIYAPI_API_KEY="sk_live_your_key_here"
-```
-
-## 3. Store and Retrieve Your First Memory
-
-Initialize the client and save a bitemporal memory fact:
+## 3. Store a memory and retrieve the context an answer needs
 
 <CodeGroup>
+
 ```typescript TypeScript
-import { PiyApi } from '@piyapi/sdk';
+import { PiyAPIClient } from "@piyapi/sdk";
 
-const client = new PiyApi({
-  apiKey: process.env.PIYAPI_API_KEY!,
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY });
+
+// Remember something about this user (one namespace per user)
+await client.memories.create({
+  content: "Prefers concise technical explanations.",
+  namespace: "user_123",
 });
 
-// Store a persistent memory fact
-await client.memory.add({
-  content: 'User prefers dark mode and concise TypeScript examples',
-  userId: 'user_1029',
-  tags: ['preference', 'ui'],
+// The context an answer needs, ready for your model's prompt
+const context = await client.context.retrieve("How should I explain this topic?", {
+  namespace: "user_123",
+  maxTokens: 4000,
+  format: "text",
 });
+console.log(context.content);
 
-// Retrieve relevant context for a model prompt
-const context = await client.context.retrieve({
-  query: 'How should I format this component?',
-  userId: 'user_1029',
-  maxTokens: 1000,
-});
+// Or let PiyAPI answer from the user's memories
+const answer = await client.ask("How should I explain this topic?", { namespace: "user_123" });
+console.log(answer.answer);
 ```
 
 ```python Python
 import os
-from piyapi import PiyApi
+from piyapi_memory import PiyAPIClient
 
-client = PiyApi(api_key=os.environ["PIYAPI_API_KEY"])
+client = PiyAPIClient(api_key=os.environ["PIYAPI_API_KEY"])
 
-# Store a persistent memory fact
-client.memory.add(
-    content="User prefers dark mode and concise TypeScript examples",
-    user_id="user_1029",
-    tags=["preference", "ui"]
-)
+# Remember something about this user (one namespace per user)
+client.create_memory("Prefers concise technical explanations.", namespace="user_123")
 
-# Search memories
-results = client.memory.search(
-    query="ui preference",
-    user_id="user_1029",
-    limit=5
-)
+# The context an answer needs, ready for your model's prompt
+context = client.retrieve_context("How should I explain this topic?", namespace="user_123")
+
+# Or let PiyAPI answer from the user's memories
+answer = client.ask("How should I explain this topic?", namespace="user_123")
 ```
+
 </CodeGroup>
+
+## 4. Give your coding agent memory
+
+One command adds PiyAPI to Claude Code, Cursor, Codex, VS Code, Windsurf, Zed and other MCP clients:
+
+```bash
+npx -y @piyapi/mcp-server install claude-code --api-key YOUR_PIYAPI_API_KEY
+```
+
+Replace `claude-code` with your app, or run `npx -y @piyapi/mcp-server install --list` to see every supported app.
+
+## Next steps
+
+- [Benchmark results](/benchmarks)
+- [MCP server](/integrations/mcp)
+- [LangChain](/integrations/langchain) · [LangGraph](/integrations/langgraph) · [LlamaIndex](/integrations/llamaindex) · [Vercel AI SDK](/integrations/vercel-ai)

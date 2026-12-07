@@ -37,7 +37,7 @@ REST APIs for memory management, search, entity operations, and persistent conte
 
 ```bash Bash POST Create a memory
 curl -X POST "https://<your-negentro-api>/v1/memories" \
-  -H "Authorization: Bearer $NEGENTRO_API_KEY" \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"user_id": "user_123", "content": "User prefers concise explanations"}'
 ```
@@ -59,13 +59,13 @@ All requests to the Negentro API must include a valid API key passed via the Aut
 <CodeGroup>
 
 ```bash Header
-Authorization: Bearer <NEGENTRO_API_KEY>
+Authorization: Bearer <PIYAPI_API_KEY>
 ```
 
 ```javascript JavaScript
 const response = await fetch(
   "https://<your-negentro-api>/v1/memories",
-  { headers: { Authorization: `Bearer ${process.env.NEGENTRO_API_KEY}` } }
+  { headers: { Authorization: `Bearer ${process.env.PIYAPI_API_KEY}` } }
 )
 ```
 

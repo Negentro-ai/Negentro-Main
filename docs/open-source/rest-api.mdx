@@ -1,46 +1,60 @@
 ---
-title: "Self-hosted REST API"
+title: "REST API"
 sidebarTitle: "REST API"
-description: "Complete HTTP interface for interacting with the Negentro memory engine from any programming language or framework."
+description: "Call PiyAPI from any language over HTTPS: store memories, search them, retrieve the context an answer needs, and ask."
 icon: "terminal"
 ---
 
-## Endpoints Reference
+Base URL: `https://api.piyapi.cloud`. Authenticate every request with your key: `Authorization: Bearer sk_live_...`.
+Use one `namespace` per user so each user's memories stay separate.
 
-| Method | Endpoint | Description |
+## Endpoints
+
+| Method | Endpoint | What it does |
 | :-- | :-- | :-- |
-| POST | /api/v1/memories | Store new memory and extract atomic entities. |
-| GET | /api/v1/memories | List memories with user, agent, and pagination filters. |
-| GET | /api/v1/memories/:id | Retrieve memory details, vector metadata, and timestamps. |
-| PATCH | /api/v1/memories/:id | Update memory content and recalculate embeddings. |
-| DELETE | /api/v1/memories/:id | Delete a memory and purge vector store records. |
-| POST | /api/v1/memories/search | Hybrid vector + BM25 search across memories. |
-| POST | /api/v1/context/retrieve | Token-budget-aware prompt assembly for LLM system context. |
-| GET | /api/v1/memories/:id/history | Retrieve audit trail of changes made to a memory. |
+| POST | `/api/v1/memories` | Store a memory |
+| GET | `/api/v1/memories` | List memories |
+| GET | `/api/v1/memories/:id` | Get one memory |
+| PATCH | `/api/v1/memories/:id` | Update a memory |
+| DELETE | `/api/v1/memories/:id` | Delete a memory |
+| POST | `/api/v1/memories/batch` | Store several memories at once |
+| POST | `/api/v1/search/semantic` | Search by meaning |
+| POST | `/api/v1/search/hybrid` | Search by meaning and keywords |
+| POST | `/api/v1/context/retrieve` | The context an answer needs, within a token budget |
+| POST | `/api/v1/ask` | An answer from the user's memories, with the memories it used |
 
-## cURL Examples
+## Examples
 
 <CodeGroup>
 
-```bash Bash
-curl -X POST http://localhost:8080/api/v1/memories \
+```bash Store
+curl -X POST https://api.piyapi.cloud/api/v1/memories \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer sk_live_..." \
-  -d '{
-    "content": "User prefers concise answers and TypeScript code snippets.",
-    "user_id": "usr_771",
-    "metadata": { "platform": "web" }
-  }'
+  -d '{"content": "Prefers concise answers and TypeScript code snippets.", "namespace": "user_123"}'
 ```
 
-```bash Bash
-curl -X POST http://localhost:8080/api/v1/memories/search \
+```bash Retrieve context
+curl -X POST https://api.piyapi.cloud/api/v1/context/retrieve \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "query": "What language does the user prefer?",
-    "user_id": "usr_771",
-    "limit": 3
-  }'
+  -d '{"query": "How should I format code for this user?", "namespace": "user_123", "max_tokens": 4000}'
+```
+
+```bash Ask
+curl -X POST https://api.piyapi.cloud/api/v1/ask \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "How should I format code for this user?", "namespace": "user_123"}'
+```
+
+```bash Search
+curl -X POST https://api.piyapi.cloud/api/v1/search/semantic \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "code style", "namespace": "user_123", "limit": 5}'
 ```
 
 </CodeGroup>
+
+The [TypeScript](/open-source/nodejs-quickstart) and [Python](/open-source/python-sdk) SDKs wrap these endpoints.

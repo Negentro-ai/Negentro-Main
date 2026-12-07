@@ -1,71 +1,76 @@
 ---
 title: "Get started with persistent AI memory"
 sidebarTitle: "Quickstart"
-description: "Give your AI application a reliable way to store information, retrieve relevant history, and assemble context across interactions. Start with the SDK or connect directly through the REST API."
+description: "Store what your users tell your AI, and retrieve only the context each answer needs, with the TypeScript or Python SDK."
 icon: "zap"
 ---
 
-## What you'll build
-
-In this quickstart, you'll learn how to:
-
 ## Before you begin
 
-You'll need a:
+You need a PiyAPI API key from [piyapi.cloud](https://piyapi.cloud), exported as `PIYAPI_API_KEY`.
 
-- Negentro API key    
--   A supported runtime            
--     An application that can make authenticated API requests.                                                                                                                                                                                                                                                                                                                                                                              
-
-## Steps
+## Install
 
 <CodeGroup>
 
-```bash terminal
-npm install @negentro/sdk
+```bash npm
+npm install @piyapi/sdk
 ```
 
-```bash terminal
-pip install negentro
-```
-
-```typescript client.ts
-import { NegentroClient } from "@negentro/sdk";
-
-const client = new NegentroClient({
-  apiKey: process.env.NEGENTRO_API_KEY!,
-});
+```bash pip
+pip install piyapi-memory
 ```
 
 </CodeGroup>
 
+## Store and retrieve
+
 <CodeGroup>
 
-```python client.py
-from negentro import NegentroClient
-import os
+```typescript TypeScript
+import { PiyAPIClient } from "@piyapi/sdk";
 
-client = NegentroClient(
-    api_key=os.environ["NEGENTRO_API_KEY"]
-)
-```
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY });
 
-```typescript example.ts
-const memory = await client.memory.store({
-  user_id: "user_123",
+// Remember something about this user (one namespace per user)
+await client.memories.create({
   content: "Prefers concise technical explanations.",
+  namespace: "user_123",
 });
+
+// The context an answer needs, ready for your model's prompt
+const context = await client.context.retrieve("How should I explain this topic?", {
+  namespace: "user_123",
+  maxTokens: 4000,
+  format: "text",
+});
+console.log(context.content);
+
+// Or let PiyAPI answer from the user's memories
+const answer = await client.ask("How should I explain this topic?", { namespace: "user_123" });
+console.log(answer.answer);
+```
+
+```python Python
+import os
+from piyapi_memory import PiyAPIClient
+
+client = PiyAPIClient(api_key=os.environ["PIYAPI_API_KEY"])
+
+# Remember something about this user (one namespace per user)
+client.create_memory("Prefers concise technical explanations.", namespace="user_123")
+
+# The context an answer needs, ready for your model's prompt
+context = client.retrieve_context("How should I explain this topic?", namespace="user_123")
+
+# Or let PiyAPI answer from the user's memories
+answer = client.ask("How should I explain this topic?", namespace="user_123")
 ```
 
 </CodeGroup>
 
-```typescript example.ts
-const context = await client.context.retrieve({
-  user_id: "user_123",
-  query: "How should I explain this technical topic?",
-});
-```
+## What happens next
 
-## What happens next?
-
-Your first integration is the starting point. As your application grows, you can configure retrieval behavior, manage user and session scopes, connect data sources, and observe system performance.
+Each user's memories stay in their own namespace. When the user asks something, `context.retrieve` returns the few
+thousand tokens that answer needs, with their dates, instead of the whole history, and `ask` answers from them with a
+receipt of the memories it used.

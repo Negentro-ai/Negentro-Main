@@ -59,8 +59,6 @@
 							"open-source/overview",
 							"open-source/python-sdk",
 							"open-source/nodejs-quickstart",
-							"open-source/self-hosted",
-							"open-source/web-studio",
 							"open-source/rest-api"
 						]
 					},
@@ -68,11 +66,9 @@
 						"group": "Configuration & Architecture",
 						"icon": "sliders",
 						"pages": [
-							"open-source/configuration",
 							"open-source/llms",
 							"open-source/vector-databases",
 							"open-source/embeddings",
-							"open-source/storage",
 							"open-source/metadata-filtering",
 							"open-source/reranking",
 							"open-source/multimodal"
@@ -202,7 +198,6 @@
 							"cookbooks/companion-negentro",
 							"cookbooks/ai-tutor",
 							"cookbooks/coding-companion",
-							"cookbooks/self-hosted",
 							"cookbooks/interactive-demo",
 							"cookbooks/research-yt",
 							"cookbooks/travel-assistant"

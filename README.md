@@ -66,7 +66,7 @@ chosen on its own questions. Full method and every caveat:
 
 **PiyAPI** is the memory layer for AI agents, built by [Negentro](https://www.negentro.tech). Your application stores each user's conversations, documents and facts; when the user asks something, PiyAPI returns the few thousand tokens that answer needs, with their dates and a receipt of the memories it used, instead of the whole history. Use it over a REST API, the TypeScript and Python SDKs, or the MCP server in Claude Code, Cursor and other MCP clients.
 
-Measured under each competitor's own protocol, PiyAPI passes **84.1%** of BEAM-1M questions (mem0 70.1%) and **80.5%** of BEAM-10M (mem0 50.5%), answers **468 of 500** LongMemEval-S questions from 4.1k tokens per read (Mastra: 468 from about 30k), reaches **99.4% recall@10**, and sends **97% fewer tokens** than the full history. It holds up as histories grow: from one to ten million tokens on BEAM it loses 6.0 points, where Mastra loses 14.2 and mem0 15.5. [Every answer is published](https://github.com/Negentro-ai/piyapi-benchmarks) · [PiyAPI vs mem0, Mastra and Supermemory](https://www.negentro.tech/compare).
+**Ahead on its competitors' own benchmarks, under their own rules:** on mem0's protocol PiyAPI passes **84.1%** of BEAM-1M questions (mem0 70.1%) and **80.5%** of BEAM-10M (mem0 50.5%); on Supermemory's xAFS it needs **6.1× fewer tokens** per correct answer than Supermemory's SMFS; on LongMemEval it answers **468 of 500**, Mastra's score, from 4.1k tokens per read instead of about 30k. It reaches **99.4% recall@10**, sends **97% fewer tokens** than the full history, and holds up as histories grow: from one to ten million tokens on BEAM it loses 6.0 points, where Mastra loses 14.2 and mem0 15.5. [Every answer is published](https://github.com/Negentro-ai/piyapi-benchmarks) · [PiyAPI vs mem0, Mastra and Supermemory](https://www.negentro.tech/compare).
 
 <sub>PiyAPI is a product of Negentro (negentro.tech). It is not PiAPI (piapi.ai), and Negentro is not negentro.com.</sub>
 
@@ -101,15 +101,11 @@ No vector DB config. No embedding pipelines. No chunking strategies.
 
 **[→ Jump to developer quickstart](#build-with-piyapi)**
 
-### 🖥️ I want to run it myself
+### 🖥️ I want dedicated infrastructure
 
-Enterprise-grade cognitive memory, on your machine. **One binary. Zero config.** Bring any model — or run fully offline.
+Enterprise plans run PiyAPI on dedicated infrastructure, with SSO/SAML, audit logs and data and deployment controls.
 
-```bash
-curl -fsSL https://piyapi.cloud/install | bash
-```
-
-**[→ Jump to self-hosting](#piyapi-local--run-it-yourself)**
+**[→ Talk to us](https://www.negentro.tech/company)**
 
 ---
 
@@ -314,30 +310,15 @@ graph LR
 
 ---
 
-## PiyAPI local — run it yourself
+## Deployment
 
-Enterprise-grade cognitive memory, on your machine. One binary. Zero config.
+PiyAPI runs as a hosted API at [piyapi.cloud](https://piyapi.cloud): start on the free Explore plan, with nothing to
+operate. The Enterprise plan adds dedicated infrastructure, SSO/SAML, audit logs and data and deployment controls;
+[talk to us](https://www.negentro.tech/company).
 
-```bash
-curl -fsSL https://piyapi.cloud/install | bash
-piyapi-server
-```
-
-First boot sets up the embedded PiyGraph engine, local embeddings, vector store, and your credentials, then prints an API key. The full API — memories, search, RAG, knowledge graph, connectors — runs against `http://localhost:6767`.
-
-```typescript
-const client = new PiyAPIClient({
-  apiKey: 'sk_live_...',
-  baseUrl: 'http://localhost:6767', // that's the only change
-});
-```
-
-- **Bring any model** — OpenAI, Anthropic, Google Gemini, Groq, or any OpenAI-compatible endpoint.
-- **BYOK multi-provider routing** — automatic failover across providers.
-- **Fully offline** — point it at Ollama and nothing leaves your machine.
-- **Your data, one directory** — everything lives in `./.piyapi`, easy to back up or move.
-- **Same API as the cloud** — prototype locally, ship on the hosted platform by changing `baseURL`.
-
+The client libraries, the MCP server and the framework integrations are open source (MIT) at
+[github.com/Negentro-ai/piyapi-sdks](https://github.com/Negentro-ai/piyapi-sdks). The MCP server runs on your own
+machine (`npx -y @piyapi/mcp-server`) and calls the API with your key.
 ---
 
 ## Enterprise Features

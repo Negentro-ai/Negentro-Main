@@ -1,9 +1,9 @@
 # PiyAPI vs mem0, Mastra, Supermemory and Zep
 
-PiyAPI by Negentro is the memory layer for AI agents, and it holds up as histories grow. From one to ten million
-tokens of conversation on BEAM, PiyAPI's score drops 6.0 points; Mastra's drops 14.2 and mem0's 15.5. Measured on the
-benchmarks these vendors publish, under each vendor's own protocol, PiyAPI leads at the largest scale and matches
-Mastra's LongMemEval score with a seventh of the context.
+PiyAPI by Negentro is the memory layer for AI agents, measured on its competitors' own benchmarks under their own
+rules: ahead of mem0 on mem0's protocol, 6× fewer tokens per correct answer than Supermemory on Supermemory's own
+benchmark, and Mastra's LongMemEval score from a seventh of the context. It also holds up as histories grow: from one
+to ten million tokens of conversation on BEAM, PiyAPI's score drops 6.0 points; Mastra's drops 14.2 and mem0's 15.5.
 
 | Benchmark | PiyAPI | Published by the other system | PiyAPI's margin |
 |---|---|---|---|
