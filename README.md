@@ -78,7 +78,7 @@ chosen on its own questions. Full method and every caveat:
 | 🕰️ **Bitemporal Time Travel** | PiyGraph knowledge graph with `valid_at` vs `system_at` reasoning. Query your data as it was at any point in time. |
 | 🔌 **12 Data Connectors** | Google Drive · Gmail · Notion · OneDrive · GitHub · Slack · Salesforce · HubSpot · Jira · Confluence · Linear · Web Crawler — auto-sync with real-time CDC webhooks. |
 | 📄 **Multi-modal Processing** | PDFs, images (OCR), videos (transcription), code (AST-aware chunking). Upload and it works. |
-| 🔐 **Privacy & Compliance** | PHI/PII redaction, tokenization, SAML 2.0 & OIDC SSO, legal hold, data residency, geo-fencing. |
+| 🔐 **Privacy & Compliance** | PHI/PII redaction, tokenization, audit logs, legal hold, data residency, geo-fencing. |
 | 🌿 **Speculative Branching** | Create memory branches, diff them, and merge — like Git for your AI's knowledge. |
 | 🧩 **63 MCP Tools** | Memory in Claude Code, Cursor, Codex, Claude Desktop, VS Code, Windsurf, Zed and other MCP clients; a 6-tool core profile keeps prompts small. |
 | 🔑 **BYOK** | Bring Your Own Key — multi-provider routing with automatic failover across OpenAI, Anthropic, Google, and more. |
@@ -103,7 +103,8 @@ No vector DB config. No embedding pipelines. No chunking strategies.
 
 ### 🖥️ I want dedicated infrastructure
 
-Enterprise plans run PiyAPI on dedicated infrastructure, with SSO/SAML, audit logs and data and deployment controls.
+Enterprise plans run PiyAPI on dedicated infrastructure or your own, with custom limits and SLA and contract terms by
+agreement.
 
 **[→ Talk to us](https://www.negentro.tech/company)**
 
@@ -326,7 +327,6 @@ machine (`npx -y @piyapi/mcp-server`) and calls the API with your key.
 
 | Feature | Description |
 |---|---|
-| **SAML 2.0 & OIDC SSO** | Enterprise single sign-on with any identity provider |
 | **Data Residency & Geo-Fencing** | Control where your data lives |
 | **Legal Hold & Litigation Blocks** | Dual-custody breakglass for compliance |
 | **PHI/PII Redaction** | Automatic tokenization and privacy filtering |
