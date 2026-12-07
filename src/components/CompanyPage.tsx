@@ -519,8 +519,9 @@ const Dash = () => (
   <svg className="ab-dash" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
 );
 
-function Btn({ kind = "primary", href = "#", children }: { kind?: string, href?: string, children?: React.ReactNode }) {
-  return <a className={`ab-btn ab-btn--${kind}`} href={href}>{children}<Dash /></a>;
+function Btn({ kind = "primary", href, children }: { kind?: string, href: string, children?: React.ReactNode }) {
+  const external = href.startsWith("http");
+  return <a className={`ab-btn ab-btn--${kind}`} href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{children}<Dash /></a>;
 }
 
 function Mark({ size = 22 }: { size?: number }) {
@@ -623,12 +624,12 @@ const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY });
 // Session 6: the user tells the agent something new
 await client.memories.create({
   content: 'We just moved to Berlin.',
-  metadata: { user_id: 'usr_9918' }
+  namespace: 'usr_9918'
 });
 
 // Session 14: the agent asks memory, not the whole history
-const { results } = await client.search({
-  query: 'Where does the user live?'
+const { results } = await client.search.hybrid('Where does the user live?', {
+  namespace: 'usr_9918'
 });`;
 
 function highlight(code: string) {
@@ -721,7 +722,9 @@ function Versus() {
 }
 
 /* Contact form */
-const TOPICS = ["Product question", "Partnerships", "Self-hosting help", "Something else"];
+const TOPICS = ["Product question", "Partnerships", "Enterprise plans", "Something else"];
+/** Where the contact form's message goes: the address in the site footer (i18n footer.contactEmail). */
+const CONTACT_EMAIL = "ceo@negentro.tech";
 
 function ContactForm() {
   const [topic, setTopic] = useState(TOPICS[0]);
@@ -737,7 +740,11 @@ function ContactForm() {
     if (!/^\S+@\S+\.\S+$/.test(form.email)) err.email = "Enter an email we can reply to.";
     setErrors(err);
     if (Object.keys(err).length) return;
-    // Connect this to your backend or form service.
+    // The site has no form backend, so the message is sent from the visitor's own mail app. (Until 7 Dec 2026 this
+    // form showed "Submitted" and sent nothing.)
+    const subject = `${topic}: ${form.name.trim()}${form.company.trim() ? ` (${form.company.trim()})` : ""}`;
+    const body = `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\nCompany: ${form.company.trim() || "-"}\nTopic: ${topic}\n\nWhat we're building:\n\n`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   };
 
@@ -745,8 +752,11 @@ function ContactForm() {
     return (
       <div className="cp-form cp-form--sent" role="status">
         <span className="cp-form__ok"><Check /></span>
-        <b>Submitted</b>
-        <p>The team will reply to {form.email}.</p>
+        <b>Your email is ready</b>
+        <p>
+          Your mail app opened a message to {CONTACT_EMAIL}. Add what you're building and send it. If nothing opened,
+          write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        </p>
         <button type="button" className="ab-btn ab-btn--quiet" onClick={() => { setSent(false); setForm({ name: "", email: "", company: "" }); }}>
           Send another<Dash />
         </button>
@@ -782,7 +792,7 @@ function ContactForm() {
           <input value={form.company} onChange={set("company")} autoComplete="organization" />
         </label>
       </div>
-      <button type="submit" className="ab-btn ab-btn--primary cp-submit">Submit<Dash /></button>
+      <button type="submit" className="ab-btn ab-btn--primary cp-submit">Continue in email<Dash /></button>
     </form>
   );
 }
@@ -804,11 +814,11 @@ export default function CompanyPage() {
             <div className="cp-hero__copy">
               <h1 className="cp-title">Building memory for AI.</h1>
               <p className="cp-lede">
-                We are an open-source infrastructure company transitioning AI from stateless text generators into stateful,
-                reasoning agents. Who we are, where we're going, and how to work with us, all on one page.
+                We build PiyAPI, the memory layer that turns stateless AI into agents that remember. Our SDKs, MCP server and
+                every benchmark answer are open source. Who we are, where we're going, and how to work with us, all on one page.
               </p>
               <div className="ab-actions">
-                <Btn>View GitHub repo</Btn>
+                <Btn href="https://github.com/Negentro-ai/piyapi-sdks">View GitHub repo</Btn>
                 <Btn kind="quiet" href="#vision">Read the manifesto</Btn>
               </div>
             </div>
@@ -880,7 +890,7 @@ export default function CompanyPage() {
                   We are a remote-first team of distributed systems engineers and ML researchers tackling one of the hardest
                   infrastructure problems in AI. Join the core team and help shape the future of stateful agents.
                 </p>
-                <div className="ab-actions"><Btn>View open roles</Btn></div>
+                <div className="ab-actions"><Btn href="#contact">Get in touch</Btn></div>
               </div>
               <ul className="cp-facts" aria-label="The team">
                 <li><b>Remote-first</b><span>Work from where you do your best work.</span></li>
@@ -895,20 +905,21 @@ export default function CompanyPage() {
             <p className="cp-tag">Our community</p>
             <div className="cp-split">
               <div>
-                <h2 id="cp-community" className="cp-h2">Builders, events, and open source.</h2>
+                <h2 id="cp-community" className="cp-h2">Builders and open source.</h2>
                 <p className="cp-body">
-                  PiyAPI is being actively built and supported by a global network of engineers, researchers, and open-source
-                  contributors. Join our community to share workflows, get help with self-hosting, and contribute to the core protocol.
+                  PiyAPI's TypeScript and Python SDKs, its MCP server and its integrations are open source under MIT, and so is
+                  every question, answer and verdict behind our benchmark results. Ask a question, share how you use memory,
+                  or send a pull request.
                 </p>
                 <div className="ab-actions">
-                  <Btn>Join the Discord</Btn>
-                  <Btn kind="quiet">Contribute on GitHub</Btn>
+                  <Btn href="https://github.com/Negentro-ai/piyapi-sdks/issues/new/choose">Open an issue</Btn>
+                  <Btn kind="quiet" href="https://github.com/Negentro-ai/piyapi-sdks/blob/main/CONTRIBUTING.md">Contribute on GitHub</Btn>
                 </div>
               </div>
               <ul className="cp-facts cp-facts--cards" aria-label="Ways to take part">
                 <li><b>Share workflows</b><span>Show how you use memory in your agents and learn from others.</span></li>
-                <li><b>Self-hosting help</b><span>Get answers from people running PiyAPI on their own infrastructure.</span></li>
-                <li><b>Core protocol</b><span>Open issues, review changes and send pull requests.</span></li>
+                <li><b>Benchmark data</b><span>Check every question, answer and verdict, and rerun the scoring yourself.</span></li>
+                <li><b>Open-source clients</b><span>Open issues, review changes and send pull requests.</span></li>
               </ul>
             </div>
           </section>
@@ -920,7 +931,7 @@ export default function CompanyPage() {
               <div>
                 <h2 id="cp-contact" className="cp-h2">Tell us what you're building.</h2>
                 <p className="cp-body">
-                  Have questions about the product, enterprise partnerships, or running PiyAPI on your own infrastructure?
+                  Have questions about the product, enterprise plans, or your deployment requirements?
                   The core engineering team reads every message.
                 </p>
               </div>
@@ -929,8 +940,8 @@ export default function CompanyPage() {
           </section>
 
           <div className="cp-feedback">
-            <a href="#" className="cp-ghost">Suggest edits</a>
-            <a href="#" className="cp-ghost">Raise issue</a>
+            <a href="https://github.com/Negentro-ai/Negentro-Main/issues/new?title=Company%20page%3A%20suggested%20edit" className="cp-ghost" target="_blank" rel="noopener noreferrer">Suggest edits</a>
+            <a href="https://github.com/Negentro-ai/Negentro-Main/issues/new" className="cp-ghost" target="_blank" rel="noopener noreferrer">Raise issue</a>
           </div>
         </article>
       </div>
