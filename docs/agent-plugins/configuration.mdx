@@ -1,15 +1,44 @@
 ---
 title: "Configuration"
-description: "Agent Plugins / Plugin Resources / Configuration Configuration Configure environment variables, scopes, and telemetry. Environment Variables Matrix VARIABLE DEF"
+description: "Environment variables the PiyAPI MCP server reads: API key, base URL, tool profile, purpose, end-user id and timeout."
 icon: "sliders"
 ---
 
-## Environment Variables Matrix
+The PiyAPI MCP server (`@piyapi/mcp-server`) reads these variables from the `env` block of your agent's MCP
+configuration. `npx -y @piyapi/mcp-server install <app>` writes the API key for you; set the others by hand when you
+need them.
 
-| VARIABLE | DEFAULT | DESCRIPTION |
+## Environment variables
+
+| Variable | Default | What it does |
 | :-- | :-- | :-- |
-| PIYAPI_API_KEY | none | API authentication key. |
-| NEGENTRO_USER_ID | none | User scope identifier. |
-| NEGENTRO_SEARCH_SCOPE | repo | Default boundary ( repo , dir , user , session ). |
-| NEGENTRO_TOP_K | 5 | Number of candidates retrieved. |
-| NEGENTRO_TELEMETRY | true | Anonymous performance metrics. |
+| `PIYAPI_API_KEY` | required | Your PiyAPI secret key (`sk_live_...` or `sk_test_...`). |
+| `PIYAPI_BASE_URL` | `https://api.piyapi.cloud` | The PiyAPI API the server calls. The key is only ever sent to this URL. |
+| `PIYAPI_MCP_PROFILE` | `full` | `core` offers six memory tools (`get_memory_context`, `search_memories`, `store_memory`, `ask_memory`, `update_memory`, `delete_memory`): about 1,100 tokens of tool definitions per request instead of about 6,500. `research` offers `search` and `fetch` for ChatGPT deep research. |
+| `PIYAPI_MCP_TOOLS` | unset | Comma-separated tool names to offer. Overrides the profile. |
+| `PIYAPI_MCP_PURPOSE` | unset | `agent` for hosts that act for the user: every `get_memory_context` call returns the agent context. A call can also pass `purpose: "agent"` itself. |
+| `PIYAPI_MCP_END_USER_ID` | unset | The person this install serves, in a namespace several people share. It fills every call that names no `end_user_id`. |
+| `PIYAPI_TIMEOUT_MS` | `30000` | Request timeout in milliseconds. Raise it to `60000` for long questions. |
+
+## Example
+
+```json
+{
+  "mcpServers": {
+    "piyapi": {
+      "command": "npx",
+      "args": ["-y", "@piyapi/mcp-server"],
+      "env": {
+        "PIYAPI_API_KEY": "sk_live_your_api_key_here",
+        "PIYAPI_MCP_PROFILE": "core"
+      }
+    }
+  }
+}
+```
+
+`PIYAPI_MCP_END_USER_ID` marks who wrote each memory and who is asking; it is not access control. When people must
+never see each other's memories, give each of them their own namespace and an API key limited to it.
+
+Every variable, flag and tool is in the
+[package README](https://github.com/Negentro-ai/piyapi-sdks/tree/main/packages/mcp-server).

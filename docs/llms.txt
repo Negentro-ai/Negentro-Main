@@ -69,7 +69,6 @@
 - [Plugin Overview](https://docs.negentro.tech/agent-plugins/plugin-overview.md): Overview of Negentro agent plugins enabling persistent memory across sessions.
 - [Installation](https://docs.negentro.tech/agent-plugins/installation.md): Install plugins via the Negentro CLI or configure your IDE's Model Context Protocol client.
 - [Configuration](https://docs.negentro.tech/agent-plugins/configuration.md): Configure environment variables, storage paths, and endpoints for Negentro agent plugins.
-- [Memory Architecture](https://docs.negentro.tech/agent-plugins/memory.md): Architecture and best practices for bitemporal agent memory retention.
 - [Troubleshooting](https://docs.negentro.tech/agent-plugins/troubleshooting.md): Diagnostics, logging, and common troubleshooting steps for agent plugins.
 
 ## Cookbooks & Production Playbooks
@@ -79,24 +78,15 @@
 - [Build a Companion with Negentro & PiyAPI](https://docs.negentro.tech/cookbooks/companion-negentro.md): Step-by-step guide to giving an AI assistant persistent long-term memory across sessions.
 - [Personalized AI Tutor with Adaptive Feedback](https://docs.negentro.tech/cookbooks/ai-tutor.md): Maintain student progress state, track mastery curves, and adjust curriculum pacing dynamically.
 - [Build a Coding Companion with MCP & TypeScript](https://docs.negentro.tech/cookbooks/coding-companion.md): Integrate persistent repository memory directly into Cursor, Windsurf, Claude Desktop, and VS Code.
-- [Interactive Memory Demo](https://docs.negentro.tech/cookbooks/interactive-demo.md): Live browser-based sandbox demonstrating continuous memory extraction.
-- [Research Assistant for YouTube](https://docs.negentro.tech/cookbooks/research-yt.md): Ingest YouTube video transcripts, timestamps, and chapters into hybrid search.
-- [Smart Travel Assistant](https://docs.negentro.tech/cookbooks/travel-assistant.md): Remember traveler preferences, loyalty accounts, and trip planning context.
 - [Multi-Session Research Agent](https://docs.negentro.tech/cookbooks/multi-session.md): Execute asynchronous, long-horizon research workflows without context degradation using the Session Mining Engine.
 - [Memory-Powered Customer Support Agent](https://docs.negentro.tech/cookbooks/support-agent.md): Ingest customer ticket streams and empower support agents with continuous historical context.
-- [Automated Email Intelligence](https://docs.negentro.tech/cookbooks/email-intelligence.md): Parse, vectorize, and extract persistent knowledge from high-volume corporate email threads.
-- [Content Creation Workflow](https://docs.negentro.tech/cookbooks/content-creation.md): Store brand guidelines, voice definitions, and editorial constraints.
-- [Collaborative Task Assistant](https://docs.negentro.tech/cookbooks/collaborative-task.md): Multi-user task synchronization and collaborative thread memory.
 - [Memory-Powered Agent SDK (TypeScript, Python, LangChain)](https://docs.negentro.tech/cookbooks/agent-sdk.md): Standardized SDK integrations for autonomous agent frameworks.
 - [Memory as an API Tool (Function Calling)](https://docs.negentro.tech/cookbooks/api-tool.md): Expose atomic memory storage and recall tools to OpenAI, Anthropic, and Gemini function calling.
 - [Healthcare Context & PHI/PII Redaction](https://docs.negentro.tech/cookbooks/healthcare-adk.md): Check text for personal and health details before you store it, and store placeholders instead. PiyAPI is not HIPAA compliant today: use de-identified or synthetic data.
 - [Personal Context Search & RAG Summaries](https://docs.negentro.tech/cookbooks/personal-search.md): High-throughput hybrid search fused with Reciprocal Rank Fusion (RRF_K=30) and token-budget context assembly.
-- [Persistent Mastra Agents](https://docs.negentro.tech/cookbooks/mastra-agents.md): Connecting Negentro memory to the Mastra TypeScript agent framework.
-- [AWS Bedrock with Persistent Memory](https://docs.negentro.tech/cookbooks/bedrock-memory.md): Combining AWS Bedrock foundation models with Negentro cognitive memory stores.
 - [AI Agents with Unified 8-Operator Memory Surface](https://docs.negentro.tech/cookbooks/ai-agents.md): Standardized lifecycle operators: store, retrieve, update, delete, merge, summarize, pin, verify.
 - [Multi-Agent Collaboration with Speculative Branching](https://docs.negentro.tech/cookbooks/multi-agent.md): Isolate agent reasoning trials into ephemeral branches and merge verified discoveries with 3-way conflict resolution.
 - [Persistent Persona & Pinned Memory Weighting](https://docs.negentro.tech/cookbooks/persistent-persona.md): Maintain deterministic agent tone, core principles, and identity using memory pinning and assistant boost.
-- [Visual Memory Retrieval](https://docs.negentro.tech/cookbooks/visual-memory.md): Multimodal image embedding and combined visual-text context recall.
 
 ## REST API Reference
 - [API Reference Overview](https://docs.negentro.tech/api-reference/overview.md): Explore the PiyAPI REST API for memory management, search, entity operations, and persistent context with endpoints, auth, and quick start steps.
@@ -118,4 +108,3 @@
 - [Platform Releases](https://docs.negentro.tech/release-notes/platform.md): Changelog and release notes for the Negentro platform and cloud service.
 
 ## Optional
-- [Agent Skill Definition](https://docs.negentro.tech/skill.md): Structured product capabilities, operating rules, and tool guidelines for agents.

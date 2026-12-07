@@ -1,7 +1,36 @@
 ---
 title: "Plugin Overview"
-description: "Negentro Agent Plugins enable AI agents to maintain cross-session memory, access unified context assembly, and query previous interactions without polluting token windows."
+description: "How coding and chat agents get PiyAPI memory: the MCP server, installed in one command, with tools to store, search and recall across sessions."
 icon: "wand-sparkles"
 ---
 
-## Core Pillars
+Agents such as Claude Code, Cursor, Codex, Cline and Gemini CLI get PiyAPI memory through one package, the PiyAPI MCP
+server (`@piyapi/mcp-server`). It gives the agent tools to store what it learns, search past sessions and fetch the
+context a question needs, so a new session starts with what earlier ones found.
+
+## Install
+
+```bash
+npx -y @piyapi/mcp-server install --detect
+```
+
+`--detect` finds the agents on this machine, shows every file it will change and asks once before adding PiyAPI to
+each. `install <app>` adds it to one app, and `install --list` shows every supported app. `npx -y @piyapi/mcp-server status` shows what is set up, and
+`npx -y @piyapi/mcp-server doctor` checks it.
+
+## What the agent gets
+
+- `get_memory_context`: the dated memories a question needs, oldest first, in a small token budget. Agents call it
+  first for questions about the user or the project.
+- `store_memory`, `update_memory`, `delete_memory`: write and correct memories.
+- `search_memories` and `ask_memory`: find memories, or get an answer that cites them.
+
+`PIYAPI_MCP_PROFILE=core` limits the agent to these six tools (about 1,100 tokens of tool definitions per request
+instead of about 6,500).
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/agent-plugins/installation" />
+  <Card title="Configuration" icon="sliders" href="/agent-plugins/configuration" />
+  <Card title="Claude Code" icon="terminal" href="/agent-plugins/claude-code" />
+  <Card title="Troubleshooting" icon="wrench" href="/agent-plugins/troubleshooting" />
+</CardGroup>

@@ -1,15 +1,63 @@
 ---
 title: "Integrations Overview"
-description: "Connect Negentro with the frameworks, agent platforms, developer tools, and infrastructure you already use."
+description: "Connect PiyAPI to the frameworks, agents and voice platforms you already use: published packages for LangChain, LangGraph, LlamaIndex, the Vercel AI SDK and MCP."
 icon: "cloud"
 ---
 
-## Integrations
+Every integration talks to the same PiyAPI account and namespaces, so memories written from one framework are found
+from any other.
 
-## Benefits
+## Published packages
 
-- Persistent memory across supported frameworks
-- Context retrieval inside existing agent workflows
-- Consistent user and session context
-- Framework-agnostic memory infrastructure
-- Simple SDK and API-based integration
+<CardGroup cols={2}>
+  <Card title="TypeScript and Python SDKs" icon="code" href="/integrations/sdks">
+    `@piyapi/sdk` on npm and `piyapi-memory` on PyPI.
+  </Card>
+  <Card title="MCP server" icon="plug" href="/integrations/mcp">
+    `@piyapi/mcp-server`: one command adds memory to Claude Code, Cursor, VS Code, Windsurf, Zed and more.
+  </Card>
+  <Card title="LangChain" icon="link" href="/integrations/langchain">
+    `piyapi-langchain`: a vector store and retriever.
+  </Card>
+  <Card title="LangGraph" icon="diagram-project" href="/integrations/langgraph">
+    `piyapi-langgraph`: a long-term memory store.
+  </Card>
+  <Card title="LlamaIndex" icon="book" href="/integrations/llamaindex">
+    `piyapi-llamaindex`: chat memory for agents.
+  </Card>
+  <Card title="Vercel AI SDK" icon="bolt" href="/integrations/vercel-ai">
+    `@piyapi/ai-sdk`: memory tools and context for AI SDK apps.
+  </Card>
+</CardGroup>
+
+## Agent frameworks
+
+Through the SDK or the MCP server.
+
+<CardGroup cols={2}>
+  <Card title="CrewAI" icon="users" href="/integrations/crewai" />
+  <Card title="AutoGen" icon="robot" href="/integrations/autogen" />
+  <Card title="Mastra" icon="layer-group" href="/integrations/mastra" />
+  <Card title="Google ADK" icon="google" href="/integrations/google-adk" />
+</CardGroup>
+
+## Voice agents
+
+So voice agents remember callers.
+
+<CardGroup cols={3}>
+  <Card title="LiveKit" icon="microphone" href="/integrations/livekit" />
+  <Card title="Pipecat" icon="waveform" href="/integrations/pipecat" />
+  <Card title="ElevenLabs" icon="volume-high" href="/integrations/elevenlabs" />
+</CardGroup>
+
+## Any stack
+
+<CardGroup cols={2}>
+  <Card title="REST API" icon="globe" href="/integrations/rest-api">
+    Memories, search, answers and context at `https://api.piyapi.cloud`.
+  </Card>
+  <Card title="Webhooks" icon="webhook" href="/integrations/webhooks">
+    Callbacks when memories change.
+  </Card>
+</CardGroup>

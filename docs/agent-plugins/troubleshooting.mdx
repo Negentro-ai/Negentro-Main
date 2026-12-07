@@ -1,12 +1,21 @@
 ---
 title: "Troubleshooting"
-description: "Agent Plugins / Plugin Resources / Troubleshooting Troubleshooting Diagnostics and solutions for common plugin issues. ERROR / SYMPTOM CAUSE SOLUTION 401 Unauthorized"
+description: "Fixes for common PiyAPI MCP server problems: missing or invalid key, timeouts, rate limits, a full embedding queue and missing memories."
 icon: "wrench"
 ---
 
-| ERROR / SYMPTOM | CAUSE | SOLUTION |
+Run `npx -y @piyapi/mcp-server doctor` first: it checks the key, the API URL and each agent configuration the
+installer wrote. `npx -y @piyapi/mcp-server status` shows which apps are set up.
+
+| Error or symptom | Cause | Fix |
 | :-- | :-- | :-- |
-| 401 Unauthorized | Missing or invalid API key. | Export PIYAPI_API_KEY and test with curl /api/v1/verify . |
-| Empty search results | Overly strict search scope. | Change scope from dir to repo or increase top_k . |
-| Plugin crash on start | Node.js runtime < 18. | Upgrade to Node.js LTS (18+ or 20+). |
-| Session not flushed | Process killed abruptly. | Use /memory:remember or trigger graceful shutdown. |
+| `Missing PIYAPI_API_KEY environment variable` | The key is not in the `env` block of the agent's MCP configuration. | Run `npx -y @piyapi/mcp-server install <app> --api-key <key>`, or add `PIYAPI_API_KEY` to the `env` block. |
+| `401 Unauthorized: <reason>` | The key is missing, invalid, revoked or expired (the reason is the server's). | Check the key in the MCP configuration; create a new key in the dashboard if it expired. |
+| `429 Rate limit exceeded` | Your plan's request rate was reached. | Pace batch writes; the response says when to retry. |
+| `503 EMBEDDING_QUEUE_FULL` | The server's embedding backlog is full; the write was refused before anything was stored. | The server retries once after 30 seconds; otherwise retry later. Nothing is lost. |
+| `Upstream request timed out` | A long question took longer than the timeout. | Set `PIYAPI_TIMEOUT_MS` to `60000` or higher. |
+| `Memory record not found` | The memory id does not exist or was deleted. | Find current ids with `search_memories` or `list_memories`. |
+| A fact was never remembered | The agent did not call `store_memory` for it. | Ask the agent to remember it explicitly, then check with `search_memories`. |
+| The server does not start | Node.js older than 18. | Install Node.js 18 or newer. |
+
+All variables are on the [configuration page](/agent-plugins/configuration).

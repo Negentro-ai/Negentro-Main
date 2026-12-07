@@ -70,7 +70,6 @@
 							"open-source/llms",
 							"open-source/vector-databases",
 							"open-source/embeddings",
-							"open-source/metadata-filtering",
 							"open-source/reranking",
 							"open-source/multimodal"
 						]
@@ -166,10 +165,7 @@
 							"agent-plugins/plugin-overview",
 							"agent-plugins/installation",
 							"agent-plugins/configuration",
-							"agent-plugins/commands",
-							"agent-plugins/memory",
-							"agent-plugins/troubleshooting",
-							"skill"
+							"agent-plugins/troubleshooting"
 						]
 					}
 				]
@@ -198,10 +194,7 @@
 						"pages": [
 							"cookbooks/companion-negentro",
 							"cookbooks/ai-tutor",
-							"cookbooks/coding-companion",
-							"cookbooks/interactive-demo",
-							"cookbooks/research-yt",
-							"cookbooks/travel-assistant"
+							"cookbooks/coding-companion"
 						]
 					},
 					{
@@ -209,10 +202,7 @@
 						"icon": "zap",
 						"pages": [
 							"cookbooks/multi-session",
-							"cookbooks/support-agent",
-							"cookbooks/email-intelligence",
-							"cookbooks/content-creation",
-							"cookbooks/collaborative-task"
+							"cookbooks/support-agent"
 						]
 					},
 					{
@@ -222,9 +212,7 @@
 							"cookbooks/agent-sdk",
 							"cookbooks/api-tool",
 							"cookbooks/healthcare-adk",
-							"cookbooks/personal-search",
-							"cookbooks/mastra-agents",
-							"cookbooks/bedrock-memory"
+							"cookbooks/personal-search"
 						]
 					},
 					{
@@ -233,8 +221,7 @@
 						"pages": [
 							"cookbooks/ai-agents",
 							"cookbooks/multi-agent",
-							"cookbooks/persistent-persona",
-							"cookbooks/visual-memory"
+							"cookbooks/persistent-persona"
 						]
 					}
 				]
