@@ -8,7 +8,7 @@ const faqs = [
   { question: "Is support for other databases on the roadmap?", answer: "Yes, we are actively developing integrations for Qdrant, Weaviate, and Chroma. Stay tuned for our upcoming releases." },
   { question: "How do I migrate from Pinecone or Milvus?", answer: "We provide an open-source migration tool that securely transfers your vectors and metadata into Negentro's memory format with zero downtime." },
   { question: "Does this require hosting a separate database?", answer: "No, Negentro provides a fully managed infrastructure, allowing you to focus on building your AI agents without worrying about database maintenance." },
-  { question: "Are the privacy-centric features HIPAA compliant?", answer: "Not yet. PiyAPI does not sign Business Associate Agreements or hold a SOC 2 report today. Every account is isolated by row-level security and encrypted in transit and at rest, and every memory can be exported or deleted." },
+  { question: "Are the privacy-centric features HIPAA compliant?", answer: "Not yet. PiyAPI does not sign Business Associate Agreements or hold a SOC 2 report today. Every account is isolated by row-level security and encrypted in transit, and every memory can be exported or deleted." },
 ];
 
 export const ResearchPage: React.FC = () => {
