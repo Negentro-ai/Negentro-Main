@@ -323,7 +323,11 @@ export function standaloneHtml(
 <meta property="og:title" content="${attr(page.title)}" />
 <meta property="og:description" content="${attr(page.description)}" />
 <meta property="og:url" content="${url}" />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content="https://www.negentro.tech/og/negentro.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://www.negentro.tech/og/negentro.png" />
 <meta name="twitter:title" content="${attr(page.title)}" />
 <meta name="twitter:description" content="${attr(page.description)}" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />

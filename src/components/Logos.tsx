@@ -5,7 +5,7 @@ export const NegentroLogo: React.FC<{ className?: string }> = ({
 }) => {
 	return (
 		<img
-			src="/logos/negentro.svg"
+			src="/logos/negentro-logo.png"
 			alt="Negentro"
 			width={224}
 			height={47}

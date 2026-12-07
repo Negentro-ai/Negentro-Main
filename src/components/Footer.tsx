@@ -1,39 +1,63 @@
 import type React from "react"
-import { useState, useEffect } from "react"
 import { RuixenGradientFooter } from "@/components/ui/ruixen-gradient-footer"
 import { NegentroFooterLogo } from "@/components/ui/negentro-footer-logo"
 import { useLanguage, type Language } from "@/lib/i18n"
-import { getSupabase } from "@/lib/supabase"
+import { getIndustryPage } from "@/data/industryPages"
 
 export interface FooterProps {
 	onOpenConsole?: () => void
 }
 
+const DOCS = "https://docs.negentro.tech"
+const GITHUB = "https://github.com/Negentro-ai"
+
+/**
+ * The industry pages the footer lists, by slug. They come from src/data/industryPages.ts, the same list the build
+ * prerenders, so every link has a page. (Until 7 Dec 2026 this column read the CMS, whose titles differed from the
+ * pages and whose fallback links went to "#support"-style anchors that existed nowhere.)
+ */
+const FOOTER_INDUSTRIES = [
+	"support",
+	"healthcare",
+	"education",
+	"legal",
+	"finance-and-accounting",
+	"saas",
+]
+
+type FooterLink = { label: string; href: string }
+
+/** One link column. Links to other sites open in a new tab; links on this site stay in it. */
+const FooterColumn: React.FC<{ title: string; links: FooterLink[] }> = ({
+	title,
+	links,
+}) => (
+	<div className="space-y-3.5">
+		<h4 className="text-sm font-medium text-white">{title}</h4>
+		<ul className="space-y-2.5 text-xs sm:text-sm text-[#8F9FA3]">
+			{links.map((link) => {
+				const external = link.href.startsWith("http")
+				return (
+					<li key={link.href}>
+						<a
+							href={link.href}
+							target={external ? "_blank" : undefined}
+							rel={external ? "noopener noreferrer" : undefined}
+							className="hover:text-white transition-colors block"
+						>
+							{link.label}
+						</a>
+					</li>
+				)
+			})}
+		</ul>
+	</div>
+)
+
 export const Footer: React.FC<FooterProps> = ({
 	onOpenConsole: _onOpenConsole,
 }) => {
 	const { language, setLanguage, t } = useLanguage()
-
-	const [industryLinks, setIndustryLinks] = useState<
-		{ title: string; slug: string }[]
-	>([])
-
-	useEffect(() => {
-		const fetchIndustries = async () => {
-			const client = await getSupabase()
-			if (!client) return
-			const { data } = await client
-				.from("cms_records")
-				.select("title, slug")
-				.eq("kind", "industries")
-				.order("updated_at", { ascending: false })
-				.limit(6)
-			if (data) {
-				setIndustryLinks(data)
-			}
-		}
-		fetchIndustries()
-	}, [])
 
 	const languagesList: { code: Language; label: string }[] = [
 		{ code: "en", label: "En" },
@@ -61,7 +85,7 @@ export const Footer: React.FC<FooterProps> = ({
 						</p>
 						<div>
 							<a
-								href="#more"
+								href="/company"
 								className="inline-flex items-center gap-2 text-xs font-medium text-white hover:text-white/80 transition-colors group"
 							>
 								<span>{t.footer.moreAboutUs}</span>
@@ -70,236 +94,50 @@ export const Footer: React.FC<FooterProps> = ({
 						</div>
 					</div>
 
-					{/* Column 1: Developers */}
-					<div className="space-y-3.5">
-						<h4 className="text-sm font-medium text-white">
-							{t.footer.devTitle}
-						</h4>
-						<ul className="space-y-2.5 text-xs sm:text-sm text-[#8F9FA3]">
-							<li>
-								<a
-									href="https://docs.negentro.tech/"
-									target="_blank"
-									rel="noopener noreferrer"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.devDocs}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#api"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.devApi}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#mcp"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.devMcp}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#cli"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.devCli}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#trust"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.devTrust}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#status"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.devStatus}
-								</a>
-							</li>
-						</ul>
-					</div>
-
-					{/* Column 2: Product */}
-					<div className="space-y-3.5">
-						<h4 className="text-sm font-medium text-white">
-							{t.footer.prodTitle}
-						</h4>
-						<ul className="space-y-2.5 text-xs sm:text-sm text-[#8F9FA3]">
-							<li>
-								<a
-									href="#research"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.prodResearch}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#blog"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.prodBlog}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#integrations"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.prodIntegrations}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#release-notes"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.prodReleaseNotes}
-								</a>
-							</li>
-							<li>
-								<a
-									href="https://github.com/Negentro-ai/Piyapi-by-Negentro"
-									target="_blank"
-									rel="noopener noreferrer"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.prodGithub}
-								</a>
-							</li>
-						</ul>
-					</div>
-
-					{/* Column 3: Company */}
-					<div className="space-y-3.5">
-						<h4 className="text-sm font-medium text-white">
-							{t.footer.compTitle}
-						</h4>
-						<ul className="space-y-2.5 text-xs sm:text-sm text-[#8F9FA3]">
-							<li>
-								<a
-									href="#about"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.compAbout}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#contact"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.compContact}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#careers"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.compCareers}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#startup"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.compStartup}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#investors"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.compInvestors}
-								</a>
-							</li>
-							<li>
-								<a
-									href="#pricing"
-									className="hover:text-white transition-colors block"
-								>
-									{t.footer.compPricing}
-								</a>
-							</li>
-						</ul>
-					</div>
-
-					{/* Column 4: Usecase */}
-					<div className="space-y-3.5">
-						<h4 className="text-sm font-medium text-white">
-							{t.footer.usecasesTitle}
-						</h4>
-						<ul className="space-y-2.5 text-xs sm:text-sm text-[#8F9FA3]">
-							{industryLinks.length > 0 ? (
-								industryLinks.map((industry) => (
-									<li key={industry.slug}>
-										<a
-											href={`/industries/${industry.slug}`}
-											className="hover:text-white transition-colors block"
-										>
-											{industry.title}
-										</a>
-									</li>
-								))
-							) : (
-								<>
-									<li>
-										<a
-											href="#support"
-											className="hover:text-white transition-colors block"
-										>
-											{t.footer.useSupport}
-										</a>
-									</li>
-									<li>
-										<a
-											href="#healthcare"
-											className="hover:text-white transition-colors block"
-										>
-											{t.footer.useHealth}
-										</a>
-									</li>
-									<li>
-										<a
-											href="#education"
-											className="hover:text-white transition-colors block"
-										>
-											{t.footer.useEdu}
-										</a>
-									</li>
-									<li>
-										<a
-											href="#sales"
-											className="hover:text-white transition-colors block"
-										>
-											{t.footer.useSales}
-										</a>
-									</li>
-									<li>
-										<a
-											href="#ecommerce"
-											className="hover:text-white transition-colors block"
-										>
-											{t.footer.useEcom}
-										</a>
-									</li>
-								</>
-							)}
-						</ul>
-					</div>
+					<FooterColumn
+						title={t.footer.devTitle}
+						links={[
+							{ label: t.footer.devDocs, href: `${DOCS}/` },
+							{ label: t.footer.devQuickstart, href: `${DOCS}/quickstart` },
+							{
+								label: t.footer.devApi,
+								href: `${DOCS}/api-reference/overview`,
+							},
+							{ label: t.footer.devMcp, href: `${DOCS}/integrations/mcp` },
+						]}
+					/>
+					<FooterColumn
+						title={t.footer.prodTitle}
+						links={[
+							{ label: t.footer.prodResearch, href: "/research" },
+							{ label: t.footer.prodBlog, href: "/blog" },
+							{
+								label: t.footer.prodIntegrations,
+								href: `${DOCS}/integrations/overview`,
+							},
+							{
+								label: t.footer.prodReleaseNotes,
+								href: `${DOCS}/release-notes`,
+							},
+							{ label: t.footer.prodGithub, href: GITHUB },
+						]}
+					/>
+					<FooterColumn
+						title={t.footer.compTitle}
+						links={[
+							{ label: t.footer.compAbout, href: "/company#about" },
+							{ label: t.footer.compContact, href: "/company#contact" },
+							{ label: t.footer.compCareers, href: "/company#careers" },
+							{ label: t.footer.compPricing, href: "/pricing" },
+						]}
+					/>
+					<FooterColumn
+						title={t.footer.usecasesTitle}
+						links={FOOTER_INDUSTRIES.map((slug) => ({
+							label: getIndustryPage(slug)?.name ?? slug,
+							href: `/industries/${slug}`,
+						}))}
+					/>
 				</div>
 
 				{/* 2. Middle Row: Compliance & Contact Us */}
@@ -373,13 +211,14 @@ export const Footer: React.FC<FooterProps> = ({
 						<div className="grid grid-cols-2 gap-1.5 items-center">
 							{/* 1. Reddit Badge */}
 							<a
-								href="https://www.reddit.com/u/Negentro_AI/s/wmZgfDGMXN"
+								href="https://www.reddit.com/user/Negentro_AI/"
 								target="_blank"
 								rel="noopener noreferrer"
 								className="col-span-1 block w-7 h-7 sm:w-8 sm:h-8 hover:scale-110 transition-transform cursor-pointer"
 								aria-label="Reddit"
 							>
 								<svg
+									aria-hidden="true"
 									viewBox="0 0 40 40"
 									fill="none"
 									xmlns="http://www.w3.org/2000/svg"
@@ -393,17 +232,19 @@ export const Footer: React.FC<FooterProps> = ({
 										fill="black"
 									/>
 								</svg>
+								<span className="sr-only">Reddit</span>
 							</a>
 
 							{/* 2. TikTok Badge */}
 							<a
-								href="https://www.tiktok.com/@negentro_ai?_r=1&_t=ZS-99Ok7m0aXSa"
+								href="https://www.tiktok.com/@negentro_ai"
 								target="_blank"
 								rel="noopener noreferrer"
 								className="col-span-1 block w-7 h-7 sm:w-8 sm:h-8 hover:scale-110 transition-transform cursor-pointer"
 								aria-label="TikTok"
 							>
 								<svg
+									aria-hidden="true"
 									viewBox="0 0 40 40"
 									fill="none"
 									xmlns="http://www.w3.org/2000/svg"
@@ -415,17 +256,19 @@ export const Footer: React.FC<FooterProps> = ({
 										fill="black"
 									/>
 								</svg>
+								<span className="sr-only">TikTok</span>
 							</a>
 
 							{/* 3. X (Twitter) Badge */}
 							<a
-								href="https://x.com/negentroai?s=11"
+								href="https://x.com/negentroai"
 								target="_blank"
 								rel="noopener noreferrer"
 								className="block w-7 h-7 sm:w-8 sm:h-8 hover:scale-110 transition-transform cursor-pointer"
 								aria-label="X"
 							>
 								<svg
+									aria-hidden="true"
 									viewBox="0 50 40 40"
 									fill="none"
 									xmlns="http://www.w3.org/2000/svg"
@@ -437,17 +280,19 @@ export const Footer: React.FC<FooterProps> = ({
 										fill="black"
 									/>
 								</svg>
+								<span className="sr-only">X</span>
 							</a>
 
 							{/* 4. GitHub Badge */}
 							<a
-								href="https://github.com/Negentro-ai/Piyapi-by-Negentro"
+								href="https://github.com/Negentro-ai"
 								target="_blank"
 								rel="noopener noreferrer"
 								className="block w-7 h-7 sm:w-8 sm:h-8 hover:scale-110 transition-transform cursor-pointer"
 								aria-label="GitHub"
 							>
 								<svg
+									aria-hidden="true"
 									viewBox="50 50 40 40"
 									fill="none"
 									xmlns="http://www.w3.org/2000/svg"
@@ -468,6 +313,7 @@ export const Footer: React.FC<FooterProps> = ({
 										fill="black"
 									/>
 								</svg>
+								<span className="sr-only">GitHub</span>
 							</a>
 
 							{/* 5. LinkedIn Badge */}
@@ -479,6 +325,7 @@ export const Footer: React.FC<FooterProps> = ({
 								aria-label="LinkedIn"
 							>
 								<svg
+									aria-hidden="true"
 									viewBox="0 100 40 40"
 									fill="none"
 									xmlns="http://www.w3.org/2000/svg"
@@ -490,17 +337,19 @@ export const Footer: React.FC<FooterProps> = ({
 										fill="black"
 									/>
 								</svg>
+								<span className="sr-only">LinkedIn</span>
 							</a>
 
 							{/* 6. Instagram Badge */}
 							<a
-								href="https://www.instagram.com/negentro_ai?igsi=N3J2cWd6MWU0dTU3"
+								href="https://www.instagram.com/negentro_ai/"
 								target="_blank"
 								rel="noopener noreferrer"
 								className="block w-7 h-7 sm:w-8 sm:h-8 hover:scale-110 transition-transform cursor-pointer"
 								aria-label="Instagram"
 							>
 								<svg
+									aria-hidden="true"
 									viewBox="50 100 40 40"
 									fill="none"
 									xmlns="http://www.w3.org/2000/svg"
@@ -527,6 +376,7 @@ export const Footer: React.FC<FooterProps> = ({
 										fill="black"
 									/>
 								</svg>
+								<span className="sr-only">Instagram</span>
 							</a>
 						</div>
 

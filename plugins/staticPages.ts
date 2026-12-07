@@ -285,6 +285,10 @@ function render(shell: string, route: Route): string {
 			/(<meta property="og:url" content=")[^"]*(")/,
 			(_m, a, b) => `${a}${route.url}${b}`,
 		)
+		.replace(
+			/(<meta name="twitter:url" content=")[^"]*(")/,
+			(_m, a, b) => `${a}${route.url}${b}`,
+		)
 	const ld = route.jsonLd
 		.map(
 			(o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`,

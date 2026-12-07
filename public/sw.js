@@ -1,147 +1,115 @@
-const CACHE_NAME = 'negentro-cache-v2';
+// Service worker for negentro.tech: offline fallback without stale content.
+//
+// v3 (7 Dec 2026). v2 answered every cross-origin GET (the CMS's Supabase API included) from its cache first, so a
+// returning visitor saw last visit's articles and industry records, and it served same-origin images whose names
+// contain a dash from the cache forever. Now:
+//   - pages and public files: network first, the cached copy only when offline;
+//   - hashed build files (/assets/<name>-<hash>.js|css, which never change): cache first;
+//   - Google Fonts: cache first;
+//   - every other cross-origin request (the CMS API, analytics): not touched.
+// A new CACHE_NAME makes "activate" delete the v2 cache.
 
-// Core critical assets to cache on install for instant shell rendering
+const CACHE_NAME = "negentro-cache-v3"
+
 const PRECACHE_ASSETS = [
-  '/',
-  '/index.html',
-  '/logos/fevicon.svg',
-  '/logos/negentro.svg',
-  '/assets/piyapi-logo-exact.svg',
-  '/assets/context-problem.svg',
-  '/assets/wrappers-problem.svg',
-  '/assets/native-problem.webp',
-  '/assets/cta-bg-frame88.webp'
-];
+	"/",
+	"/logos/fevicon.svg",
+	"/logos/negentro-logo.png",
+	"/assets/piyapi-logo-exact.svg",
+	"/assets/context-problem.svg",
+	"/assets/wrappers-problem.svg",
+	"/assets/native-problem.webp",
+	"/assets/cta-bg-frame88.webp",
+]
 
-// Install Event - Precache critical assets
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS).catch((err) => {
-        console.warn('[ServiceWorker] Pre-cache failed for some assets:', err);
-      });
-    }).then(() => self.skipWaiting())
-  );
-});
+const HASHED_BUILD_FILE = /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/
+const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"]
 
-// Activate Event - Clean up outdated caches
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
-  );
-});
+self.addEventListener("install", (event) => {
+	event.waitUntil(
+		caches
+			.open(CACHE_NAME)
+			.then((cache) =>
+				cache.addAll(PRECACHE_ASSETS).catch((err) => {
+					console.warn("[ServiceWorker] Pre-cache failed for some assets:", err)
+				}),
+			)
+			.then(() => self.skipWaiting()),
+	)
+})
 
-// Fetch Event - Intelligent caching strategies
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  const url = new URL(request.url);
+self.addEventListener("activate", (event) => {
+	event.waitUntil(
+		caches
+			.keys()
+			.then((keys) =>
+				Promise.all(
+					keys
+						.filter((key) => key !== CACHE_NAME)
+						.map((key) => caches.delete(key)),
+				),
+			)
+			.then(() => self.clients.claim()),
+	)
+})
 
-  // Skip localhost / development so preview always gets latest changes immediately
-  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
-    return;
-  }
+function putInCache(request, response) {
+	if (
+		response &&
+		response.status === 200 &&
+		response.type !== "opaqueredirect"
+	) {
+		const copy = response.clone()
+		caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+	}
+	return response
+}
 
-  // Skip non-GET requests or browser extension schemes
-  if (request.method !== 'GET' || !url.protocol.startsWith('http')) {
-    return;
-  }
+function networkFirst(request, fallbackToHome) {
+	return fetch(request)
+		.then((response) => putInCache(request, response))
+		.catch(() =>
+			caches
+				.match(request)
+				.then(
+					(cached) =>
+						cached || (fallbackToHome ? caches.match("/") : Response.error()),
+				),
+		)
+}
 
-  // 1. Navigation requests (HTML pages) -> Network First with Cache fallback
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
-            });
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
-    );
-    return;
-  }
+function cacheFirst(request) {
+	return caches
+		.match(request)
+		.then(
+			(cached) =>
+				cached ||
+				fetch(request).then((response) => putInCache(request, response)),
+		)
+}
 
-  // 2. Static Assets (Images, WebP, SVG, Fonts, Styles, JS) -> Cache First, Network fallback
-  const isStaticAsset =
-    url.pathname.startsWith('/assets/') ||
-    url.pathname.startsWith('/logos/') ||
-    url.hostname.includes('fonts.googleapis.com') ||
-    url.hostname.includes('fonts.gstatic.com') ||
-    /\.(webp|svg|png|jpg|jpeg|gif|woff2|woff|ttf|css|js)$/i.test(url.pathname);
+self.addEventListener("fetch", (event) => {
+	const { request } = event
+	const url = new URL(request.url)
 
-  if (isStaticAsset) {
-    event.respondWith(
-      caches.match(request).then((cachedResponse) => {
-        if (cachedResponse) {
-          // Revalidate in background for non-hashed public assets
-          if (!url.pathname.includes('-') && !url.hostname.includes('gstatic')) {
-            fetch(request).then((networkResponse) => {
-              if (networkResponse && networkResponse.status === 200) {
-                caches.open(CACHE_NAME).then((cache) => cache.put(request, networkResponse));
-              }
-            }).catch(() => {});
-          }
-          return cachedResponse;
-        }
+	if (request.method !== "GET" || !url.protocol.startsWith("http")) return
+	if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return
 
-        return fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
-            });
-            return networkResponse;
-          }
+	if (url.origin !== self.location.origin) {
+		if (FONT_HOSTS.includes(url.hostname))
+			event.respondWith(cacheFirst(request))
+		return // the CMS API and everything else cross-origin goes straight to the network
+	}
 
-          // Transparent fallback: if a legacy png/jpg is requested, try the .webp equivalent
-          if (/\.(png|jpg|jpeg)$/i.test(url.pathname)) {
-            const webpUrl = url.pathname.replace(/\.(png|jpg|jpeg)$/i, '.webp');
-            return fetch(webpUrl).then((webpResponse) => {
-              if (webpResponse && webpResponse.status === 200) {
-                const webpClone = webpResponse.clone();
-                caches.open(CACHE_NAME).then((cache) => {
-                  cache.put(request, webpClone);
-                });
-                return webpResponse;
-              }
-              return networkResponse;
-            }).catch(() => networkResponse);
-          }
+	if (request.mode === "navigate") {
+		event.respondWith(networkFirst(request, true))
+		return
+	}
 
-          return networkResponse;
-        });
-      })
-    );
-    return;
-  }
+	if (HASHED_BUILD_FILE.test(url.pathname)) {
+		event.respondWith(cacheFirst(request))
+		return
+	}
 
-  // 3. Other requests -> Stale-While-Revalidate
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const fetchPromise = fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
-  );
-});
+	event.respondWith(networkFirst(request, false))
+})

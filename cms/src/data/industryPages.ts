@@ -310,7 +310,7 @@ export const industryPages: IndustryPageData[] = [
 		whyHeading: "Modern commerce needs customer memory.",
 		whyParagraphs: [
 			"A shopping copilot cannot recommend what a customer truly wants if it resets on every page reload. PiyAPI preserves style preferences, past objections, and sizing constraints across sessions.",
-			"Keep each buyer's context isolated and secure while making vast product catalogs, reviews, and inventory data instantly searchable by meaning.",
+			"Keep each buyer's context isolated and secure while making vast product catalogs, reviews, and inventory data searchable by meaning.",
 		],
 		blocksHeading: "Four building blocks, one memory layer.",
 		blocks: [
@@ -828,7 +828,7 @@ export const industryPages: IndustryPageData[] = [
 			},
 			{
 				title: "Ledger & invoice search",
-				text: "Instantly retrieve supporting invoices, receipts and vendor agreements by natural inquiry.",
+				text: "Retrieve supporting invoices, receipts and vendor agreements by asking in plain words.",
 				icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
 			},
 			{
@@ -1188,7 +1188,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Contracts you can query by legal meaning",
 				description:
-					"Ask 'Which supplier contracts allow termination for convenience without penalty?' and get cited clauses instantly.",
+					"Ask 'Which supplier contracts allow termination for convenience without penalty?' and get the clauses back with their sources.",
 			},
 			{
 				title: "Answers that show their sources",
@@ -1499,7 +1499,7 @@ export const industryPages: IndustryPageData[] = [
 				icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01",
 			},
 			{
-				title: "Compliant scoped memory",
+				title: "Scoped memory per account",
 				text: "Separate patient medical data strictly from shared hospital guidelines and public knowledge.",
 				icon: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z",
 			},
@@ -1597,7 +1597,7 @@ export const industryPages: IndustryPageData[] = [
 			{ label: "Base", value: "Context scoped to each customer" },
 			{ label: "Memory", value: "Continuity across support tickets" },
 			{ label: "Extract", value: "Knowledge base made searchable" },
-			{ label: "Deep search", value: "Instant intent resolution" },
+			{ label: "Deep search", value: "Past tickets found by meaning" },
 		],
 		sessionHeading: "Every ticket builds permanent customer understanding.",
 		sessionSub:
@@ -1688,7 +1688,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Grounding in verified company policies",
 				description:
-					"Copilots deliver refund, cancellation and SLA responses strictly adhering to published guidelines.",
+					"Copilots answer refund, cancellation and SLA questions from your published policies and show the passages they used.",
 			},
 		],
 		architecture: {
@@ -1744,7 +1744,7 @@ export const industryPages: IndustryPageData[] = [
 		],
 		finalCtaTitle: "Give your support team a memory that turns every ticket into loyalty.",
 		finalCtaDescription:
-			"Build customer service copilots that remember context, retrieve answers instantly and delight users.",
+			"Build customer service copilots that remember each customer and find past answers by meaning.",
 	},
 ]
 

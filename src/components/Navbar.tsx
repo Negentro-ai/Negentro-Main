@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from "react"
+import React, { useState } from "react"
 import { NegentroLogo } from "./Logos"
 import { Menu, X, ArrowUpRight, ArrowRight, ChevronDown } from "lucide-react"
 import { useLanguage } from "@/lib/i18n"
 import { industryPages as staticIndustryPages } from "@/data/industryPages"
-import { getSupabase } from "@/lib/supabase"
 
 export interface NavbarProps {
 	activeTab: string
@@ -18,34 +17,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
 	const [hoveredIndustrySlug, setHoveredIndustrySlug] = useState<string | null>(
 		null,
 	)
-	const [industryPages, setIndustryPages] = useState<any[]>(staticIndustryPages)
+	// The ten industry pages the build prerenders (src/data/industryPages.ts). The CMS list used to replace these, with
+	// its own titles ("Saas & Dev Tools") and any slug, including ones with no page.
+	const industryPages = staticIndustryPages
 	const [mobileExpandedSection, setMobileExpandedSection] = useState<
 		string | null
 	>(null)
 	const [mobileIndustriesExpanded, setMobileIndustriesExpanded] =
 		useState(false)
 
-	useEffect(() => {
-		const fetchIndustries = async () => {
-			const client = await getSupabase()
-			if (client) {
-				const { data } = await client
-					.from("cms_records")
-					.select("title, slug, status")
-					.eq("kind", "industries")
-					.eq("status", "Published")
-					.order("created_at", { ascending: true })
-				if (data && data.length > 0) {
-					const mapped = data.map((d) => ({
-						name: d.title,
-						slug: d.slug,
-					}))
-					setIndustryPages(mapped)
-				}
-			}
-		}
-		fetchIndustries()
-	}, [])
 
 	const navItems = [
 		{ key: "research", label: t.nav.research },

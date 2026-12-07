@@ -14,10 +14,123 @@ import {
 	Users,
 } from "lucide-react"
 import { Footer } from "./Footer"
-import { useLanguage } from "@/lib/i18n"
+import { type Language, useLanguage } from "@/lib/i18n"
 
 /* ─────────────────────── types ─────────────────────── */
 type BillingCycle = "monthly" | "annual"
+
+/* ─────────────────────── plan values in the reader's language ─────────────────────── */
+// The plan data below writes prices, retention and levels in English ("Free",
+// "30 days", "Advanced"). These maps show them in the selected language; the
+// English strings stay the keys, so the checks on "Free" and "Custom" still hold.
+const VALUE_TEXT: Record<Exclude<Language, "en">, Record<string, string>> = {
+	es: {
+		Free: "Gratis",
+		Custom: "Personalizado",
+		// The big price label on the plan card: short words that can wrap.
+		"Custom price": "A medida",
+		"/month": "/mes",
+		"/mo": "/mes",
+		memories: "memorias",
+		"30 days": "30 días",
+		"180 days": "180 días",
+		"365 days": "365 días",
+		Basic: "Básico",
+		Standard: "Estándar",
+		Advanced: "Avanzado",
+		Full: "Completo",
+		Unlimited: "Ilimitado",
+		"Full deployment control": "Control total del despliegue",
+		"Custom infrastructure": "Infraestructura personalizada",
+		"Bring your own providers": "Tus propios proveedores de modelos",
+		"Data control": "Control de los datos",
+		"Custom scaling": "Escalado personalizado",
+	},
+	fr: {
+		Free: "Gratuit",
+		Custom: "Personnalisé",
+		// The big price label on the plan card: short words that can wrap.
+		"Custom price": "Sur mesure",
+		"/month": "/mois",
+		"/mo": "/mois",
+		memories: "mémoires",
+		"30 days": "30 jours",
+		"180 days": "180 jours",
+		"365 days": "365 jours",
+		Basic: "Basique",
+		Standard: "Standard",
+		Advanced: "Avancé",
+		Full: "Complet",
+		Unlimited: "Illimité",
+		"Full deployment control": "Contrôle total du déploiement",
+		"Custom infrastructure": "Infrastructure personnalisée",
+		"Bring your own providers": "Vos propres fournisseurs de modèles",
+		"Data control": "Contrôle des données",
+		"Custom scaling": "Mise à l'échelle personnalisée",
+	},
+	de: {
+		Free: "Kostenlos",
+		Custom: "Individuell",
+		// The big price label on the plan card: short words that can wrap.
+		"Custom price": "Auf Anfrage",
+		"/month": "/Monat",
+		"/mo": "/Monat",
+		memories: "Erinnerungen",
+		"30 days": "30 Tage",
+		"180 days": "180 Tage",
+		"365 days": "365 Tage",
+		Basic: "Basis",
+		Standard: "Standard",
+		Advanced: "Erweitert",
+		Full: "Vollständig",
+		Unlimited: "Unbegrenzt",
+		"Full deployment control": "Volle Kontrolle über die Bereitstellung",
+		"Custom infrastructure": "Eigene Infrastruktur",
+		"Bring your own providers": "Eigene Modellanbieter",
+		"Data control": "Kontrolle über die Daten",
+		"Custom scaling": "Individuelle Skalierung",
+	},
+	ru: {
+		Free: "Бесплатно",
+		Custom: "Индивидуально",
+		// The big price label on the plan card: short words that can wrap.
+		"Custom price": "По запросу",
+		"/month": "/мес",
+		"/mo": "/мес",
+		memories: "воспоминаний",
+		"30 days": "30 дней",
+		"180 days": "180 дней",
+		"365 days": "365 дней",
+		Basic: "Базовый",
+		Standard: "Стандартный",
+		Advanced: "Расширенный",
+		Full: "Полный",
+		Unlimited: "Без ограничений",
+		"Full deployment control": "Полный контроль развёртывания",
+		"Custom infrastructure": "Своя инфраструктура",
+		"Bring your own providers": "Свои поставщики моделей",
+		"Data control": "Контроль над данными",
+		"Custom scaling": "Индивидуальное масштабирование",
+	},
+}
+
+function localizePrice(language: Language, value: string): string {
+	if (language === "en") return value
+	return (
+		VALUE_TEXT[language][`${value} price`] ?? localizeValue(language, value)
+	)
+}
+
+function localizeValue(language: Language, value: string): string {
+	if (language === "en") return value
+	const map = VALUE_TEXT[language]
+	if (map[value]) return map[value]
+	// "10K memories", "5K/mo", "$19/mo": translate the unit, keep the number.
+	const memories = value.match(/^(\S+) memories$/)
+	if (memories) return `${memories[1]} ${map.memories}`
+	if (value.endsWith("/mo")) return `${value.slice(0, -3)}${map["/mo"]}`
+	return value
+}
 
 /* ─────────────────────── data builders (use t) ─────────────────────── */
 function buildPlans(t: ReturnType<typeof useLanguage>["t"]) {
@@ -294,7 +407,7 @@ function buildComparisonData(t: ReturnType<typeof useLanguage>["t"]) {
 					name: t.pricing.rowSelfHosted,
 					starter: false,
 					pro: false,
-					scale: true,
+					scale: false,
 					enterprise: true,
 				},
 				{
@@ -488,14 +601,14 @@ const CriticalSystemsSection: React.FC<{ onOpenConsole?: () => void }> = ({
 }
 
 const SelfHostSection: React.FC = () => {
-	const { t } = useLanguage()
+	const { t, language } = useLanguage()
 	const features = [
 		"Full deployment control",
 		"Custom infrastructure",
 		"Bring your own providers",
 		"Data control",
 		"Custom scaling",
-	]
+	].map((feature) => localizeValue(language, feature))
 
 	return (
 		<section className="py-16 sm:py-20 lg:py-24 border-t border-neutral-100">
@@ -547,7 +660,7 @@ const SelfHostSection: React.FC = () => {
 						</ul>
 						<div>
 							<a
-								href="https://github.com/negentro"
+								href="https://github.com/Negentro-ai/piyapi-sdks"
 								target="_blank"
 								rel="noopener noreferrer"
 								className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#765DFB] hover:text-[#6348e8] transition-colors group"
@@ -564,7 +677,7 @@ const SelfHostSection: React.FC = () => {
 }
 
 const PricingCalculator: React.FC = () => {
-	const { t } = useLanguage()
+	const { t, language } = useLanguage()
 	const [mau, setMau] = useState(2500)
 	const [memoriesPerUser, setMemoriesPerUser] = useState(40)
 	const [retrievals, setRetrievals] = useState(180000)
@@ -745,7 +858,7 @@ const PricingCalculator: React.FC = () => {
 									{t.pricing.estimatedPriceLabel}
 								</p>
 								<p className="text-[18px] font-bold text-neutral-950">
-									{estPrice}
+									{localizeValue(language, estPrice)}
 								</p>
 							</div>
 						</div>
@@ -768,7 +881,7 @@ const PricingCalculator: React.FC = () => {
 export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 	onOpenConsole,
 }) => {
-	const { t } = useLanguage()
+	const { t, language } = useLanguage()
 
 	const plans = buildPlans(t)
 	const coverageFeatures = buildCoverageFeatures(t)
@@ -867,12 +980,18 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 														: plan.annualPrice}
 												</span>
 												<span className="text-[13px] text-neutral-500 font-medium ml-1">
-													{plan.unit}
+													{localizeValue(language, plan.unit)}
 												</span>
 											</>
 										) : (
-											<span className="text-[32px] sm:text-[38px] font-bold text-neutral-950 tracking-tight leading-none">
-												{plan.monthlyPrice}
+											<span
+												className={`${
+													localizePrice(language, plan.monthlyPrice).length > 7
+														? "text-[28px] sm:text-[32px] lg:text-[26px] xl:text-[30px] leading-tight"
+														: "text-[32px] sm:text-[38px] leading-none"
+												} font-bold text-neutral-950 tracking-tight`}
+											>
+												{localizePrice(language, plan.monthlyPrice)}
 											</span>
 										)}
 									</div>
@@ -912,17 +1031,19 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 											))}
 										</div>
 										<p className="text-[13px] font-semibold text-neutral-950 mb-3 border-b border-neutral-100 pb-3">
-											{plan.contextCapacity}
+											{localizeValue(language, plan.contextCapacity)}
 										</p>
 										<div className="flex justify-between items-center text-[12px] text-neutral-500 mb-2">
 											<span>{t.pricing.retrievalsLabel}</span>
 											<span className="text-neutral-950">
-												{plan.retrievals}
+												{localizeValue(language, plan.retrievals)}
 											</span>
 										</div>
 										<div className="flex justify-between items-center text-[12px] text-neutral-500 mb-1 border-b border-neutral-100 pb-3">
 											<span>{t.pricing.projectsLabel}</span>
-											<span className="text-neutral-950">{plan.projects}</span>
+											<span className="text-neutral-950">
+												{localizeValue(language, plan.projects)}
+											</span>
 										</div>
 									</div>
 
@@ -1061,7 +1182,7 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 														)
 													) : (
 														<span className="text-neutral-600 text-[13px]">
-															{row.starter}
+															{localizeValue(language, row.starter)}
 														</span>
 													)}
 												</td>
@@ -1074,7 +1195,7 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 														)
 													) : (
 														<span className="text-neutral-600 text-[13px]">
-															{row.pro}
+															{localizeValue(language, row.pro)}
 														</span>
 													)}
 												</td>
@@ -1087,7 +1208,7 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 														)
 													) : (
 														<span className="text-neutral-600 text-[13px]">
-															{row.scale}
+															{localizeValue(language, row.scale)}
 														</span>
 													)}
 												</td>
@@ -1100,7 +1221,7 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 														)
 													) : (
 														<span className="text-neutral-600 text-[13px]">
-															{row.enterprise}
+															{localizeValue(language, row.enterprise)}
 														</span>
 													)}
 												</td>

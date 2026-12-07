@@ -1,0 +1,27 @@
+<!-- Share card for negentro.tech (public/og/negentro.png). Render: rsvg-convert -w 1200 -h 630 assets-src/og-card.svg -o public/og/negentro.png
+     The figures are the homepage hero's (src/data/benchmarks.ts); change them together. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="78%" cy="8%" r="75%">
+      <stop offset="0" stop-color="#765dfb" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#765dfb" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#765dfb" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="white"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
+  </defs>
+  <rect width="1200" height="630" fill="#04050c"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <image x="80" y="72" width="224" height="47" xlink:href="../public/logos/negentro-logo.png" filter="url(#white)"/>
+  <text x="80" y="268" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="72" font-weight="500" fill="#ffffff" letter-spacing="-2">The memory layer</text>
+  <text x="80" y="350" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="72" font-weight="500" fill="#ffffff" letter-spacing="-2">for AI agents.</text>
+  <text x="80" y="410" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="28" fill="#b6a8ff">PiyAPI by Negentro</text>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#ffffff">
+    <rect x="80" y="476" width="384" height="52" rx="26" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.16"/>
+    <text x="272" y="509" text-anchor="middle">99.4% recall@10 on LongMemEval</text>
+    <rect x="480" y="476" width="240" height="52" rx="26" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.16"/>
+    <text x="600" y="509" text-anchor="middle">84.1% on BEAM-1M</text>
+    <rect x="736" y="476" width="384" height="52" rx="26" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.16"/>
+    <text x="928" y="509" text-anchor="middle">97% fewer tokens than full history</text>
+  </g>
+  <text x="80" y="584" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#ffffff" fill-opacity="0.55">negentro.tech</text>
+</svg>

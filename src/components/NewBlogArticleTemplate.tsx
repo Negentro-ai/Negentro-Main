@@ -102,7 +102,7 @@ export default function NewBlogArticleTemplate({
 	const copyCode = async () => {
 		const code =
 			data.s4_code ||
-			`const context = await memory.search({ user_id: 'user_123', query: 'recent preferences' })\nconst response = await model.generate({ messages, context })\n// memory persists automatically per interaction`
+			`const context = await client.context.retrieve('recent preferences', { namespace: 'user_123', format: 'text' })\nconst response = await model.generate({ messages, context: context.content })\nawait client.memories.create({ content: turnSummary, namespace: 'user_123' })`
 		await navigator.clipboard?.writeText(code)
 		setHasCopiedCode(true)
 		setTimeout(() => setHasCopiedCode(false), 2000)
@@ -380,19 +380,22 @@ export default function NewBlogArticleTemplate({
 										</span>
 									) : (
 										<>
+											{/* The @piyapi/sdk calls, as published (PiyAPIClient). Until 7 Dec 2026 this showed a memory.search({ user_id })
+											    API that does not exist. */}
 											<span className="text-[#F472B6]">const</span> context ={" "}
 											<span className="text-[#F472B6]">await</span>{" "}
-											memory.search({"{"} user_id:{" "}
-											<span className="text-[#34D399]">'user_123'</span>, query:{" "}
-											<span className="text-[#34D399]">'recent preferences'</span>{" "}
-											{"}"})
+											client.context.retrieve(
+											<span className="text-[#34D399]">'recent preferences'</span>,{" "}
+											{"{"} namespace:{" "}
+											<span className="text-[#34D399]">'user_123'</span>, format:{" "}
+											<span className="text-[#34D399]">'text'</span> {"}"})
 											<br />
 											<span className="text-[#F472B6]">const</span> response ={" "}
 											<span className="text-[#F472B6]">await</span>{" "}
-											model.generate({"{"} messages, context {"}"})<br />
-											<span className="text-[#6B7280]">
-												{"// memory persists automatically per interaction"}
-											</span>
+											model.generate({"{"} messages, context: context.content {"}"})<br />
+											<span className="text-[#F472B6]">await</span>{" "}
+											client.memories.create({"{"} content: turnSummary, namespace:{" "}
+											<span className="text-[#34D399]">'user_123'</span> {"}"})
 										</>
 									)}
 								</code>

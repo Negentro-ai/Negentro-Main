@@ -5,7 +5,7 @@
 
 // Critical interactive & visual assets to warm in browser cache
 export const CRITICAL_ASSETS = [
-	"/logos/negentro.svg",
+	"/logos/negentro-logo.png",
 	"/assets/piyapi-logo-exact.svg",
 	"/assets/context-problem.svg",
 	"/assets/wrappers-problem.svg",
