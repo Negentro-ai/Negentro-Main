@@ -139,9 +139,9 @@ export const STANDALONE_PAGES: SitePage[] = [
 		url: "/compare",
 		source: "compare/index.md",
 		title:
-			"PiyAPI vs mem0, Mastra, Supermemory and Zep: memory benchmarks compared",
+			"PiyAPI vs mem0, Mastra, Supermemory, past.dev and Zep: memory benchmarks compared",
 		description:
-			"PiyAPI under each vendor's own protocol: +30 points over mem0 on BEAM-10M, Mastra's LongMemEval score with 7× less context, 99.4% recall@10, and 6.1× fewer tokens than Supermemory on its own xAFS benchmark.",
+			"PiyAPI under each vendor's own protocol: +30 points over mem0 on BEAM-10M, Mastra's LongMemEval score with 7× less context, 397 vs 359 against past.dev's retrieval with one reader, 99.4% recall@10, and 6.1× fewer tokens than Supermemory on its own xAFS benchmark.",
 		crumbs: [],
 	},
 	{
@@ -168,6 +168,15 @@ export const STANDALONE_PAGES: SitePage[] = [
 			"PiyAPI vs Supermemory: 99.4% recall@10 and 6.1× fewer tokens on xAFS",
 		description:
 			"Supermemory's 97% LongMemEval headline is recall@20; PiyAPI's recall@10 is 99.4%. On Supermemory's own xAFS benchmark PiyAPI needs 6.1× fewer tokens per correct answer.",
+		crumbs: [COMPARE],
+	},
+	{
+		url: "/compare/past-dev",
+		source: "compare/past-dev.md",
+		title:
+			"PiyAPI vs past.dev: with one reader for both, PiyAPI's memory passes 397 BEAM questions to 359",
+		description:
+			"Same answering model, prompt and judge: PiyAPI's memory passes 397 of 500 BEAM-1M questions against 359 for past.dev's published retrieval. past.dev's 85.0 headline was produced with the answer key's annotations in the prompt.",
 		crumbs: [COMPARE],
 	},
 	{
@@ -263,6 +272,11 @@ const RELATED: [string, string, string][] = [
 		"/compare/supermemory",
 		"PiyAPI vs Supermemory",
 		"6.1× fewer tokens on xAFS",
+	],
+	[
+		"/compare/past-dev",
+		"PiyAPI vs past.dev",
+		"397 vs 359, one reader for both",
 	],
 	["/benchmarks/beam", "BEAM results", "84.1% at 1M, 80.5% at 10M"],
 	[
@@ -442,7 +456,16 @@ ${IDENTITY}
 - [PiyAPI vs mem0](${a("/compare/mem0")}): +14.0 points on BEAM-1M and +30.0 on BEAM-10M under mem0's own protocol; ahead on LoCoMo
 - [PiyAPI vs Mastra](${a("/compare/mastra")}): the same LongMemEval score (468 of 500) with 7× less context; 68.9 vs 66.4 on BEAM-10M
 - [PiyAPI vs Supermemory](${a("/compare/supermemory")}): 99.4% recall@10 against Supermemory's 97% recall@20; 6.1× fewer tokens per correct answer on Supermemory's xAFS
+- [PiyAPI vs past.dev](${a("/compare/past-dev")}): with one answering model, prompt and judge for both, PiyAPI's memory passes 397 of 500 BEAM-1M questions against 359 for past.dev's published retrieval; past.dev's 85.0 headline was produced with the answer key's annotation fields in the prompt
 - [All comparisons](${a("/compare")})
+
+## How PiyAPI works
+
+- Storing a memory needs no LLM call by default: PiyAPI keeps what the user said, with its date, in that user's own namespace
+- At question time it searches by meaning and by keyword and assembles the few thousand tokens the answer needs, dated and in order, within a token budget (4.1k tokens per LongMemEval read)
+- \`ask\` answers with a receipt of the memories it used, and declines when the evidence is missing (29 of 30 unanswerable LongMemEval questions)
+- Context assembly takes 70 ms at the median and 190 ms at the 99th percentile, measured on the server
+- LongMemEval-S is the benchmark's standard 500-question setting, the one mem0, Mastra, Supermemory and Zep report
 
 ## Product
 

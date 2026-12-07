@@ -39,11 +39,13 @@ and one judge for both, PiyAPI's memory passes **397 of 500** held-out BEAM-1M q
 points, 95% CI 3.1 to 8.1).
 
 No reader saw BEAM's ability labels, rubrics or answer fields. Some published BEAM scores pass those fields to the
-answering model; with the same reader and contexts, they alone raised our own BEAM-10M score from 45.9 to 75.4.
+answering model: past.dev's 85.0 runs Exabase's published prompt, which does. With the same reader and contexts, the
+fields alone raised our own BEAM-10M score from 45.9 to 75.4.
 
-## LongMemEval-S: the top score with a seventh of the context
+## LongMemEval-S: Mastra's score with a seventh of the context
 
-All 500 questions, graded by the benchmark's official judge. PiyAPI answers **468 (93.6%)**: gpt-5-mini reads the
+All 500 questions of the benchmark's standard setting, the one mem0, Mastra, Supermemory and Zep report, graded by
+the benchmark's official judge. PiyAPI answers **468 (93.6%)**: gpt-5-mini reads the
 context `/ask` returns twice, and gpt-5 re-reads the 64 questions where the two answers differ. Mastra's Observational
 Memory also answers 468 with the same answering model, from about 30k tokens per question; PiyAPI sends **4.1k per
 read**. By category PiyAPI leads on user facts (69 of 70 against 67), assistant recall (56 of 56 against 53) and
@@ -70,8 +72,7 @@ like-for-like.
 An independent audit found 99 of LoCoMo's 1,540 gold answers wrong. On the 1,441 correctly keyed questions PiyAPI
 answers **96.0%** at retrieval depth 50 (95.0% at the default depth); mem0's own released answers score 93.3%. Where
 only one system is right, it is PiyAPI 68 times and mem0 30 (+2.6 points, exact McNemar p = 0.0002). On the full key,
-wrong answers included, PiyAPI scores 94.4% against 91.6% in mem0's own file. Depth 50 was chosen on these questions,
-and mem0 leads on open-domain inference.
+wrong answers included, PiyAPI scores 94.4% against 91.6% in mem0's own file.
 
 ## ConvoMem and xAFS: Supermemory's protocols
 

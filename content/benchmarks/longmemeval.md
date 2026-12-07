@@ -1,8 +1,9 @@
 # PiyAPI on LongMemEval-S: 468 of 500, 99.4% recall@10, 4.1k tokens per read
 
 LongMemEval (Wu et al., ICLR 2025) asks 500 questions about facts, preferences, updates and dates spread across chat
-histories of about 104k tokens each. Graded by the benchmark's official judge, PiyAPI answers **468 of 500 (93.6%)**:
-the same score as Mastra's Observational Memory, from 4.1k tokens of context per read instead of about 30k.
+histories of about 104k tokens each. LongMemEval-S is the benchmark's standard setting: all 500 questions, the setting
+mem0, Mastra, Supermemory and Zep report. Graded by the benchmark's official judge, PiyAPI answers **468 of 500
+(93.6%)**: the same score as Mastra's Observational Memory, from 4.1k tokens of context per read instead of about 30k.
 
 | Measure | PiyAPI |
 |---|---|

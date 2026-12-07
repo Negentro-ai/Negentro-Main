@@ -5,6 +5,7 @@
 ## Getting Started
 - [PiyAPI docs: the memory layer for AI agents](https://docs.negentro.tech/index.md): PiyAPI by Negentro is the memory layer for AI agents: it remembers every user across sessions and sends your model only what each answer needs. Store, search and recall context via SDK, REST API or MCP.
 - [Quickstart](https://docs.negentro.tech/quickstart.md): Give your AI agent long-term memory in five minutes with @piyapi/sdk or piyapi-memory.
+- [Pricing](https://docs.negentro.tech/pricing.md): Explore free, Build $19 a month, Scale $99 a month, Enterprise custom; memories, retrievals and projects per plan.
 - [Benchmarks](https://docs.negentro.tech/benchmarks.md): 84.1% on BEAM-1M (mem0 70.1%), 80.5% on BEAM-10M (mem0 50.5%), 93.6% on LongMemEval-S at 4.1k tokens per read (Mastra 93.6% at ~30k), 99.4% recall@10, 96.0% on LoCoMo's correctly keyed questions (mem0 93.3%), and 97% fewer tokens than the full history, each under the competitor's own protocol.
 
 ## Core Platform & Architecture

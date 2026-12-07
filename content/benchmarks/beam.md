@@ -17,15 +17,16 @@ PiyAPI is ahead of mem0 in 29 of 35 one-million-token conversations and in all 1
 ## Ahead at ten million tokens, without answer hints
 
 Several published BEAM scores pass the answer key's annotation fields (the ability tested, rubric items, dates) to the
-answering model. Without them, PiyAPI's BEAM-10M mean score is **68.9**: above Exabase M-1 (68.0) and Hindsight
-(64.1), both produced with those fields, and above Mastra's Observational Memory (66.4, with Claude Opus 5.5
-answering).
+answering model: past.dev's 85.0 runs Exabase's published prompt, which does, and so do Exabase M-1 (68.0) and
+Hindsight (64.1). With the same reader and contexts, those fields alone raised our own BEAM-10M score from 45.9 to
+75.4. Without them, PiyAPI's BEAM-10M mean score is **68.9**: above Exabase and Hindsight with their fields, and above
+Mastra's Observational Memory (66.4, with Claude Opus 5.5 answering).
 
 ## The memory, not the model
 
 With one answering model (Claude Haiku 5.5), one prompt and one judge for both, PiyAPI's memory passes **397 of 500**
 BEAM-1M questions against **359** for the retrieval past.dev published, the retrieval behind the benchmark's top
-published score. The lead is largest where many facts must be assembled: event ordering and summaries, 65 of 100
+published score ([PiyAPI vs past.dev](/compare/past-dev)). The lead is largest where many facts must be assembled: event ordering and summaries, 65 of 100
 against 38 at the same context size.
 
 ## By ability, BEAM-1M
