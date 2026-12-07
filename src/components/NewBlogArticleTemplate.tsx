@@ -108,6 +108,11 @@ export default function NewBlogArticleTemplate({
 		setTimeout(() => setHasCopiedCode(false), 2000)
 	}
 
+	// Share the article's canonical address, not whatever host or query string the reader arrived on.
+	const shareUrl = `https://www.negentro.tech/blog/${data.slug || data.id || ""}`
+	const shareOnLinkedIn = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`
+	const shareOnX = `https://x.com/intent/post?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(data.title || "")}`
+
 	const copyLink = async () => {
 		await navigator.clipboard?.writeText(window.location.href)
 		setHasCopiedLink(true)
@@ -478,14 +483,18 @@ export default function NewBlogArticleTemplate({
 				<aside className="hidden w-[80px] shrink-0 lg:block">
 					<div className="sticky top-32 flex flex-col items-center gap-8 text-[#a9a5ba]">
 						<a
-							href="#"
+							href={shareOnLinkedIn}
+							target="_blank"
+							rel="noopener noreferrer"
 							aria-label="Share on LinkedIn"
 							className="transition-colors hover:text-[#765dfb]"
 						>
 							<Linkedin className="h-5 w-5" />
 						</a>
 						<a
-							href="#"
+							href={shareOnX}
+							target="_blank"
+							rel="noopener noreferrer"
 							aria-label="Share on X"
 							className="transition-colors hover:text-[#765dfb]"
 						>
@@ -514,10 +523,22 @@ export default function NewBlogArticleTemplate({
 						Share this article
 					</p>
 					<div className="flex gap-8 mt-2 text-[#a9a5ba]">
-						<a href="#" className="transition-colors hover:text-[#765dfb]">
+						<a
+							href={shareOnLinkedIn}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Share on LinkedIn"
+							className="transition-colors hover:text-[#765dfb]"
+						>
 							<Linkedin className="h-5 w-5" />
 						</a>
-						<a href="#" className="transition-colors hover:text-[#765dfb]">
+						<a
+							href={shareOnX}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Share on X"
+							className="transition-colors hover:text-[#765dfb]"
+						>
 							<Twitter className="h-5 w-5" />
 						</a>
 						<button

@@ -12,7 +12,12 @@
  */
 import fs from "node:fs"
 import path from "node:path"
-import type { Plugin, ResolvedConfig } from "vite"
+import { type Plugin, type ResolvedConfig, loadEnv } from "vite"
+import {
+	articleRoutes,
+	fetchPublishedArticles,
+	industryRoutes,
+} from "./dataPages"
 import {
 	APP_PAGES,
 	CONTENT_DATE,
@@ -245,39 +250,47 @@ function closingDivEnd(html: string, start: number): number {
 }
 
 function render(shell: string, route: Route): string {
+	// Function replacers: with a replacement string, the "$19" in "Build $19 a month" was read as capture group 1
+	// followed by "9", which pasted the tag's own opening into /pricing's description (live until 7 Dec 2026).
 	let html = shell
 		.replace(
 			/<title>[^<]*<\/title>/,
-			`<title>${escapeHtml(route.title)}</title>`,
+			() => `<title>${escapeHtml(route.title)}</title>`,
 		)
 		.replace(
 			/(<meta\s+name="description"\s+content=")[^"]*(")/,
-			`$1${attr(route.description)}$2`,
+			(_m, a, b) => `${a}${attr(route.description)}${b}`,
 		)
 		.replace(
 			/(<meta property="og:description" content=")[^"]*(")/,
-			`$1${attr(route.description)}$2`,
+			(_m, a, b) => `${a}${attr(route.description)}${b}`,
 		)
 		.replace(
 			/(<meta name="twitter:description" content=")[^"]*(")/,
-			`$1${attr(route.description)}$2`,
+			(_m, a, b) => `${a}${attr(route.description)}${b}`,
 		)
 		.replace(
 			/(<meta property="og:title" content=")[^"]*(")/,
-			`$1${attr(route.title)}$2`,
+			(_m, a, b) => `${a}${attr(route.title)}${b}`,
 		)
 		.replace(
 			/(<meta name="twitter:title" content=")[^"]*(")/,
-			`$1${attr(route.title)}$2`,
+			(_m, a, b) => `${a}${attr(route.title)}${b}`,
 		)
-		.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${route.url}$2`)
-		.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${route.url}$2`)
+		.replace(
+			/(<link rel="canonical" href=")[^"]*(")/,
+			(_m, a, b) => `${a}${route.url}${b}`,
+		)
+		.replace(
+			/(<meta property="og:url" content=")[^"]*(")/,
+			(_m, a, b) => `${a}${route.url}${b}`,
+		)
 	const ld = route.jsonLd
 		.map(
 			(o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`,
 		)
 		.join("\n")
-	html = html.replace("</head>", `${ld}\n</head>`)
+	html = html.replace("</head>", () => `${ld}\n</head>`)
 	const rootStart = html.indexOf('<div id="root">')
 	if (rootStart < 0)
 		throw new Error("staticPages: no #root in the built index.html")
@@ -294,7 +307,7 @@ export function staticPages(): Plugin {
 		configResolved(resolved) {
 			config = resolved
 		},
-		closeBundle() {
+		async closeBundle() {
 			const outDir = path.resolve(config.root, config.build.outDir)
 			const shellPath = path.join(outDir, "index.html")
 			const shell = fs.readFileSync(shellPath, "utf8")
@@ -334,21 +347,33 @@ export function staticPages(): Plugin {
 					.replace(/\]\(\//g, `](${SITE}/`)
 					.replace(/\]\(public\//g, `](${SITE}/`),
 			)
+			// Industry pages and CMS articles (dataPages.ts), in the app shell like the routes above.
+			const env = { ...loadEnv(config.mode, config.root, ""), ...process.env }
+			const articles = await fetchPublishedArticles(env)
+			const dataRoutes = [
+				...industryRoutes(CONTENT_DATE),
+				...(articles ? articleRoutes(articles) : []),
+			]
+			for (const route of dataRoutes) write(route.file, render(shell, route))
 			const pages = [
 				...all.map((r) => ({
 					loc: r.url,
 					priority: r.url === `${SITE}/` ? "1.0" : "0.8",
+					lastmod: CONTENT_DATE,
 				})),
 				...STANDALONE_PAGES.map((p) => ({
 					loc: `${SITE}${p.url}`,
 					priority: "0.9",
+					lastmod: CONTENT_DATE,
 				})),
-				{ loc: `${SITE}${REPORT_PDF}`, priority: "0.7" },
+				...dataRoutes.map((r) => ({
+					loc: r.url,
+					priority: "0.6",
+					lastmod: r.lastmod,
+				})),
+				{ loc: `${SITE}${REPORT_PDF}`, priority: "0.7", lastmod: CONTENT_DATE },
 			]
-			write(
-				"sitemap.xml",
-				sitemapXml(pages.map((p) => ({ ...p, lastmod: CONTENT_DATE }))),
-			)
+			write("sitemap.xml", sitemapXml(pages))
 		},
 	}
 }

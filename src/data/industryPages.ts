@@ -247,9 +247,9 @@ export const industryPages: IndustryPageData[] = [
 			"Build learning systems that remember context, retrieve knowledge and personalise every interaction.",
 	},
 
-	// 2. E-commerce & Retail (publishing)
+	// 2. E-commerce & Retail (ecommerce)
 	{
-		slug: "publishing",
+		slug: "ecommerce",
 		name: "E-commerce & Retail",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for commerce systems.",
@@ -586,7 +586,7 @@ export const industryPages: IndustryPageData[] = [
 
 	// 4. HR & Recruiting
 	{
-		slug: "recruiting",
+		slug: "hr",
 		name: "HR & Recruiting",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for recruiting teams.",
@@ -756,7 +756,7 @@ export const industryPages: IndustryPageData[] = [
 
 	// 5. Finance & Accounting
 	{
-		slug: "accounting",
+		slug: "finance-and-accounting",
 		name: "Finance & Accounting",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for accounting workflows.",
@@ -1088,9 +1088,9 @@ export const industryPages: IndustryPageData[] = [
 			"Build advisory copilots that preserve engagement context, search global firm knowledge and impress clients every session.",
 	},
 
-	// 7. Legal & Compliance (ai-startups)
+	// 7. Legal & Compliance (legal)
 	{
-		slug: "ai-startups",
+		slug: "legal",
 		name: "Legal & Compliance",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for legal & compliance.",
@@ -1254,7 +1254,7 @@ export const industryPages: IndustryPageData[] = [
 
 	// 8. SaaS & Dev Tools
 	{
-		slug: "dev-tools",
+		slug: "saas",
 		name: "SaaS & Dev Tools",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for developer tools.",
@@ -1583,9 +1583,9 @@ export const industryPages: IndustryPageData[] = [
 			"Build clinical copilots that preserve patient context, retrieve medical guidelines and support clinical excellence.",
 	},
 
-	// 10. Customer Support (fintech)
+	// 10. Customer Support (support)
 	{
-		slug: "fintech",
+		slug: "support",
 		name: "Customer Support",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for customer support.",

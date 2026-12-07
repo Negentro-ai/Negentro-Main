@@ -59,6 +59,13 @@ export function IndustryPage({
 				) {
 					try {
 						const parsed = JSON.parse(data.content.blocks[0].content)
+						// The CMS records seeded on 7-8 Oct 2026 use the first page format (capabilities, flowSteps,
+						// memoryDescription) and still carry claims the site no longer makes (HIPAA compliance,
+						// "deterministic" recall). Where src/data/industryPages.ts has the page, a CMS record replaces it
+						// only once it has been saved in the current format (the CMS editor writes sessionSteps).
+						const currentFormat =
+							parsed.templateVersion === "v2" || Array.isArray(parsed.sessionSteps)
+						if (defaultIndustry && !currentFormat) return
 						setIndustry({
 							...(defaultIndustry || ({} as IndustryPageData)),
 							slug: data.slug,

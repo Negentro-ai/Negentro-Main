@@ -14,6 +14,7 @@
  */
 import fs from "node:fs"
 import path from "node:path"
+import { industryPages } from "../src/data/industryPages"
 
 export const SITE = "https://www.negentro.tech"
 export const REPORT_PDF = "/reports/piyapi-benchmark-results-2026-11.pdf"
@@ -474,6 +475,10 @@ ${IDENTITY}
 - [Sign up](${SIGNUP})
 - Packages: npm @piyapi/sdk, @piyapi/mcp-server, @piyapi/ai-sdk; PyPI piyapi-memory, piyapi-langchain, piyapi-langgraph, piyapi-llamaindex; MCP registry io.github.Negentro-ai/piyapi
 - [Client libraries, MIT](${SDK_REPO})
+
+## Use cases by industry
+
+${industryPages.map((p) => `- [PiyAPI for ${p.name}](${a(`/industries/${p.slug}`)}): ${p.heroDescription}`).join("\n")}
 
 ## Company
 

@@ -7,6 +7,7 @@ import {
 	type BlogArticle,
 	type BlogCategory,
 } from "@/data/blogArticles"
+import { articleHasBody } from "@/lib/cmsArticles"
 import { submitWaitlistEmail } from "@/lib/supabase"
 
 type NewsletterStatus =
@@ -132,21 +133,24 @@ export const BlogPage = ({
 				.eq("status", "Published")
 				.order("created_at", { ascending: false })
 			if (!error && data && data.length > 0) {
-				const mapped: BlogArticle[] = data.map((d: any) => ({
-					id: d.slug,
-					title: d.title,
-					category: d.category as Exclude<BlogCategory, "All">,
-					description: d.summary || "",
-					image:
-						d.image ||
-						"https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&q=80",
-					date: new Intl.DateTimeFormat("en", {
-						month: "short",
-						day: "numeric",
-						year: "numeric",
-					}).format(new Date(d.created_at)),
-					readTime: "5 min read",
-				}))
+				// Only articles with a body are listed (see lib/cmsArticles.ts).
+				const mapped: BlogArticle[] = data
+					.filter(articleHasBody)
+					.map((d: any) => ({
+						id: d.slug,
+						title: d.title,
+						category: d.category as Exclude<BlogCategory, "All">,
+						description: d.summary || "",
+						image:
+							d.image ||
+							"https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&q=80",
+						date: new Intl.DateTimeFormat("en", {
+							month: "short",
+							day: "numeric",
+							year: "numeric",
+						}).format(new Date(d.created_at)),
+						readTime: "5 min read",
+					}))
 				if (mapped.length >= 2) {
 					setTopArticles(mapped.slice(0, 2))
 					setArticles(mapped.slice(2))

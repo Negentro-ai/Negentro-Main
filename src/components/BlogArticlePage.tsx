@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { AlertCircle } from "lucide-react"
+import { articleHasBody } from "@/lib/cmsArticles"
 import { getSupabase } from "@/lib/supabase"
 import { featuredArticles, latestInsights, BlogArticle } from "@/data/blogArticles"
 import NewBlogArticleTemplate, {
@@ -82,25 +83,11 @@ export const BlogArticlePage = ({
 		}
 	}
 
-	const [article, setArticle] = useState<BlogArticleTemplateData | null>(() => {
-		if (previewArticle) {
-			return buildArticleData(previewArticle)
-		}
-		if (defaultArticle) {
-			return {
-				id: defaultArticle.id,
-				slug: defaultArticle.id,
-				title: defaultArticle.title,
-				summary: defaultArticle.description,
-				category: defaultArticle.category,
-				author: "Negentro Team",
-				date: defaultArticle.date,
-				readTime: defaultArticle.readTime,
-				image: defaultArticle.image,
-			}
-		}
-		return null
-	})
+	// An article is shown only with a body from the CMS (lib/cmsArticles.ts). The static list in data/blogArticles.ts
+	// has titles only, so it no longer stands in for a missing body.
+	const [article, setArticle] = useState<BlogArticleTemplateData | null>(() =>
+		previewArticle ? buildArticleData(previewArticle) : null,
+	)
 
 	const [loading, setLoading] = useState<boolean>(!previewArticle && !article)
 
@@ -135,20 +122,8 @@ export const BlogArticlePage = ({
 					console.error("Error fetching article from CMS:", error)
 				}
 
-				if (data) {
+				if (data && articleHasBody(data)) {
 					setArticle(buildArticleData(data))
-				} else if (defaultArticle) {
-					setArticle({
-						id: defaultArticle.id,
-						slug: defaultArticle.id,
-						title: defaultArticle.title,
-						summary: defaultArticle.description,
-						category: defaultArticle.category,
-						author: "Negentro Team",
-						date: defaultArticle.date,
-						readTime: defaultArticle.readTime,
-						image: defaultArticle.image,
-					})
 				}
 			} catch (err) {
 				console.error("Error fetching CMS article data:", err)

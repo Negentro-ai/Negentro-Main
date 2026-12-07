@@ -1,6 +1,12 @@
 {
 	"redirects": [
-		{ "source": "/benchmarks", "destination": "/research", "permanent": true }
+		{ "source": "/benchmarks", "destination": "/research", "permanent": true },
+		{ "source": "/industries/publishing", "destination": "/industries/ecommerce", "permanent": true },
+		{ "source": "/industries/recruiting", "destination": "/industries/hr", "permanent": true },
+		{ "source": "/industries/accounting", "destination": "/industries/finance-and-accounting", "permanent": true },
+		{ "source": "/industries/ai-startups", "destination": "/industries/legal", "permanent": true },
+		{ "source": "/industries/dev-tools", "destination": "/industries/saas", "permanent": true },
+		{ "source": "/industries/fintech", "destination": "/industries/support", "permanent": true }
 	],
 	"rewrites": [
 		{ "source": "/research", "destination": "/research/index.html" },
@@ -11,7 +17,7 @@
 		{ "source": "/compare", "destination": "/compare/index.html" },
 		{ "source": "/compare/:slug", "destination": "/compare/:slug/index.html" },
 		{ "source": "/benchmarks/:slug", "destination": "/benchmarks/:slug/index.html" },
-		{ "source": "/industries/:slug(education|publishing|media|recruiting|accounting|consulting|ai-startups|dev-tools|healthcare|fintech)", "destination": "/index.html" },
-		{ "source": "/blog/:slug(building-ai-systems-that-remember|persistent-context-reliable-ai|designing-memory-stateful-agents|retrieval-when-context-persists|reliable-knowledge-layers|rag-pipelines-persistent-context|agent-memory-needs-structure|multi-tenant-memory-production-ai|context-windows-are-not-memory|engineering-ai-systems-learn-across-sessions|crushing-longmemeval|unified-score-engine|basic-rag-to-persistent|multi-tenant-memory|context-windows-not-memory|deterministic-conflict-resolution|ai-memory-moment|ai-systems-learn-across-sessions)", "destination": "/index.html" }
+		{ "source": "/industries/:slug", "destination": "/industries/:slug/index.html" },
+		{ "source": "/blog/:slug", "destination": "/blog/:slug/index.html" }
 	]
 }
