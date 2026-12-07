@@ -12,6 +12,6 @@
 		{ "source": "/compare/:slug", "destination": "/compare/:slug/index.html" },
 		{ "source": "/benchmarks/:slug", "destination": "/benchmarks/:slug/index.html" },
 		{ "source": "/industries/:slug(education|publishing|media|recruiting|accounting|consulting|ai-startups|dev-tools|healthcare|fintech)", "destination": "/index.html" },
-		{ "source": "/blog/:slug(building-ai-systems-that-remember|persistent-context-reliable-ai|designing-memory-stateful-agents|retrieval-when-context-persists|reliable-knowledge-layers|rag-pipelines-persistent-context|agent-memory-needs-structure|multi-tenant-memory-production-ai|context-windows-are-not-memory|engineering-ai-systems-learn-across-sessions)", "destination": "/index.html" }
+		{ "source": "/blog/:slug(building-ai-systems-that-remember|persistent-context-reliable-ai|designing-memory-stateful-agents|retrieval-when-context-persists|reliable-knowledge-layers|rag-pipelines-persistent-context|agent-memory-needs-structure|multi-tenant-memory-production-ai|context-windows-are-not-memory|engineering-ai-systems-learn-across-sessions|crushing-longmemeval|unified-score-engine|basic-rag-to-persistent|multi-tenant-memory|context-windows-not-memory|deterministic-conflict-resolution|ai-memory-moment|ai-systems-learn-across-sessions)", "destination": "/index.html" }
 	]
 }
