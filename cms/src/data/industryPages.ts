@@ -247,9 +247,9 @@ export const industryPages: IndustryPageData[] = [
 			"Build learning systems that remember context, retrieve knowledge and personalise every interaction.",
 	},
 
-	// 2. E-commerce & Retail (publishing)
+	// 2. E-commerce & Retail (ecommerce)
 	{
-		slug: "publishing",
+		slug: "ecommerce",
 		name: "E-commerce & Retail",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for commerce systems.",
@@ -350,12 +350,12 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Catalogs you can actually search",
 				description:
-					"Query millions of variants, attributes and compatibility charts by natural semantic intent.",
+					"Search variants, attributes and compatibility charts by what the shopper means, not only the words they type.",
 			},
 			{
-				title: "Real-time inventory grounding",
+				title: "Policies at hand, stock from your systems",
 				description:
-					"Retrieve live stock levels, delivery estimates and regional availability right inside the conversation.",
+					"Shipping rules, return policies and regional notes are retrieved with the conversation; live stock and prices come from your own systems.",
 			},
 		],
 		architecture: {
@@ -372,7 +372,7 @@ export const industryPages: IndustryPageData[] = [
 				{ title: "Extract", text: "Transform browsing signals into taste profiles" },
 				{ title: "Search", text: "Retrieve relevant SKUs and specs" },
 				{ title: "Knowledge", text: "Catalogs, policies and reviews" },
-				{ title: "Retrieval system", text: "Vector retrieval and real-time stock sync" },
+				{ title: "Retrieval system", text: "Search by meaning and by keyword" },
 			],
 			loop: ["Browsing", "Context", "Memory", "Next purchase"],
 		},
@@ -389,14 +389,14 @@ export const industryPages: IndustryPageData[] = [
 					"Every shopper's memory is isolated by authenticated user scope. One customer never sees signals or history from another.",
 			},
 			{
-				question: "Can PiyAPI index millions of dynamic SKUs?",
+				question: "Can PiyAPI search our product catalog?",
 				answer:
-					"Yes. PiyAPI connects to catalog databases, indexing product attributes and specifications so copilots can search by meaning.",
+					"Yes. Send product attributes and specifications through the REST API or the SDKs (batch writes take many at once), and copilots search them by meaning and by keyword. PiyAPI has no built-in catalog connector.",
 			},
 			{
 				question: "Does memory update as the customer buys products?",
 				answer:
-					"Yes. Real-time webhooks record completed purchases, returns, and reviews into the customer's persistent profile.",
+					"Yes. Your app writes completed purchases, returns and reviews to the customer's memory through the API as they happen, and the next session retrieves them.",
 			},
 			{
 				question: "Can product catalogs stay separate from private buyer data?",
@@ -520,7 +520,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Multimodal audio and video search",
 				description:
-					"Automatic transcription and embedding align spoken words and scene summaries with semantic query search.",
+					"Uploaded audio and video become time-coded transcript windows, so a search by meaning lands on the moment something was said.",
 			},
 			{
 				title: "Production knowledge that answers back",
@@ -542,7 +542,7 @@ export const industryPages: IndustryPageData[] = [
 				{ title: "Extract", text: "Transcribe audio and log key timestamp markers" },
 				{ title: "Search", text: "Retrieve scenes by semantic query" },
 				{ title: "Knowledge", text: "Scripts, archives and creator catalogs" },
-				{ title: "Retrieval system", text: "Multimodal embeddings and vector retrieval" },
+				{ title: "Retrieval system", text: "Transcripts and image text searched by meaning" },
 			],
 			loop: ["Playback", "Context", "Memory", "Next recommendation"],
 		},
@@ -556,27 +556,27 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "Can multiple family profiles keep separate watch memory?",
 				answer:
-					"Yes. Memory is scoped by individual profile tokens, ensuring each family member has completely isolated recommendations.",
+					"Yes. Give each profile its own user or namespace, and its memories are retrieved only for that profile.",
 			},
 			{
 				question: "Can we search raw unedited footage during production?",
 				answer:
-					"Yes. Production crews upload unedited rushes, and PiyAPI generates searchable metadata and transcripts accessible to editors.",
+					"Yes. Upload the recordings through the media API, and editors search the transcripts by meaning and jump to the time code.",
 			},
 			{
 				question: "Does audience memory adjust when tastes change?",
 				answer:
-					"Yes. As viewers explore new genres, older weights decay gracefully in favor of recent engagement patterns.",
+					"Yes. Every memory is dated, and newer preferences are placed ahead of the ones they replace, so the copilot follows the change.",
 			},
 			{
 				question: "Is audio and video data stored securely?",
 				answer:
-					"All media assets and vectors are encrypted at rest and in transit, with full access controls.",
+					"Media and memories are encrypted in transit, each account is kept apart by row-level security, and API keys can be limited to read or write and to one namespace.",
 			},
 			{
 				question: "What formats can PiyAPI process?",
 				answer:
-					"PiyAPI supports standard video (MP4, WebM), audio (MP3, WAV, AAC), and text transcript formats (SRT, VTT, JSON).",
+					"Audio and video files, images, and transcripts you already have, sent as timed segments. Documents (PDF, Word, slides, spreadsheets) go through the documents API.",
 			},
 		],
 		finalCtaTitle: "Give your media platform a memory that never forgets a story.",
@@ -586,7 +586,7 @@ export const industryPages: IndustryPageData[] = [
 
 	// 4. HR & Recruiting
 	{
-		slug: "recruiting",
+		slug: "hr",
 		name: "HR & Recruiting",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for recruiting teams.",
@@ -690,12 +690,12 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Talent databases you can actually query",
 				description:
-					"Search 50,000 past applicants with natural questions like 'Who built distributed storage systems in Rust?'.",
+					"Search past applicants with natural questions like 'Who built distributed storage systems in Rust?'.",
 			},
 			{
 				title: "Job requirement grounding",
 				description:
-					"Copilots compare resumes directly against engineering rubrics to ensure bias-free evaluations.",
+					"Copilots compare resumes against your rubric, so every candidate is measured on the same criteria.",
 			},
 		],
 		architecture: {
@@ -712,7 +712,7 @@ export const industryPages: IndustryPageData[] = [
 				{ title: "Extract", text: "Parse resumes and interview feedback into signals" },
 				{ title: "Search", text: "Semantic candidate-to-role matching" },
 				{ title: "Knowledge", text: "Job descriptions and company compensation bands" },
-				{ title: "Retrieval system", text: "Vector retrieval and structured scorecard scoring" },
+				{ title: "Retrieval system", text: "Search by meaning and by keyword" },
 			],
 			loop: ["Screening", "Interview", "Evaluation", "Offer closing"],
 		},
@@ -726,12 +726,12 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "Is candidate information kept confidential?",
 				answer:
-					"Yes. All candidate profiles are isolated by secure tenant boundaries, with role-based access control protecting compensation and personal details.",
+					"Yes. Each account is kept apart by row-level security, and API keys can be limited to read or write and to one namespace, so compensation notes can live where only the right tools reach them.",
 			},
 			{
 				question: "Can PiyAPI connect to ATS platforms like Greenhouse or Lever?",
 				answer:
-					"Yes. PiyAPI ingests candidate data, scorecards, and resumes via webhooks and REST APIs from all major ATS platforms.",
+					"Not with a built-in connector. Your integration sends candidate data, scorecards and resumes from the ATS through the REST API or the SDKs; resumes can go through the documents API as PDF or Word files.",
 			},
 			{
 				question: "Does memory persist across different hiring cycles?",
@@ -746,7 +746,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "Does PiyAPI enforce compliance with hiring guidelines?",
 				answer:
-					"PiyAPI helps enforce structured interview scorecards, reducing bias by evaluating candidates against objective rubric context.",
+					"PiyAPI keeps the rubric and every scorecard in memory, so your copilot can hold each interview to the same criteria. The hiring process and its rules stay yours.",
 			},
 		],
 		finalCtaTitle: "Give your hiring teams a copilot that remembers every great candidate.",
@@ -756,7 +756,7 @@ export const industryPages: IndustryPageData[] = [
 
 	// 5. Finance & Accounting
 	{
-		slug: "accounting",
+		slug: "finance-and-accounting",
 		name: "Finance & Accounting",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for accounting workflows.",
@@ -817,7 +817,7 @@ export const industryPages: IndustryPageData[] = [
 		whyHeading: "Financial precision demands institutional memory.",
 		whyParagraphs: [
 			"Accounting teams lose days of productivity every audit season tracking down why a specific transaction was booked a certain way twelve months ago. When context is lost, compliance risks escalate.",
-			"PiyAPI gives CPAs and enterprise finance teams persistent context that bridges ERPs, spreadsheets, and invoices into an immutable, searchable memory layer.",
+			"PiyAPI gives CPAs and finance teams persistent context: decisions, spreadsheets and invoices in one dated, searchable memory layer.",
 		],
 		blocksHeading: "Four building blocks, one memory layer.",
 		blocks: [
@@ -852,7 +852,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Strict client and entity isolation",
 				description:
-					"Each client's financial statements, bank accounts and tax documents are isolated by dedicated encryption keys.",
+					"Each client's statements and tax documents can sit in their own namespace, and row-level security keeps every account apart.",
 			},
 			{
 				title: "Ledgers and receipts you can search by meaning",
@@ -860,9 +860,9 @@ export const industryPages: IndustryPageData[] = [
 					"Find the $4,200 wire transfer from Munich by asking 'Show the German consulting invoice from May'.",
 			},
 			{
-				title: "Continuous audit grounding",
+				title: "Answers you can trace",
 				description:
-					"Every AI-generated journal entry links directly to its source document for immediate audit verification.",
+					"Every answer comes with a receipt of the memories it used, so each figure can be traced back to its source.",
 			},
 		],
 		architecture: {
@@ -879,7 +879,7 @@ export const industryPages: IndustryPageData[] = [
 				{ title: "Extract", text: "Parse receipts, invoices and statements into structured signals" },
 				{ title: "Search", text: "Retrieve historical transactions by vendor or intent" },
 				{ title: "Knowledge", text: "ASC/IFRS rules and company accounting policies" },
-				{ title: "Retrieval system", text: "Grounded ledger retrieval and audit trail verification" },
+				{ title: "Retrieval system", text: "Search by meaning and keyword, with a receipt per answer" },
 			],
 			loop: ["Ingestion", "Reconciliation", "Variance check", "Reporting"],
 		},
@@ -888,12 +888,12 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "How does PiyAPI ensure financial data confidentiality?",
 				answer:
-					"Financial memory is encrypted with tenant-specific keys, maintaining complete data isolation compliant with SOC2 and financial security standards.",
+					"Financial memory is encrypted in transit, and row-level security keeps each account's data apart. PiyAPI holds no SOC 2 report today.",
 			},
 			{
 				question: "Can PiyAPI search PDF invoices and scanned receipts?",
 				answer:
-					"Yes. OCR and document parsers extract text, line items, and totals into searchable embeddings.",
+					"Yes. The documents API extracts the text of PDFs and spreadsheets, and reads scanned PDFs and photos with OCR, so invoices and receipts can be searched by meaning.",
 			},
 			{
 				question: "Does memory help with recurring month-end reconciliations?",
@@ -903,12 +903,12 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "Can external auditors use the retrieval system?",
 				answer:
-					"Yes. Auditor read-only tokens can be granted to inspect the paper trail and source evidence for specific fiscal accounts.",
+					"Yes. Issue an API key with read scope limited to one namespace, for example one client's records, and auditors can search the evidence without changing it.",
 			},
 			{
 				question: "Does PiyAPI integrate with QuickBooks, NetSuite, and Xero?",
 				answer:
-					"Yes. Standard webhooks and connectors sync transaction data and charts of accounts automatically.",
+					"Not with built-in connectors. Your integration sends transactions and chart-of-accounts changes through the REST API or the SDKs.",
 			},
 			{
 				question: "Is PiyAPI a full ERP replacement?",
@@ -1019,7 +1019,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Strict client confidentiality barriers",
 				description:
-					"Client information barriers ensure proprietary data remains isolated by project code.",
+					"Each engagement can live in its own namespace, with API keys limited to it, so one client's material is not retrieved for another.",
 			},
 			{
 				title: "Firm archives searchable by meaning",
@@ -1029,7 +1029,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Evidence-backed recommendation grounding",
 				description:
-					"Every assertion in client deliverables links to verified interview quotes and verified data points.",
+					"Every answer comes with a receipt of the interview notes and data it used, so each claim in a deliverable can be checked.",
 			},
 		],
 		architecture: {
@@ -1046,7 +1046,7 @@ export const industryPages: IndustryPageData[] = [
 				{ title: "Extract", text: "Synthesize interview transcripts and slide decks" },
 				{ title: "Search", text: "Retrieve past case studies and industry benchmarks" },
 				{ title: "Knowledge", text: "Practice area methodologies and frameworks" },
-				{ title: "Retrieval system", text: "Multi-tenant vector search with strict client firewalls" },
+				{ title: "Retrieval system", text: "Search by meaning and keyword within each engagement" },
 			],
 			loop: ["Hypothesis", "Analysis", "Synthesis", "Steering readout"],
 		},
@@ -1055,12 +1055,12 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "How are conflicting client confidentiality agreements handled?",
 				answer:
-					"PiyAPI supports strict ethical walls. Engagements are cryptographically isolated; confidential client data is never accessible across practice teams.",
+					"Keep each engagement in its own namespace and give each team API keys limited to the namespaces it may read. Row-level security keeps every account apart; separation inside an account comes from those keys, not from separate encryption.",
 			},
 			{
 				question: "Can PiyAPI ingest PowerPoint decks and financial models?",
 				answer:
-					"Yes. PiyAPI extracts slide content, speaker notes, Excel model schemas, and PDFs into structured knowledge embeddings.",
+					"Yes. The documents API extracts the text of slide decks, spreadsheets, PDFs and Word files so they can be searched by meaning.",
 			},
 			{
 				question: "Does memory help during team turnover?",
@@ -1075,12 +1075,12 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "How fast is knowledge retrieval across large firm archives?",
 				answer:
-					"Semantic search returns precise citations and passages across millions of documents in sub-150 milliseconds.",
+					"On the server, assembling the context for an answer takes 70 ms at the median and 190 ms at the 99th percentile; the network between your servers and ours adds the rest.",
 			},
 			{
-				question: "Is PiyAPI hosted in enterprise private clouds?",
+				question: "Can PiyAPI run in our own cloud?",
 				answer:
-					"PiyAPI offers VPC deployment and on-premise integrations with AWS, Azure, and Google Cloud for enterprise compliance.",
+					"PiyAPI runs as a hosted service today. Deployment requirements are arranged individually on the Enterprise plan, so tell us what you need.",
 			},
 		],
 		finalCtaTitle: "Give your consulting practice an enduring intellectual edge.",
@@ -1088,9 +1088,9 @@ export const industryPages: IndustryPageData[] = [
 			"Build advisory copilots that preserve engagement context, search global firm knowledge and impress clients every session.",
 	},
 
-	// 7. Legal & Compliance (ai-startups)
+	// 7. Legal & Compliance (legal)
 	{
-		slug: "ai-startups",
+		slug: "legal",
 		name: "Legal & Compliance",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for legal & compliance.",
@@ -1148,7 +1148,7 @@ export const industryPages: IndustryPageData[] = [
 		whyHeading: "Precision legal work demands matter memory.",
 		whyParagraphs: [
 			"Attorneys spend countless non-billable hours hunting through older files to remember how a specific clause was negotiated or why a specific indemnification carve-out was accepted.",
-			"PiyAPI provides a reliable memory infrastructure where every matter retains its history, redlines, and client preferences, while firm-wide precedents remain searchable at lightning speed.",
+			"PiyAPI provides memory infrastructure where every matter keeps its history, redlines and client preferences, while firm-wide precedents stay searchable by meaning.",
 		],
 		blocksHeading: "Four building blocks, one memory layer.",
 		blocks: [
@@ -1183,7 +1183,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Strict attorney-client privilege isolation",
 				description:
-					"Client matters are isolated using multi-tenant encryption boundaries ensuring privilege is never compromised.",
+					"Each matter can live in its own namespace with API keys limited to it, and row-level security keeps every account apart.",
 			},
 			{
 				title: "Contracts you can query by legal meaning",
@@ -1191,9 +1191,9 @@ export const industryPages: IndustryPageData[] = [
 					"Ask 'Which supplier contracts allow termination for convenience without penalty?' and get cited clauses instantly.",
 			},
 			{
-				title: "Strict regulatory grounding",
+				title: "Answers that show their sources",
 				description:
-					"Copilots cite statutory authorities, case law, and internal compliance guidelines with zero hallucination.",
+					"Every answer comes with a receipt of the passages it used, and PiyAPI says so when the evidence is missing instead of guessing.",
 			},
 		],
 		architecture: {
@@ -1207,10 +1207,10 @@ export const industryPages: IndustryPageData[] = [
 				ops: "Store, retrieve, recall",
 			},
 			engine: [
-				{ title: "Extract", text: "Parse legal agreements and redlines into structured clause graphs" },
+				{ title: "Extract", text: "Extract the text of agreements and redlines" },
 				{ title: "Search", text: "Retrieve precedents and model language by legal concept" },
 				{ title: "Knowledge", text: "Statutes, regulations and institutional playbooks" },
-				{ title: "Retrieval system", text: "Deterministic clause comparison and vector search" },
+				{ title: "Retrieval system", text: "Search by meaning and by exact wording" },
 			],
 			loop: ["Drafting", "Redlining", "Risk check", "Execution"],
 		},
@@ -1219,17 +1219,17 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "How is attorney-client privilege protected?",
 				answer:
-					"Data is encrypted with matter-specific keys. Zero client data is ever used to train public foundation models.",
+					"Data is encrypted in transit and kept apart per account by row-level security. PiyAPI does not train models on your data, and answers are written by the model provider you choose, under that provider's terms.",
 			},
 			{
-				question: "Can PiyAPI detect subtle wording changes in clauses?",
+				question: "Can PiyAPI find clauses by exact wording?",
 				answer:
-					"Yes. PiyAPI combines semantic vector comparison with token-level diffing to highlight subtle shifts in legal obligations.",
+					"Yes. Search combines meaning with keyword matching, so a clause can be found by what it says or by its exact words. Comparing two drafts line by line stays with your diff tools.",
 			},
 			{
 				question: "Does the system link directly to original source contracts?",
 				answer:
-					"Every insight and recommendation includes clickable citations pointing to the exact section and paragraph in the source document.",
+					"Every answer comes with a receipt of the memories it used. Store each clause with its document and section, and the receipt points back to them.",
 			},
 			{
 				question: "Can we index our firm's entire historical deal database?",
@@ -1239,7 +1239,7 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "How does PiyAPI avoid model hallucinations in legal advice?",
 				answer:
-					"The copilot operates strictly in retrieval-grounded mode, restricting its answers to verified clauses and authoritative legal sources.",
+					"PiyAPI answers from the passages it retrieved, shows which ones, and declines when the evidence is missing (29 of 30 unanswerable LongMemEval questions). Review by counsel stays essential.",
 			},
 			{
 				question: "Does PiyAPI support custom legal playbooks?",
@@ -1254,7 +1254,7 @@ export const industryPages: IndustryPageData[] = [
 
 	// 8. SaaS & Dev Tools
 	{
-		slug: "dev-tools",
+		slug: "saas",
 		name: "SaaS & Dev Tools",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for developer tools.",
@@ -1315,7 +1315,7 @@ export const industryPages: IndustryPageData[] = [
 		whyHeading: "Production software engineering requires memory.",
 		whyParagraphs: [
 			"Standard LLM assistants produce generic code that ignores your team's architectural decisions, creates subtle security bugs, and forces developers to spend hours rewriting boilerplate.",
-			"PiyAPI gives developer tools persistent repository context, linking git history, schema migrations, and team coding standards into an autonomous memory layer.",
+			"PiyAPI gives developer tools persistent project context: decisions, schema migrations and team coding standards in one memory layer that every session can search.",
 		],
 		blocksHeading: "Four building blocks, one memory layer.",
 		blocks: [
@@ -1326,7 +1326,7 @@ export const industryPages: IndustryPageData[] = [
 			},
 			{
 				title: "Repository & AST search",
-				text: "Retrieve relevant helper functions and type definitions from million-line codebases.",
+				text: "Retrieve the helper functions, type definitions and notes your agents stored, by meaning or by exact text.",
 				icon: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
 			},
 			{
@@ -1350,17 +1350,17 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Repository and developer isolation",
 				description:
-					"Private code repositories and API credentials remain isolated behind tenant-level encryption.",
+					"Each account is kept apart by row-level security, and API keys can be limited to one namespace. Keep credentials out of memory: store where a secret lives, not the secret.",
 			},
 			{
-				title: "AST and symbols searchable by intent",
+				title: "Project knowledge searchable by intent",
 				description:
 					"Find how authentication middleware is applied without grepping through hundreds of files.",
 			},
 			{
 				title: "Framework documentation grounding",
 				description:
-					"Copilots generate code against the exact library versions pinned in your package manifest.",
+					"Store the library versions you pin and the docs for them, and copilots get them back with every relevant task.",
 			},
 		],
 		architecture: {
@@ -1374,44 +1374,44 @@ export const industryPages: IndustryPageData[] = [
 				ops: "Store, retrieve, recall",
 			},
 			engine: [
-				{ title: "Extract", text: "Parse symbols, imports, and conventions into an AST knowledge graph" },
+				{ title: "Extract", text: "Decisions, conventions and files your agents store" },
 				{ title: "Search", text: "Semantic and exact symbol retrieval across repositories" },
 				{ title: "Knowledge", text: "Library documentation, schemas, and PR discussions" },
-				{ title: "Retrieval system", text: "Hybrid BM25 and vector retrieval for code snippets" },
+				{ title: "Retrieval system", text: "Hybrid keyword and vector retrieval, plus grep over stored files" },
 			],
 			loop: ["Prompt", "Code retrieval", "Lint verification", "Commit"],
 		},
 		faqHeading: "Frequently asked about developer tool memory.",
 		faqs: [
 			{
-				question: "How does PiyAPI index massive code repositories?",
+				question: "How does PiyAPI search code and project notes?",
 				answer:
-					"PiyAPI parses the codebase into abstract syntax trees (ASTs), indexing symbols, functions, and file relationships for hybrid semantic search.",
+					"Agents store files, decisions and conventions in PiyAPI, which searches them by meaning, by keyword and with grep-style exact matching. It does not parse your repository into a syntax tree; your agent decides what is worth remembering.",
 			},
 			{
 				question: "Is our proprietary code used to train AI models?",
 				answer:
-					"Never. Your code and embeddings are strictly isolated and never shared or used to train any third-party models.",
+					"No. PiyAPI does not train models on your data, and each account is kept apart by row-level security. Answers are written by the model provider you choose, under that provider's terms.",
 			},
 			{
 				question: "Does the copilot understand private internal packages?",
 				answer:
-					"Yes. Private package repositories and internal APIs are ingested into the knowledge base alongside application code.",
+					"Yes, once you store their docs and usage notes. Copilots then retrieve them alongside the rest of the project's context.",
 			},
 			{
 				question: "Can memory survive branch switches?",
 				answer:
-					"Yes. Context is scoped to git commits and branches, allowing developers to switch tasks without corrupting assistant state.",
+					"Yes. Memory lives in PiyAPI, not in the editor session, so it carries across branches, sessions and machines. Tag memories with the branch or task when you want them kept apart.",
 			},
 			{
 				question: "Does PiyAPI work inside IDE extensions?",
 				answer:
-					"Yes. PiyAPI provides lightweight SDKs and REST APIs designed for VS Code, JetBrains, and CLI tool integrations.",
+					"Yes. The MCP server installs into Claude Code, Cursor, VS Code, Windsurf, Zed and other MCP clients with one command, and the TypeScript and Python SDKs work in any tool.",
 			},
 			{
-				question: "How does it handle breaking API changes across versions?",
+				question: "Does PiyAPI know which library versions we use?",
 				answer:
-					"PiyAPI checks your package.json / go.mod dependencies and grounds responses in documentation for that exact version.",
+					"Only what you store. PiyAPI does not read your manifests itself; store the versions you pin and notes on breaking changes, and the copilot retrieves them when they matter.",
 			},
 		],
 		finalCtaTitle: "Give your developer tools a codebase memory that never fades.",
@@ -1479,7 +1479,7 @@ export const industryPages: IndustryPageData[] = [
 		whyHeading: "Clinical care demands rigorous context continuity.",
 		whyParagraphs: [
 			"Medical mistakes and provider burnout frequently stem from fragmented EHR records where critical allergies, previous therapies, and patient histories are buried across disparate tabs.",
-			"PiyAPI provides a HIPAA-compliant memory layer that synthesizes diagnostic reports, clinical notes, and patient timelines into an intuitive context stream for healthcare providers.",
+			"PiyAPI provides a memory layer that brings diagnostic reports, clinical notes and patient timelines into one context stream for healthcare teams. It is not HIPAA compliant today, so use it with de-identified or synthetic data.",
 		],
 		blocksHeading: "Four building blocks, one memory layer.",
 		blocks: [
@@ -1512,9 +1512,9 @@ export const industryPages: IndustryPageData[] = [
 					"Previous consultations, lab trends and medication adjustments carry seamlessly into follow-up visits.",
 			},
 			{
-				title: "Strict patient data isolation and HIPAA compliance",
+				title: "Strict data isolation for every account",
 				description:
-					"Each patient's PHI is encrypted with unique keys meeting stringent healthcare privacy standards.",
+					"Row-level security keeps each account's memories apart, and everything is encrypted in transit.",
 			},
 			{
 				title: "Medical literature and protocols searchable by meaning",
@@ -1522,9 +1522,9 @@ export const industryPages: IndustryPageData[] = [
 					"Clinicians query complex clinical trial data and hospital formularies with natural clinical terms.",
 			},
 			{
-				title: "Diagnostic grounding with zero hallucination",
+				title: "Answers that show their sources",
 				description:
-					"All suggested insights cite specific lab results, clinician notes and medical guideline passages.",
+					"Every answer comes with a receipt of the notes and guideline passages it used, and PiyAPI says so when the evidence is missing.",
 			},
 		],
 		architecture: {
@@ -1541,7 +1541,7 @@ export const industryPages: IndustryPageData[] = [
 				{ title: "Extract", text: "Parse clinical notes, lab reports, and vitals into patient signals" },
 				{ title: "Search", text: "Semantic retrieval of institutional treatment guidelines" },
 				{ title: "Knowledge", text: "Approved medical protocols and drug interaction databases" },
-				{ title: "Retrieval system", text: "Deterministic clinical safety checks and vector search" },
+				{ title: "Retrieval system", text: "Search by meaning and keyword, with a receipt per answer" },
 			],
 			loop: ["Intake", "Vitals check", "Diagnosis", "Care plan"],
 		},
@@ -1550,27 +1550,27 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "Is PiyAPI HIPAA-compliant?",
 				answer:
-					"Yes. PiyAPI supports HIPAA-compliant deployments with Business Associate Agreements (BAAs), end-to-end PHI encryption, and audit logging.",
+					"Not yet. PiyAPI does not sign Business Associate Agreements today, so keep protected health information out of it and use de-identified or synthetic data. Every account is isolated by row-level security and encrypted in transit.",
 			},
 			{
 				question: "How does PiyAPI integrate with existing EHR systems?",
 				answer:
-					"PiyAPI connects via HL7 FHIR APIs and standard healthcare integration engines to sync encounter notes and patient records.",
+					"PiyAPI has no EHR connector. Your integration sends de-identified notes through the REST API or the SDKs.",
 			},
 			{
 				question: "Can the copilot flag drug contraindications?",
 				answer:
-					"Yes. By preserving allergy records and active medications in patient memory, the system alerts clinicians to potential drug-drug or drug-disease interactions.",
+					"PiyAPI keeps allergy records and active medications retrievable, so your copilot's checks see them. The interaction checks and the alerts are part of your application, not PiyAPI.",
 			},
 			{
 				question: "How is patient data isolated across clinics?",
 				answer:
-					"Multi-tenant cryptographic boundaries ensure each healthcare organization and patient record remains strictly segregated.",
+					"Each organization works in its own account, which row-level security in the database keeps apart from every other account; everything is encrypted in transit.",
 			},
 			{
 				question: "Can clinicians search scanned lab PDFs?",
 				answer:
-					"Yes. Medical-grade OCR parses laboratory panels, radiology summaries, and specialist letters into searchable context.",
+					"Yes. The documents API reads scanned PDFs with OCR (up to 20 pages per file) and makes the text searchable. Use de-identified documents.",
 			},
 			{
 				question: "Does the system replace clinical judgment?",
@@ -1583,9 +1583,9 @@ export const industryPages: IndustryPageData[] = [
 			"Build clinical copilots that preserve patient context, retrieve medical guidelines and support clinical excellence.",
 	},
 
-	// 10. Customer Support (fintech)
+	// 10. Customer Support (support)
 	{
-		slug: "fintech",
+		slug: "support",
 		name: "Customer Support",
 		templateVersion: "v2",
 		heroTitle: "AI infrastructure for customer support.",
@@ -1678,12 +1678,12 @@ export const industryPages: IndustryPageData[] = [
 			{
 				title: "Account-level tenant isolation",
 				description:
-					"Company tickets and user account secrets remain isolated within designated enterprise boundaries.",
+					"Each account is kept apart by row-level security, and API keys can be limited to one namespace, so each customer's history stays with that customer.",
 			},
 			{
 				title: "Documentation that answers back in seconds",
 				description:
-					"Search thousands of Zendesk, Notion and Jira articles with conversational queries.",
+					"Search help-center articles and runbooks with conversational queries, synced from Notion, Google Drive or Jira, or sent through the API.",
 			},
 			{
 				title: "Grounding in verified company policies",
@@ -1702,7 +1702,7 @@ export const industryPages: IndustryPageData[] = [
 				ops: "Store, retrieve, recall",
 			},
 			engine: [
-				{ title: "Extract", text: "Parse tickets into customer signals and sentiment scores" },
+				{ title: "Extract", text: "Store tickets as dated customer memories" },
 				{ title: "Search", text: "Retrieve internal SOPs and historical ticket resolutions" },
 				{ title: "Knowledge", text: "Help center articles, refund policies, and SLA commitments" },
 				{ title: "Retrieval system", text: "Real-time semantic search with account-level filtering" },
@@ -1717,9 +1717,9 @@ export const industryPages: IndustryPageData[] = [
 					"PiyAPI records previous ticket summaries and open issues into the customer's persistent profile, briefing the copilot before it types its first word.",
 			},
 			{
-				question: "Can PiyAPI connect to Zendesk, Intercom, and Salesforce Service Cloud?",
+				question: "Can PiyAPI connect to Zendesk, Intercom or Salesforce?",
 				answer:
-					"Yes. Pre-built webhooks and REST integrations stream tickets and customer profiles directly into the memory layer.",
+					"Not with built-in connectors. Your integration sends tickets and customer profiles through the REST API or the SDKs. Built-in connectors cover Notion, Google Drive, GitHub, Slack, Jira and Gmail.",
 			},
 			{
 				question: "Does the system maintain multi-channel continuity?",
@@ -1729,17 +1729,17 @@ export const industryPages: IndustryPageData[] = [
 			{
 				question: "How are internal knowledge base articles kept up to date?",
 				answer:
-					"PiyAPI monitors your knowledge sources (Notion, Google Docs, Confluence) and re-indexes modified articles automatically.",
+					"Connected Notion, Google Drive and Jira sources sync into memory. Other sources, such as Confluence, are sent through the API when they change.",
 			},
 			{
 				question: "Can the copilot hand off tickets to human agents?",
 				answer:
-					"Yes. When a human takes over, PiyAPI generates a concise 3-bullet summary of the issue, eliminating the need to read raw logs.",
+					"Yes. When a human takes over, your handoff can ask PiyAPI for the customer's history and open issues, and the agent starts with the relevant context and its sources.",
 			},
 			{
 				question: "How does PiyAPI handle sensitive customer data like PII?",
 				answer:
-					"Automatic PII redaction strips credit card numbers, passwords, and sensitive tokens before vectors are stored.",
+					"Keep card numbers, passwords and tokens out: mask them in your integration before you store text. Memories travel encrypted, and any of them can be exported or deleted at any time.",
 			},
 		],
 		finalCtaTitle: "Give your support team a memory that turns every ticket into loyalty.",
