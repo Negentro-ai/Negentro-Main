@@ -220,14 +220,10 @@ export interface TranslationDictionary {
 		billingSave: string
 		includedLabel: string
 		contextCapacityLabel: string
-		retrievalsLabel: string
-		projectsLabel: string
+		searchesLabel: string
+		storageLabel: string
 		coverageHeadline: string
 		coverageSubline: string
-		stepsPrototype: string
-		stepsProduction: string
-		stepsScale: string
-		stepsEnterprise: string
 		compareHeadline: string
 		compareSubline: string
 		capabilityLabel: string
@@ -236,10 +232,10 @@ export interface TranslationDictionary {
 		calculatorSubline: string
 		mauLabel: string
 		memoriesPerUserLabel: string
-		retrievalRequestsLabel: string
-		projectsCountLabel: string
+		searchesPerMonthLabel: string
 		estimatedUsageLabel: string
-		memoryOpsUnit: string
+		memoriesUnit: string
+		searchesUnit: string
 		suggestedPlanLabel: string
 		estimatedPriceLabel: string
 		calculatorCta: string
@@ -255,40 +251,40 @@ export interface TranslationDictionary {
 		finalCtaSubline: string
 		finalCtaStart: string
 		finalCtaDocs: string
-		planExploreName: string
-		planBuildBadge: string
-		planBuildName: string
-		planScaleName: string
+		planFreeName: string
+		planStarterName: string
+		planProName: string
+		planTeamName: string
 		planEnterpriseName: string
-		planExploreDesc: string
-		planExploreBillingText: string
-		planExploreCta: string
-		planExploreF1: string
-		planExploreF2: string
-		planExploreF3: string
-		planExploreF4: string
-		planExploreF5: string
-		planBuildDesc: string
-		planBuildBillingText: string
-		planBuildCta: string
-		planBuildF1: string
-		planBuildF2: string
-		planBuildF3: string
-		planBuildF4: string
-		planBuildF5: string
-		planBuildF6: string
-		planBuildF7: string
-		planScaleDesc: string
-		planScaleBillingText: string
-		planScaleCta: string
-		planScaleF1: string
-		planScaleF2: string
-		planScaleF3: string
-		planScaleF4: string
-		planScaleF5: string
-		planScaleF6: string
-		planScaleF7: string
-		planScaleF8: string
+		planFreeDesc: string
+		planFreeBillingText: string
+		planFreeCta: string
+		planFreeF1: string
+		planFreeF2: string
+		planFreeF3: string
+		planFreeF4: string
+		planFreeF5: string
+		planStarterDesc: string
+		planStarterF1: string
+		planStarterF2: string
+		planStarterF3: string
+		planStarterF4: string
+		planStarterF5: string
+		planProDesc: string
+		planProF1: string
+		planProF2: string
+		planProF3: string
+		planProF4: string
+		planProF5: string
+		planTeamDesc: string
+		planTeamF1: string
+		planTeamF2: string
+		planTeamF3: string
+		planTeamF4: string
+		planTeamF5: string
+		planPaidCta: string
+		planBilledMonthly: string
+		planBilledYearly: string
 		planEnterpriseDesc: string
 		planEnterpriseBillingText: string
 		planEnterpriseCta: string
@@ -297,20 +293,6 @@ export interface TranslationDictionary {
 		planEnterpriseF3: string
 		planEnterpriseF4: string
 		planEnterpriseF5: string
-		planEnterpriseF6: string
-		planEnterpriseF7: string
-		planEnterpriseF8: string
-		planEnterpriseF9: string
-		planEnterpriseContextCapacity: string
-		planEnterpriseProjects: string
-		promise1Title: string
-		promise1Desc: string
-		promise2Title: string
-		promise2Desc: string
-		promise3Title: string
-		promise3Desc: string
-		promise4Title: string
-		promise4Desc: string
 		coverage1Title: string
 		coverage1Desc: string
 		coverage1Example: string
@@ -323,55 +305,37 @@ export interface TranslationDictionary {
 		coverage4Title: string
 		coverage4Desc: string
 		coverage4Example: string
-		catMemory: string
+		catUsage: string
+		catStorage: string
 		catRetrieval: string
 		catPlatform: string
 		catInfrastructure: string
-		catSecurity: string
 		catSupport: string
-		rowMemoryStorage: string
-		rowMemoryRetrieval: string
-		rowMemoryRetention: string
-		rowMemoryExport: string
-		rowMetadataFiltering: string
-		rowMemoryHistory: string
-		rowSemanticSearch: string
+		rowMemories: string
+		rowSearches: string
+		rowRequestsPerMinute: string
+		rowRequestsPerDay: string
+		rowDocuments: string
+		rowFileSize: string
+		rowMemorySize: string
 		rowHybridRetrieval: string
-		rowReranking: string
-		rowSearchFilters: string
-		rowCustomRetrievalConfig: string
-		rowApiAccess: string
-		rowProjects: string
-		rowEnvironments: string
-		rowUsageAnalytics: string
+		rowAsk: string
+		rowContext: string
+		rowMcpSdks: string
+		rowApiKeys: string
+		rowMemoryExport: string
 		rowWebhooks: string
+		rowProfiles: string
+		rowBatch: string
+		rowPhi: string
 		rowManagedInfra: string
 		rowSelfHosted: string
-		rowCustomStorage: string
 		rowDedicatedResources: string
-		rowDeploymentControls: string
-		rowApiKeys: string
-		rowRbac: string
-		rowSsoSaml: string
-		rowAuditLogs: string
-		rowSecurityControls: string
 		rowCommunitySupport: string
 		rowEmailSupport: string
 		rowPrioritySupport: string
 		rowDedicatedSupport: string
 		rowSla: string
-		reason1Title: string
-		reason1Desc: string
-		reason2Title: string
-		reason2Desc: string
-		reason3Title: string
-		reason3Desc: string
-		reason4Title: string
-		reason4Desc: string
-		reason5Title: string
-		reason5Desc: string
-		reason6Title: string
-		reason6Desc: string
 		criticalCard1Title: string
 		criticalCard1Desc: string
 		criticalCard2Title: string
@@ -675,36 +639,32 @@ export const translations: Record<Language, TranslationDictionary> = {
 			billingLabel: "BILLING",
 			billingMonthly: "Monthly",
 			billingYearly: "Yearly",
-			billingSave: "Save 20%",
+			billingSave: "Save up to 22%",
 			includedLabel: "INCLUDED",
 			contextCapacityLabel: "CONTEXT CAPACITY",
-			retrievalsLabel: "Retrievals/mo",
-			projectsLabel: "Projects",
+			searchesLabel: "Searches/mo",
+			storageLabel: "Storage",
 			coverageHeadline: "What your plan actually covers",
 			coverageSubline:
 				"Every plan is built from the same four infrastructure dimensions.",
-			stepsPrototype: "Prototype",
-			stepsProduction: "Production",
-			stepsScale: "Scale",
-			stepsEnterprise: "Enterprise",
 			compareHeadline: "Compare every capability",
 			compareSubline: "See exactly how each plan differs before you choose.",
 			capabilityLabel: "CAPABILITY",
 			recommendedLabel: "RECOMMENDED",
-			calculatorHeadline: "Estimate your monthly usage",
+			calculatorHeadline: "Find the plan that fits",
 			calculatorSubline:
-				"Tell us roughly how much context your application handles and we'll show an estimated plan range.",
+				"Tell us roughly how much your application stores and asks, and we'll suggest the smallest plan that covers it.",
 			mauLabel: "MONTHLY ACTIVE USERS",
-			memoriesPerUserLabel: "MEMORIES CREATED PER USER",
-			retrievalRequestsLabel: "MONTHLY RETRIEVAL REQUESTS",
-			projectsCountLabel: "PROJECTS",
-			estimatedUsageLabel: "ESTIMATED MONTHLY USAGE",
-			memoryOpsUnit: "memory operations",
+			memoriesPerUserLabel: "MEMORIES STORED PER USER",
+			searchesPerMonthLabel: "/ASK SEARCHES A MONTH",
+			estimatedUsageLabel: "ESTIMATED USAGE",
+			memoriesUnit: "memories stored",
+			searchesUnit: "searches a month",
 			suggestedPlanLabel: "SUGGESTED PLAN",
 			estimatedPriceLabel: "ESTIMATED PRICE",
 			calculatorCta: "Start building",
 			calculatorDisclaimer:
-				"Actual usage and pricing may vary depending on configuration and infrastructure requirements.",
+				"An estimate from each plan's limits on stored memories and monthly searches. Storage, documents and request rates have limits too; the table above lists them.",
 			selfHostHeadline: "Prefer to run it yourself?",
 			selfHostSubline:
 				"On the Enterprise plan, PiyAPI can run on your own infrastructure with the storage and model providers you choose. Our SDKs, MCP server and integrations are open source under MIT.",
@@ -719,137 +679,97 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Begin with the free tier and scale when your application needs more context.",
 			finalCtaStart: "Start building",
 			finalCtaDocs: "Read the docs",
-			planExploreName: "Explore",
-			planBuildBadge: "MOST POPULAR",
-			planBuildName: "Build",
-			planScaleName: "Scale",
+			planFreeName: "Free",
+			planStarterName: "Starter",
+			planProName: "Pro",
+			planTeamName: "Team",
 			planEnterpriseName: "Enterprise",
-			planExploreDesc: "For experimenting with persistent context",
-			planExploreBillingText: "For developers getting started",
-			planExploreCta: "Start building",
-			planExploreF1: "Limited memory storage",
-			planExploreF2: "Core retrieval",
-			planExploreF3: "Developer API",
-			planExploreF4: "Community support",
-			planExploreF5: "Basic usage analytics",
-			planBuildDesc: "For production applications",
-			planBuildBillingText: "Billed monthly or yearly",
-			planBuildCta: "Start building",
-			planBuildF1: "Increased memory capacity",
-			planBuildF2: "Higher API usage",
-			planBuildF3: "Advanced retrieval",
-			planBuildF4: "Metadata filtering",
-			planBuildF5: "Project-level context",
-			planBuildF6: "Usage analytics",
-			planBuildF7: "Developer support",
-			planScaleDesc: "For high-volume AI applications",
-			planScaleBillingText: "Billed monthly or yearly",
-			planScaleCta: "Start scaling",
-			planScaleF1: "High memory limits",
-			planScaleF2: "High API volume",
-			planScaleF3: "Advanced retrieval",
-			planScaleF4: "Multiple projects",
-			planScaleF5: "Team collaboration",
-			planScaleF6: "Advanced analytics",
-			planScaleF7: "Priority support",
-			planScaleF8: "Higher retention",
+			planFreeDesc: "For trying PiyAPI on a real project",
+			planFreeBillingText: "No card needed",
+			planFreeCta: "Start free",
+			planFreeF1: "Hybrid search and /ask",
+			planFreeF2: "Context retrieval for agents",
+			planFreeF3: "MCP server and SDKs",
+			planFreeF4: "50 documents, 5 MB a file",
+			planFreeF5: "Community support",
+			planStarterDesc: "For your first application in production",
+			planStarterF1: "Everything in Free",
+			planStarterF2: "Webhooks",
+			planStarterF3: "User profiles and rolling summaries",
+			planStarterF4: "500 documents, 10 MB a file",
+			planStarterF5: "Email support",
+			planProDesc: "For production applications with more users",
+			planProF1: "Everything in Starter",
+			planProF2: "Batch operations",
+			planProF3: "PHI detection",
+			planProF4: "2,000 documents, 25 MB a file",
+			planProF5: "Priority support",
+			planTeamDesc: "For high-volume applications",
+			planTeamF1: "Everything in Pro",
+			planTeamF2: "2,000 API requests a minute",
+			planTeamF3: "10,000 documents, 50 MB a file",
+			planTeamF4: "100,000 characters a memory",
+			planTeamF5: "Priority support",
+			planPaidCta: "Start building",
+			planBilledMonthly: "Billed monthly or yearly",
+			planBilledYearly: "{amount} billed yearly",
 			planEnterpriseDesc: "For organizations operating at scale",
 			planEnterpriseBillingText: "Tailored to your needs",
 			planEnterpriseCta: "Talk to sales",
 			planEnterpriseF1: "Custom limits",
 			planEnterpriseF2: "Dedicated infrastructure options",
-			planEnterpriseF3: "SSO/SAML",
-			planEnterpriseF4: "Audit logs",
-			planEnterpriseF5: "Advanced security controls",
-			planEnterpriseF6: "SLA options",
-			planEnterpriseF7: "Dedicated support",
-			planEnterpriseF8: "Custom integrations",
-			planEnterpriseF9: "Data and deployment controls",
-			planEnterpriseContextCapacity: "Custom",
-			planEnterpriseProjects: "Unlimited",
-			promise1Title: "No hidden fees",
-			promise1Desc: "Transparent pricing with no surprise charges or overages.",
-			promise2Title: "Cancel anytime",
-			promise2Desc:
-				"No lock-in contracts. Downgrade or cancel whenever you need.",
-			promise3Title: "Usage-based flexibility",
-			promise3Desc:
-				"Pay for what you use. Scale up or down based on your actual needs.",
-			promise4Title: "Free tier forever",
-			promise4Desc:
-				"Our starter plan is free forever. No credit card required to get started.",
+			planEnterpriseF3: "Runs on your own infrastructure",
+			planEnterpriseF4: "SLA and contract terms by agreement",
+			planEnterpriseF5: "Dedicated support",
 			coverage1Title: "Memory",
 			coverage1Desc:
 				"How much persistent context can be stored across your application.",
-			coverage1Example: "e.g. 10K to 1M+ memories",
+			coverage1Example: "From 1,000 memories on Free to 500,000 on Team",
 			coverage2Title: "Retrieval",
 			coverage2Desc:
-				"How much context can be searched and retrieved on demand.",
-			coverage2Example: "e.g. 5K to 5M requests/mo",
+				"How many /ask searches you can run each month, and how fast you can call the API.",
+			coverage2Example: "From 1,000 searches a month to unlimited",
 			coverage3Title: "Infrastructure",
-			coverage3Desc:
-				"Storage, compute, deployment topology, and reliability guarantees.",
+			coverage3Desc: "Storage, documents, file sizes and where PiyAPI runs.",
 			coverage3Example: "Shared to Dedicated",
 			coverage4Title: "Support",
 			coverage4Desc:
 				"Community, priority, or dedicated engineering support levels.",
 			coverage4Example: "Community to Dedicated",
-			catMemory: "MEMORY",
+			catUsage: "USAGE",
+			catStorage: "STORAGE",
 			catRetrieval: "RETRIEVAL",
 			catPlatform: "PLATFORM",
 			catInfrastructure: "INFRASTRUCTURE",
-			catSecurity: "SECURITY",
 			catSupport: "SUPPORT",
-			rowMemoryStorage: "Memory storage",
-			rowMemoryRetrieval: "Memory retrieval",
-			rowMemoryRetention: "Memory retention",
-			rowMemoryExport: "Memory export",
-			rowMetadataFiltering: "Metadata filtering",
-			rowMemoryHistory: "Memory history",
-			rowSemanticSearch: "Semantic search",
+			rowMemories: "Stored memories",
+			rowSearches: "Searches a month (/ask)",
+			rowRequestsPerMinute: "API requests a minute",
+			rowRequestsPerDay: "API requests a day",
+			rowDocuments: "Documents",
+			rowFileSize: "Largest file",
+			rowMemorySize: "Characters per memory",
 			rowHybridRetrieval: "Hybrid retrieval",
-			rowReranking: "Reranking",
-			rowSearchFilters: "Search filters",
-			rowCustomRetrievalConfig: "Custom retrieval configuration",
-			rowApiAccess: "API access",
-			rowProjects: "Projects",
-			rowEnvironments: "Environments",
-			rowUsageAnalytics: "Usage analytics",
+			rowAsk: "Answers from memory (/ask)",
+			rowContext: "Context for agents",
+			rowMcpSdks: "MCP server and SDKs",
+			rowApiKeys: "API keys",
+			rowMemoryExport: "Memory export",
 			rowWebhooks: "Webhooks",
+			rowProfiles: "User profiles and summaries",
+			rowBatch: "Batch operations",
+			rowPhi: "PHI detection",
 			rowManagedInfra: "Managed infrastructure",
 			rowSelfHosted: "Self-hosted deployment",
-			rowCustomStorage: "Custom storage",
 			rowDedicatedResources: "Dedicated resources",
-			rowDeploymentControls: "Deployment controls",
-			rowApiKeys: "API keys",
-			rowRbac: "RBAC",
-			rowSsoSaml: "SSO/SAML",
-			rowAuditLogs: "Audit logs",
-			rowSecurityControls: "Security controls",
 			rowCommunitySupport: "Community support",
 			rowEmailSupport: "Email support",
 			rowPrioritySupport: "Priority support",
 			rowDedicatedSupport: "Dedicated support",
 			rowSla: "SLA",
-			reason1Title: "Enterprise-grade security",
-			reason1Desc:
-				"Encrypted in transit, each account isolated in the database, and every memory exportable and deletable.",
-			reason2Title: "Context in 70 ms",
-			reason2Desc:
-				"On the server, assembling context takes 70 ms at the median and 190 ms at the 99th percentile.",
-			reason3Title: "7× less context",
-			reason3Desc:
-				"93.6% on LongMemEval-S with 4.1k tokens per read; Mastra uses about 30k.",
-			reason4Title: "84.1% on BEAM-1M",
-			reason4Desc:
-				"80.5% at ten million tokens, read by Claude Sonnet 5.5 under mem0's benchmark protocol.",
-			reason5Title: "Model-agnostic",
-			reason5Desc: "Works with any LLM, framework, or agent stack.",
-			reason6Title: "Full data ownership",
-			reason6Desc: "Your memory, your data, your control. Always.",
 			criticalCard1Title: "Security",
 			criticalCard1Desc:
-				"SSO, access controls, and audit requirements built for regulated environments.",
+				"Scoped API keys, each account isolated in the database, and PHI detection for regulated environments.",
 			criticalCard2Title: "Scale",
 			criticalCard2Desc:
 				"Custom capacity and dedicated infrastructure for demanding workloads.",
@@ -860,19 +780,19 @@ export const translations: Record<Language, TranslationDictionary> = {
 			selfHostYourInfra: "Your Infrastructure",
 			faq1Q: "Is there a free plan?",
 			faq1A:
-				"Yes, the Explore plan is free and designed for developers experimenting with persistent context.",
+				"Yes. The Free plan needs no card and includes 1,000 memories, 1,000 searches a month and 50 documents.",
 			faq2Q: "How is usage measured?",
 			faq2A:
-				"Usage is measured based on the number of active users, stored memories, and retrieval operations performed each month.",
-			faq3Q: "What counts as a memory operation?",
+				"Each plan sets limits on stored memories, monthly searches, storage, documents, and API requests per minute and per day. GET /api/v1/usage shows where you stand.",
+			faq3Q: "What counts as a search?",
 			faq3A:
-				"A memory operation includes any create, read, update, or delete action on your memory store.",
+				"Each call to /ask counts as one search. Storing, updating and deleting memories are not searches; every request counts toward the plan's per-minute and per-day limits.",
 			faq4Q: "Can I change plans later?",
 			faq4A:
 				"Yes! You can upgrade or downgrade your plan at any time to match your infrastructure needs.",
 			faq5Q: "Do unused limits roll over?",
 			faq5A:
-				"No, unused usage limits reset at the beginning of each billing cycle.",
+				"No. Unused searches do not carry over; the allowance starts again at the beginning of each month.",
 			faq6Q: "Can I run PiyAPI on my own infrastructure?",
 			faq6A:
 				"Yes, on the Enterprise plan PiyAPI can run on your own infrastructure. Talk to us about your requirements.",
@@ -881,16 +801,16 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Self-hosting includes full deployment control, custom infrastructure, and the ability to bring your own model providers.",
 			faq8Q: "Do you offer enterprise agreements?",
 			faq8A:
-				"Yes, our Enterprise plan includes custom limits, SSO/SAML, audit logs, and priority deployment support.",
-			faq9Q: "Is there a usage-based option?",
+				"Yes. Enterprise agreements cover custom limits, dedicated or self-hosted deployment, contract and SLA terms, and dedicated support.",
+			faq9Q: "Is there pay-as-you-go pricing?",
 			faq9A:
-				"Yes, beyond base plan limits, you can scale dynamically with transparent usage-based pricing.",
+				"No. Free, Starter, Pro and Team are flat monthly or yearly prices with fixed limits and no overage charges. Requests over a limit are refused; the search allowance starts again each month.",
 			faq10Q: "Can I export my data?",
 			faq10A:
 				"Absolutely. You retain full data ownership and can export your context data at any time via our API.",
 			faq11Q: "Do you offer support for production deployments?",
 			faq11A:
-				"Yes, we provide priority engineering and deployment support for our Scale and Enterprise customers.",
+				"Yes. Pro and Team include priority support, and Enterprise adds dedicated support.",
 		},
 		waitPage: {
 			loading: "Memory is loading...",
@@ -1171,36 +1091,32 @@ export const translations: Record<Language, TranslationDictionary> = {
 			billingLabel: "FACTURACIÓN",
 			billingMonthly: "Mensual",
 			billingYearly: "Anual",
-			billingSave: "Ahorra 20%",
+			billingSave: "Ahorra hasta un 22%",
 			includedLabel: "INCLUIDO",
 			contextCapacityLabel: "CAPACIDAD DE CONTEXTO",
-			retrievalsLabel: "Recuperaciones/mes",
-			projectsLabel: "Proyectos",
+			searchesLabel: "Búsquedas/mes",
+			storageLabel: "Almacenamiento",
 			coverageHeadline: "Lo que tu plan realmente cubre",
 			coverageSubline:
 				"Cada plan se construye con las mismas cuatro dimensiones de infraestructura.",
-			stepsPrototype: "Prototipo",
-			stepsProduction: "Producción",
-			stepsScale: "Escala",
-			stepsEnterprise: "Empresarial",
 			compareHeadline: "Compara cada capacidad",
 			compareSubline: "Ve exactamente cómo difiere cada plan antes de elegir.",
 			capabilityLabel: "CAPACIDAD",
 			recommendedLabel: "RECOMENDADO",
-			calculatorHeadline: "Estima tu uso mensual",
+			calculatorHeadline: "Encuentra el plan que encaja",
 			calculatorSubline:
-				"Cuéntanos aproximadamente cuánto contexto maneja tu aplicación y te mostraremos un rango de plan estimado.",
+				"Cuéntanos más o menos cuánto guarda y pregunta tu aplicación y te sugeriremos el plan más pequeño que lo cubre.",
 			mauLabel: "USUARIOS ACTIVOS MENSUALES",
-			memoriesPerUserLabel: "MEMORIAS CREADAS POR USUARIO",
-			retrievalRequestsLabel: "SOLICITUDES DE RECUPERACIÓN MENSUALES",
-			projectsCountLabel: "PROYECTOS",
-			estimatedUsageLabel: "USO MENSUAL ESTIMADO",
-			memoryOpsUnit: "operaciones de memoria",
+			memoriesPerUserLabel: "MEMORIAS GUARDADAS POR USUARIO",
+			searchesPerMonthLabel: "BÚSQUEDAS /ASK AL MES",
+			estimatedUsageLabel: "USO ESTIMADO",
+			memoriesUnit: "memorias guardadas",
+			searchesUnit: "búsquedas al mes",
 			suggestedPlanLabel: "PLAN SUGERIDO",
 			estimatedPriceLabel: "PRECIO ESTIMADO",
 			calculatorCta: "Empezar a construir",
 			calculatorDisclaimer:
-				"El uso real y los precios pueden variar según la configuración y los requisitos de infraestructura.",
+				"Una estimación a partir de los límites de cada plan en memorias guardadas y búsquedas mensuales. El almacenamiento, los documentos y el ritmo de peticiones también tienen límites; la tabla de arriba los recoge.",
 			selfHostHeadline: "¿Prefieres ejecutarlo tú mismo?",
 			selfHostSubline:
 				"Con el plan Empresarial, PiyAPI puede funcionar en tu propia infraestructura, con el almacenamiento y los proveedores de modelos que elijas. Nuestros SDK, el servidor MCP y las integraciones son de código abierto con licencia MIT.",
@@ -1215,135 +1131,98 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Comienza con el nivel gratuito y escala cuando tu aplicación necesite más contexto.",
 			finalCtaStart: "Empezar a construir",
 			finalCtaDocs: "Leer la documentación",
-			planExploreName: "Explorar",
-			planBuildBadge: "MAS POPULAR",
-			planBuildName: "Construir",
-			planScaleName: "Escalar",
+			planFreeName: "Free",
+			planStarterName: "Starter",
+			planProName: "Pro",
+			planTeamName: "Team",
 			planEnterpriseName: "Empresarial",
-			planExploreDesc: "Para experimentar con contexto persistente",
-			planExploreBillingText: "Para desarrolladores que empiezan",
-			planExploreCta: "Empezar a construir",
-			planExploreF1: "Almacenamiento de memoria limitado",
-			planExploreF2: "Recuperación básica",
-			planExploreF3: "API para desarrolladores",
-			planExploreF4: "Soporte comunitario",
-			planExploreF5: "Análisis de uso básico",
-			planBuildDesc: "Para aplicaciones en producción",
-			planBuildBillingText: "Facturado mensual o anualmente",
-			planBuildCta: "Empezar a construir",
-			planBuildF1: "Mayor capacidad de memoria",
-			planBuildF2: "Mayor uso de API",
-			planBuildF3: "Recuperación avanzada",
-			planBuildF4: "Filtrado de metadatos",
-			planBuildF5: "Contexto a nivel de proyecto",
-			planBuildF6: "Análisis de uso",
-			planBuildF7: "Soporte para desarrolladores",
-			planScaleDesc: "Para aplicaciones de IA de alto volumen",
-			planScaleBillingText: "Facturado mensual o anualmente",
-			planScaleCta: "Empezar a escalar",
-			planScaleF1: "Límites de memoria altos",
-			planScaleF2: "Alto volumen de API",
-			planScaleF3: "Recuperación avanzada",
-			planScaleF4: "Múltiples proyectos",
-			planScaleF5: "Colaboración en equipo",
-			planScaleF6: "Análisis avanzado",
-			planScaleF7: "Soporte prioritario",
-			planScaleF8: "Mayor retención",
+			planFreeDesc: "Para probar PiyAPI en un proyecto real",
+			planFreeBillingText: "Sin tarjeta",
+			planFreeCta: "Empieza gratis",
+			planFreeF1: "Búsqueda híbrida y /ask",
+			planFreeF2: "Recuperación de contexto para agentes",
+			planFreeF3: "Servidor MCP y SDK",
+			planFreeF4: "50 documentos, 5 MB por archivo",
+			planFreeF5: "Soporte de la comunidad",
+			planStarterDesc: "Para tu primera aplicación en producción",
+			planStarterF1: "Todo lo de Free",
+			planStarterF2: "Webhooks",
+			planStarterF3: "Perfiles de usuario y resúmenes continuos",
+			planStarterF4: "500 documentos, 10 MB por archivo",
+			planStarterF5: "Soporte por correo",
+			planProDesc: "Para aplicaciones en producción con más usuarios",
+			planProF1: "Todo lo de Starter",
+			planProF2: "Operaciones por lotes",
+			planProF3: "Detección de PHI",
+			planProF4: "2000 documentos, 25 MB por archivo",
+			planProF5: "Soporte prioritario",
+			planTeamDesc: "Para aplicaciones de gran volumen",
+			planTeamF1: "Todo lo de Pro",
+			planTeamF2: "2000 peticiones a la API por minuto",
+			planTeamF3: "10.000 documentos, 50 MB por archivo",
+			planTeamF4: "100.000 caracteres por memoria",
+			planTeamF5: "Soporte prioritario",
+			planPaidCta: "Empezar a construir",
+			planBilledMonthly: "Facturado mensual o anualmente",
+			planBilledYearly: "{amount} facturados al año",
 			planEnterpriseDesc: "Para organizaciones que operan a escala",
 			planEnterpriseBillingText: "Adaptado a tus necesidades",
 			planEnterpriseCta: "Hablar con ventas",
 			planEnterpriseF1: "Límites personalizados",
 			planEnterpriseF2: "Opciones de infraestructura dedicada",
-			planEnterpriseF3: "SSO/SAML",
-			planEnterpriseF4: "Registros de auditoría",
-			planEnterpriseF5: "Controles de seguridad avanzados",
-			planEnterpriseF6: "Opciones de SLA",
-			planEnterpriseF7: "Soporte dedicado",
-			planEnterpriseF8: "Integraciones personalizadas",
-			planEnterpriseF9: "Controles de datos y despliegue",
-			planEnterpriseContextCapacity: "Personalizado",
-			planEnterpriseProjects: "Ilimitado",
-			promise1Title: "Sin tarifas ocultas",
-			promise1Desc: "Precios transparentes sin cargos sorpresa ni excedentes.",
-			promise2Title: "Cancela en cualquier momento",
-			promise2Desc:
-				"Sin contratos vinculantes. Cambia de plan cuando lo necesites.",
-			promise3Title: "Flexibilidad basada en uso",
-			promise3Desc: "Paga por lo que usas. Escala según tus necesidades.",
-			promise4Title: "Nivel gratuito para siempre",
-			promise4Desc:
-				"Nuestro plan inicial es gratuito. No se requiere tarjeta de crédito.",
+			planEnterpriseF3: "Funciona en tu propia infraestructura",
+			planEnterpriseF4: "SLA y condiciones según contrato",
+			planEnterpriseF5: "Soporte dedicado",
 			coverage1Title: "Memoria",
 			coverage1Desc:
 				"Cuánto contexto persistente se puede almacenar en tu aplicación.",
-			coverage1Example: "p. ej., de 10K a 1M+ memorias",
+			coverage1Example: "De 1000 memorias en Free a 500.000 en Team",
 			coverage2Title: "Recuperación",
 			coverage2Desc:
-				"Cuánto contexto se puede buscar y recuperar bajo demanda.",
-			coverage2Example: "p. ej., de 5K a 5M solicitudes/mes",
+				"Cuántas búsquedas /ask puedes hacer cada mes y a qué ritmo puedes llamar a la API.",
+			coverage2Example: "De 1000 búsquedas al mes a ilimitadas",
 			coverage3Title: "Infraestructura",
-			coverage3Desc: "Almacenamiento, cómputo y garantías de fiabilidad.",
+			coverage3Desc:
+				"Almacenamiento, documentos, tamaño de los archivos y dónde se ejecuta PiyAPI.",
 			coverage3Example: "Compartida a Dedicada",
 			coverage4Title: "Soporte",
 			coverage4Desc:
 				"Niveles de soporte comunitario, prioritario o de ingeniería dedicada.",
 			coverage4Example: "Comunidad a Dedicado",
-			catMemory: "MEMORIA",
+			catUsage: "USO",
+			catStorage: "ALMACENAMIENTO",
 			catRetrieval: "RECUPERACION",
 			catPlatform: "PLATAFORMA",
 			catInfrastructure: "INFRAESTRUCTURA",
-			catSecurity: "SEGURIDAD",
 			catSupport: "SOPORTE",
-			rowMemoryStorage: "Almacenamiento de memoria",
-			rowMemoryRetrieval: "Recuperación de memoria",
-			rowMemoryRetention: "Retención de memoria",
-			rowMemoryExport: "Exportación de memoria",
-			rowMetadataFiltering: "Filtrado de metadatos",
-			rowMemoryHistory: "Historial de memoria",
-			rowSemanticSearch: "Búsqueda semántica",
+			rowMemories: "Memorias guardadas",
+			rowSearches: "Búsquedas al mes (/ask)",
+			rowRequestsPerMinute: "Peticiones a la API por minuto",
+			rowRequestsPerDay: "Peticiones a la API por día",
+			rowDocuments: "Documentos",
+			rowFileSize: "Archivo más grande",
+			rowMemorySize: "Caracteres por memoria",
 			rowHybridRetrieval: "Recuperación híbrida",
-			rowReranking: "Reordenamiento",
-			rowSearchFilters: "Filtros de búsqueda",
-			rowCustomRetrievalConfig: "Configuración de recuperación personalizada",
-			rowApiAccess: "Acceso a API",
-			rowProjects: "Proyectos",
-			rowEnvironments: "Entornos",
-			rowUsageAnalytics: "Análisis de uso",
+			rowAsk: "Respuestas desde la memoria (/ask)",
+			rowContext: "Contexto para agentes",
+			rowMcpSdks: "Servidor MCP y SDK",
+			rowApiKeys: "Claves de API",
+			rowMemoryExport: "Exportación de memoria",
 			rowWebhooks: "Webhooks",
+			rowProfiles: "Perfiles de usuario y resúmenes",
+			rowBatch: "Operaciones por lotes",
+			rowPhi: "Detección de PHI",
 			rowManagedInfra: "Infraestructura gestionada",
 			rowSelfHosted: "Despliegue autoalojado",
-			rowCustomStorage: "Almacenamiento personalizado",
 			rowDedicatedResources: "Recursos dedicados",
-			rowDeploymentControls: "Controles de despliegue",
-			rowApiKeys: "Claves de API",
-			rowRbac: "RBAC",
-			rowSsoSaml: "SSO/SAML",
-			rowAuditLogs: "Registros de auditoría",
-			rowSecurityControls: "Controles de seguridad",
 			rowCommunitySupport: "Soporte comunitario",
 			rowEmailSupport: "Soporte por email",
 			rowPrioritySupport: "Soporte prioritario",
 			rowDedicatedSupport: "Soporte dedicado",
 			rowSla: "SLA",
-			reason1Title: "Seguridad de nivel empresarial",
-			reason1Desc:
-				"Cifrado en tránsito, cada cuenta aislada en la base de datos y cada memoria exportable y eliminable.",
-			reason2Title: "Contexto en 70 ms",
-			reason2Desc:
-				"En el servidor, reunir el contexto tarda 70 ms en la mediana y 190 ms en el percentil 99.",
-			reason3Title: "7× menos contexto",
-			reason3Desc:
-				"93,6 % en LongMemEval-S con 4,1k tokens por lectura; Mastra usa unos 30k.",
-			reason4Title: "84,1 % en BEAM-1M",
-			reason4Desc:
-				"80,5 % con diez millones de tokens, leído por Claude Sonnet 5.5 con el protocolo de benchmark de mem0.",
-			reason5Title: "Agnóstico al modelo",
-			reason5Desc: "Funciona con cualquier LLM, framework o stack de agentes.",
-			reason6Title: "Propiedad total de datos",
-			reason6Desc: "Tu memoria, tus datos, tu control. Siempre.",
 			criticalCard1Title: "Seguridad",
 			criticalCard1Desc:
-				"SSO, controles de acceso y requisitos de auditoría para entornos regulados.",
+				"Claves de API con permisos limitados, cada cuenta aislada en la base de datos y detección de PHI para entornos regulados.",
 			criticalCard2Title: "Escala",
 			criticalCard2Desc:
 				"Capacidad personalizada e infraestructura dedicada para cargas de trabajo exigentes.",
@@ -1354,18 +1233,18 @@ export const translations: Record<Language, TranslationDictionary> = {
 			selfHostYourInfra: "Tu infraestructura",
 			faq1Q: "¿Hay un plan gratuito?",
 			faq1A:
-				"Sí, el plan Explorar es gratuito para desarrolladores que experimentan con contexto persistente.",
+				"Sí. El plan Free no pide tarjeta e incluye 1000 memorias, 1000 búsquedas al mes y 50 documentos.",
 			faq2Q: "¿Cómo se mide el uso?",
 			faq2A:
-				"El uso se mide en función del número de usuarios activos, memorias almacenadas y operaciones de recuperación cada mes.",
-			faq3Q: "¿Qué cuenta como operación de memoria?",
+				"Cada plan fija límites de memorias guardadas, búsquedas mensuales, almacenamiento, documentos y peticiones a la API por minuto y por día. GET /api/v1/usage muestra cómo vas.",
+			faq3Q: "¿Qué cuenta como búsqueda?",
 			faq3A:
-				"Una operación de memoria incluye cualquier acción de crear, leer, actualizar o eliminar en tu almacén de memoria.",
+				"Cada llamada a /ask cuenta como una búsqueda. Guardar, actualizar y borrar memorias no son búsquedas; todas las peticiones cuentan para los límites por minuto y por día del plan.",
 			faq4Q: "¿Puedo cambiar de plan más adelante?",
 			faq4A: "¡Sí! Puedes mejorar o reducir tu plan en cualquier momento.",
 			faq5Q: "¿Los límites no utilizados se acumulan?",
 			faq5A:
-				"No, los límites de uso no utilizados se reinician al comienzo de cada ciclo de facturación.",
+				"No. Las búsquedas que no uses no se acumulan; el cupo vuelve a empezar al comienzo de cada mes.",
 			faq6Q: "¿Puedo ejecutar PiyAPI en mi propia infraestructura?",
 			faq6A:
 				"Sí, con el plan Empresarial PiyAPI puede funcionar en tu propia infraestructura. Cuéntanos tus requisitos.",
@@ -1374,16 +1253,16 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"El autoalojamiento incluye control total de despliegue, infraestructura personalizada y la posibilidad de usar tus propios proveedores de modelos.",
 			faq8Q: "¿Ofrecen acuerdos empresariales?",
 			faq8A:
-				"Sí, nuestro plan Empresarial incluye límites personalizados, SSO/SAML, registros de auditoría y soporte prioritario.",
-			faq9Q: "¿Hay una opción basada en uso?",
+				"Sí. Los acuerdos Enterprise cubren límites a medida, despliegue dedicado o en tu propia infraestructura, condiciones de contrato y de SLA, y soporte dedicado.",
+			faq9Q: "¿Hay precios de pago por uso?",
 			faq9A:
-				"Sí, más allá de los límites del plan base, puedes escalar dinámicamente con precios transparentes.",
+				"No. Free, Starter, Pro y Team tienen un precio fijo mensual o anual, con límites fijos y sin cargos por exceso. Las peticiones por encima de un límite se rechazan; el cupo de búsquedas vuelve a empezar cada mes.",
 			faq10Q: "¿Puedo exportar mis datos?",
 			faq10A:
 				"Absolutamente. Mantienes la propiedad total de los datos y puedes exportarlos en cualquier momento a través de nuestra API.",
 			faq11Q: "¿Ofrecen soporte para despliegues en producción?",
 			faq11A:
-				"Sí, proporcionamos soporte prioritario para nuestros clientes de Escalar y Empresarial.",
+				"Sí. Pro y Team incluyen soporte prioritario, y Enterprise añade soporte dedicado.",
 		},
 		waitPage: {
 			loading: "La memoria se está cargando...",
@@ -1664,37 +1543,33 @@ export const translations: Record<Language, TranslationDictionary> = {
 			billingLabel: "FACTURATION",
 			billingMonthly: "Mensuel",
 			billingYearly: "Annuel",
-			billingSave: "Économisez 20%",
+			billingSave: "Jusqu'à -22%",
 			includedLabel: "INCLUS",
 			contextCapacityLabel: "CAPACITÉ DE CONTEXTE",
-			retrievalsLabel: "Récupérations/mois",
-			projectsLabel: "Projets",
+			searchesLabel: "Recherches/mois",
+			storageLabel: "Stockage",
 			coverageHeadline: "Ce que votre plan couvre réellement",
 			coverageSubline:
 				"Chaque plan est construit sur les mêmes quatre dimensions d'infrastructure.",
-			stepsPrototype: "Prototype",
-			stepsProduction: "Production",
-			stepsScale: "Mise à l'échelle",
-			stepsEnterprise: "Entreprise",
 			compareHeadline: "Comparez chaque fonctionnalité",
 			compareSubline:
 				"Voyez exactement comment chaque plan diffère avant de choisir.",
 			capabilityLabel: "FONCTIONNALITÉ",
 			recommendedLabel: "RECOMMANDÉ",
-			calculatorHeadline: "Estimez votre utilisation mensuelle",
+			calculatorHeadline: "Trouvez la formule qui vous convient",
 			calculatorSubline:
-				"Dites-nous approximativement combien de contexte votre application traite et nous vous montrerons une fourchette de plan estimée.",
+				"Indiquez à peu près ce que votre application stocke et demande, et nous vous suggérons la plus petite formule qui le couvre.",
 			mauLabel: "UTILISATEURS ACTIFS MENSUELS",
-			memoriesPerUserLabel: "MÉMOIRES CRÉÉES PAR UTILISATEUR",
-			retrievalRequestsLabel: "REQUÊTES DE RÉCUPÉRATION MENSUELLES",
-			projectsCountLabel: "PROJETS",
-			estimatedUsageLabel: "UTILISATION MENSUELLE ESTIMÉE",
-			memoryOpsUnit: "opérations de mémoire",
+			memoriesPerUserLabel: "MÉMOIRES STOCKÉES PAR UTILISATEUR",
+			searchesPerMonthLabel: "RECHERCHES /ASK PAR MOIS",
+			estimatedUsageLabel: "UTILISATION ESTIMÉE",
+			memoriesUnit: "mémoires stockées",
+			searchesUnit: "recherches par mois",
 			suggestedPlanLabel: "PLAN SUGGÉRÉ",
 			estimatedPriceLabel: "PRIX ESTIMÉ",
 			calculatorCta: "Commencer à construire",
 			calculatorDisclaimer:
-				"L'utilisation réelle et les tarifs peuvent varier selon la configuration et les exigences d'infrastructure.",
+				"Une estimation fondée sur les limites de chaque formule en mémoires stockées et en recherches mensuelles. Le stockage, les documents et le débit de requêtes ont aussi des limites ; le tableau ci-dessus les détaille.",
 			selfHostHeadline: "Préférez-vous l'héberger vous-même ?",
 			selfHostSubline:
 				"Avec l'offre Entreprise, PiyAPI peut tourner sur votre propre infrastructure, avec le stockage et les fournisseurs de modèles de votre choix. Nos SDK, notre serveur MCP et nos intégrations sont open source sous licence MIT.",
@@ -1711,138 +1586,99 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Commencez avec le niveau gratuit et montez en charge quand votre application a besoin de plus de contexte.",
 			finalCtaStart: "Commencer à construire",
 			finalCtaDocs: "Lire la documentation",
-			planExploreName: "Explorer",
-			planBuildBadge: "LE PLUS POPULAIRE",
-			planBuildName: "Construire",
-			planScaleName: "Mise à l'échelle",
+			planFreeName: "Free",
+			planStarterName: "Starter",
+			planProName: "Pro",
+			planTeamName: "Team",
 			planEnterpriseName: "Entreprise",
-			planExploreDesc: "Pour expérimenter avec un contexte persistant",
-			planExploreBillingText: "Pour les développeurs qui débutent",
-			planExploreCta: "Commencer à construire",
-			planExploreF1: "Stockage de mémoire limité",
-			planExploreF2: "Récupération de base",
-			planExploreF3: "API développeur",
-			planExploreF4: "Support communautaire",
-			planExploreF5: "Analyse d'utilisation de base",
-			planBuildDesc: "Pour les applications en production",
-			planBuildBillingText: "Facturé mensuellement ou annuellement",
-			planBuildCta: "Commencer à construire",
-			planBuildF1: "Capacité de mémoire accrue",
-			planBuildF2: "Utilisation de l'API plus élevée",
-			planBuildF3: "Récupération avancée",
-			planBuildF4: "Filtrage par métadonnées",
-			planBuildF5: "Contexte au niveau du projet",
-			planBuildF6: "Analyse d'utilisation",
-			planBuildF7: "Support développeur",
-			planScaleDesc: "Pour les applications d'IA à haut volume",
-			planScaleBillingText: "Facturé mensuellement ou annuellement",
-			planScaleCta: "Commencer à évoluer",
-			planScaleF1: "Limites de mémoire élevées",
-			planScaleF2: "Volume d'API élevé",
-			planScaleF3: "Récupération avancée",
-			planScaleF4: "Projets multiples",
-			planScaleF5: "Collaboration en equipe",
-			planScaleF6: "Analyses avancées",
-			planScaleF7: "Support prioritaire",
-			planScaleF8: "Rétention plus longue",
+			planFreeDesc: "Pour essayer PiyAPI sur un vrai projet",
+			planFreeBillingText: "Sans carte bancaire",
+			planFreeCta: "Commencer gratuitement",
+			planFreeF1: "Recherche hybride et /ask",
+			planFreeF2: "Récupération de contexte pour les agents",
+			planFreeF3: "Serveur MCP et SDK",
+			planFreeF4: "50 documents, 5 Mo par fichier",
+			planFreeF5: "Support communautaire",
+			planStarterDesc: "Pour votre première application en production",
+			planStarterF1: "Tout ce qu'inclut Free",
+			planStarterF2: "Webhooks",
+			planStarterF3: "Profils utilisateur et résumés glissants",
+			planStarterF4: "500 documents, 10 Mo par fichier",
+			planStarterF5: "Support par e-mail",
+			planProDesc:
+				"Pour les applications en production avec plus d'utilisateurs",
+			planProF1: "Tout ce qu'inclut Starter",
+			planProF2: "Opérations par lots",
+			planProF3: "Détection des PHI",
+			planProF4: "2 000 documents, 25 Mo par fichier",
+			planProF5: "Support prioritaire",
+			planTeamDesc: "Pour les applications à fort volume",
+			planTeamF1: "Tout ce qu'inclut Pro",
+			planTeamF2: "2 000 requêtes API par minute",
+			planTeamF3: "10 000 documents, 50 Mo par fichier",
+			planTeamF4: "100 000 caractères par mémoire",
+			planTeamF5: "Support prioritaire",
+			planPaidCta: "Commencer à construire",
+			planBilledMonthly: "Facturé mensuellement ou annuellement",
+			planBilledYearly: "{amount} facturés par an",
 			planEnterpriseDesc: "Pour les organisations opérant à grande échelle",
 			planEnterpriseBillingText: "Adapté à vos besoins",
 			planEnterpriseCta: "Parler aux ventes",
 			planEnterpriseF1: "Limites personnalisées",
 			planEnterpriseF2: "Options d'infrastructure dédiée",
-			planEnterpriseF3: "SSO/SAML",
-			planEnterpriseF4: "Journaux d'audit",
-			planEnterpriseF5: "Contrôles de sécurité avancés",
-			planEnterpriseF6: "Options SLA",
-			planEnterpriseF7: "Support dédié",
-			planEnterpriseF8: "Intégrations personnalisées",
-			planEnterpriseF9: "Contrôles des données et du déploiement",
-			planEnterpriseContextCapacity: "Personnalisé",
-			planEnterpriseProjects: "Illimité",
-			promise1Title: "Pas de frais cachés",
-			promise1Desc:
-				"Tarification transparente, sans frais surprises ni dépassements.",
-			promise2Title: "Annulez à tout moment",
-			promise2Desc:
-				"Pas de contrats restrictifs. Changez de formule ou annulez quand vous voulez.",
-			promise3Title: "Flexibilité basée sur l'utilisation",
-			promise3Desc:
-				"Payez ce que vous utilisez. Montez ou descendez selon vos besoins.",
-			promise4Title: "Niveau gratuit pour toujours",
-			promise4Desc:
-				"Notre plan de démarrage est gratuit pour toujours. Aucune carte de crédit requise.",
+			planEnterpriseF3: "Fonctionne sur votre propre infrastructure",
+			planEnterpriseF4: "SLA et conditions selon contrat",
+			planEnterpriseF5: "Support dédié",
 			coverage1Title: "Mémoire",
 			coverage1Desc:
 				"Combien de contexte persistant peut être stocké dans votre application.",
-			coverage1Example: "ex. de 10K à 1M+ mémoires",
+			coverage1Example: "De 1 000 mémoires en Free à 500 000 en Team",
 			coverage2Title: "Récupération",
 			coverage2Desc:
-				"Combien de contexte peut être recherché et récupéré à la demande.",
-			coverage2Example: "ex. de 5K à 5M requêtes/mois",
+				"Combien de recherches /ask vous pouvez lancer chaque mois, et à quel rythme vous pouvez appeler l'API.",
+			coverage2Example: "De 1 000 recherches par mois à illimité",
 			coverage3Title: "Infrastructure",
 			coverage3Desc:
-				"Stockage, calcul, topologie de déploiement et garanties de fiabilité.",
+				"Stockage, documents, taille des fichiers et lieu d'exécution de PiyAPI.",
 			coverage3Example: "Partagée à dédiée",
 			coverage4Title: "Support",
 			coverage4Desc:
 				"Niveaux de support communautaire, prioritaire ou d'ingénierie dédiée.",
 			coverage4Example: "Communauté à dédié",
-			catMemory: "MEMOIRE",
+			catUsage: "UTILISATION",
+			catStorage: "STOCKAGE",
 			catRetrieval: "RECUPERATION",
 			catPlatform: "PLATEFORME",
 			catInfrastructure: "INFRASTRUCTURE",
-			catSecurity: "SECURITE",
 			catSupport: "SUPPORT",
-			rowMemoryStorage: "Stockage de mémoire",
-			rowMemoryRetrieval: "Récupération de mémoire",
-			rowMemoryRetention: "Rétention de mémoire",
-			rowMemoryExport: "Export de mémoire",
-			rowMetadataFiltering: "Filtrage par métadonnées",
-			rowMemoryHistory: "Historique de mémoire",
-			rowSemanticSearch: "Recherche sémantique",
+			rowMemories: "Mémoires stockées",
+			rowSearches: "Recherches par mois (/ask)",
+			rowRequestsPerMinute: "Requêtes API par minute",
+			rowRequestsPerDay: "Requêtes API par jour",
+			rowDocuments: "Documents",
+			rowFileSize: "Fichier le plus lourd",
+			rowMemorySize: "Caractères par mémoire",
 			rowHybridRetrieval: "Récupération hybride",
-			rowReranking: "Réordonnancement",
-			rowSearchFilters: "Filtres de recherche",
-			rowCustomRetrievalConfig: "Configuration de récupération personnalisée",
-			rowApiAccess: "Accès API",
-			rowProjects: "Projets",
-			rowEnvironments: "Environnements",
-			rowUsageAnalytics: "Analyse d'utilisation",
+			rowAsk: "Réponses tirées de la mémoire (/ask)",
+			rowContext: "Contexte pour les agents",
+			rowMcpSdks: "Serveur MCP et SDK",
+			rowApiKeys: "Clés API",
+			rowMemoryExport: "Export de mémoire",
 			rowWebhooks: "Webhooks",
+			rowProfiles: "Profils utilisateur et résumés",
+			rowBatch: "Opérations par lots",
+			rowPhi: "Détection des PHI",
 			rowManagedInfra: "Infrastructure gérée",
 			rowSelfHosted: "Déploiement auto-hébergé",
-			rowCustomStorage: "Stockage personnalisé",
 			rowDedicatedResources: "Ressources dédiées",
-			rowDeploymentControls: "Contrôles de déploiement",
-			rowApiKeys: "Clés API",
-			rowRbac: "RBAC",
-			rowSsoSaml: "SSO/SAML",
-			rowAuditLogs: "Journaux d'audit",
-			rowSecurityControls: "Contrôles de sécurité",
 			rowCommunitySupport: "Support communautaire",
 			rowEmailSupport: "Support par email",
 			rowPrioritySupport: "Support prioritaire",
 			rowDedicatedSupport: "Support dédié",
 			rowSla: "SLA",
-			reason1Title: "Sécurité de niveau entreprise",
-			reason1Desc:
-				"Chiffré en transit, chaque compte isolé dans la base de données, chaque mémoire exportable et supprimable.",
-			reason2Title: "Contexte en 70 ms",
-			reason2Desc:
-				"Côté serveur, l'assemblage du contexte prend 70 ms en médiane et 190 ms au 99e centile.",
-			reason3Title: "7× moins de contexte",
-			reason3Desc:
-				"93,6 % sur LongMemEval-S avec 4,1k tokens par lecture ; Mastra en utilise environ 30k.",
-			reason4Title: "84,1 % sur BEAM-1M",
-			reason4Desc:
-				"80,5 % à dix millions de tokens, lu par Claude Sonnet 5.5 selon le protocole de benchmark de mem0.",
-			reason5Title: "Agnostique au modèle",
-			reason5Desc: "Fonctionne avec tout LLM, framework ou stack d'agents.",
-			reason6Title: "Propriété totale des données",
-			reason6Desc: "Votre mémoire, vos données, votre contrôle. Toujours.",
 			criticalCard1Title: "Sécurité",
 			criticalCard1Desc:
-				"SSO, contrôles d'accès et exigences d'audit pour les environnements réglementés.",
+				"Clés API aux droits limités, chaque compte isolé dans la base de données, et détection des PHI pour les environnements réglementés.",
 			criticalCard2Title: "Mise à l'échelle",
 			criticalCard2Desc:
 				"Capacité personnalisée et infrastructure dédiée pour les charges de travail exigeantes.",
@@ -1853,19 +1689,19 @@ export const translations: Record<Language, TranslationDictionary> = {
 			selfHostYourInfra: "Votre infrastructure",
 			faq1Q: "Y a-t-il un plan gratuit ?",
 			faq1A:
-				"Oui, le plan Explorer est gratuit et conçu pour les développeurs qui expérimentent avec un contexte persistant.",
+				"Oui. La formule Free ne demande pas de carte et comprend 1 000 mémoires, 1 000 recherches par mois et 50 documents.",
 			faq2Q: "Comment l'utilisation est-elle mesurée ?",
 			faq2A:
-				"L'utilisation est mesurée en fonction du nombre d'utilisateurs actifs, de mémoires stockées et d'opérations de récupération chaque mois.",
-			faq3Q: "Qu'est-ce qui compte comme une opération de mémoire ?",
+				"Chaque formule fixe des limites de mémoires stockées, de recherches mensuelles, de stockage, de documents et de requêtes API par minute et par jour. GET /api/v1/usage indique où vous en êtes.",
+			faq3Q: "Qu'est-ce qui compte comme une recherche ?",
 			faq3A:
-				"Une opération de mémoire inclut toute action de création, lecture, mise à jour ou suppression sur votre mémoire.",
+				"Chaque appel à /ask compte comme une recherche. Stocker, modifier et supprimer des mémoires ne sont pas des recherches ; toutes les requêtes comptent dans les limites par minute et par jour de la formule.",
 			faq4Q: "Puis-je changer de formule ?",
 			faq4A:
 				"Oui ! Vous pouvez passer à une formule supérieure ou inférieure à tout moment.",
 			faq5Q: "Les limites non utilisées sont-elles reportées ?",
 			faq5A:
-				"Non, les limites d'utilisation non utilisées sont réinitialisées au début de chaque cycle de facturation.",
+				"Non. Les recherches non utilisées ne sont pas reportées ; le quota repart au début de chaque mois.",
 			faq6Q: "Puis-je faire tourner PiyAPI sur ma propre infrastructure ?",
 			faq6A:
 				"Oui, avec l'offre Entreprise, PiyAPI peut tourner sur votre propre infrastructure. Parlez-nous de vos besoins.",
@@ -1874,16 +1710,16 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"L'auto-hébergement inclut le contrôle total du déploiement, une infrastructure personnalisée et vos propres fournisseurs de modèles.",
 			faq8Q: "Proposez-vous des accords entreprise ?",
 			faq8A:
-				"Oui, notre formule Entreprise inclut des limites personnalisées, SSO/SAML, des journaux d'audit et un support prioritaire au déploiement.",
-			faq9Q: "Y a-t-il une option basée sur l'utilisation ?",
+				"Oui. Les contrats Enterprise couvrent des limites sur mesure, un déploiement dédié ou sur votre propre infrastructure, les conditions de contrat et de SLA, et un support dédié.",
+			faq9Q: "Existe-t-il une tarification à l'usage ?",
 			faq9A:
-				"Oui, au-delà des limites de base du plan, vous pouvez évoluer dynamiquement avec une tarification transparente.",
+				"Non. Free, Starter, Pro et Team sont des prix fixes mensuels ou annuels, avec des limites fixes et sans frais de dépassement. Les requêtes au-delà d'une limite sont refusées ; le quota de recherches repart chaque mois.",
 			faq10Q: "Puis-je exporter mes données ?",
 			faq10A:
 				"Absolument. Vous conservez la pleine propriété de vos données et pouvez les exporter à tout moment via notre API.",
 			faq11Q: "Proposez-vous du support pour les déploiements en production ?",
 			faq11A:
-				"Oui, nous fournissons un support prioritaire d'ingénierie et de déploiement à nos clients.",
+				"Oui. Pro et Team incluent un support prioritaire, et Enterprise ajoute un support dédié.",
 		},
 		waitPage: {
 			loading: "La mémoire est en cours de chargement...",
@@ -2161,37 +1997,33 @@ export const translations: Record<Language, TranslationDictionary> = {
 			billingLabel: "ABRECHNUNG",
 			billingMonthly: "Monatlich",
 			billingYearly: "Jährlich",
-			billingSave: "20% sparen",
+			billingSave: "Bis zu 22% sparen",
 			includedLabel: "ENTHALTEN",
 			contextCapacityLabel: "KONTEXTKAPAZITÄT",
-			retrievalsLabel: "Abrufe/Monat",
-			projectsLabel: "Projekte",
+			searchesLabel: "Suchen/Monat",
+			storageLabel: "Speicher",
 			coverageHeadline: "Was Ihr Plan tatsächlich abdeckt",
 			coverageSubline:
 				"Jeder Plan basiert auf denselben vier Infrastrukturdimensionen.",
-			stepsPrototype: "Prototyp",
-			stepsProduction: "Produktion",
-			stepsScale: "Skalierung",
-			stepsEnterprise: "Enterprise",
 			compareHeadline: "Alle Funktionen vergleichen",
 			compareSubline:
 				"Sehen Sie genau, wie sich jeder Plan unterscheidet, bevor Sie wählen.",
 			capabilityLabel: "FUNKTION",
 			recommendedLabel: "EMPFOHLEN",
-			calculatorHeadline: "Schätzen Sie Ihre monatliche Nutzung",
+			calculatorHeadline: "Finden Sie den passenden Plan",
 			calculatorSubline:
-				"Sagen Sie uns ungefähr, wie viel Kontext Ihre Anwendung verarbeitet, und wir zeigen Ihnen einen geschätzten Planbereich.",
+				"Sagen Sie uns ungefähr, wie viel Ihre Anwendung speichert und fragt, und wir schlagen den kleinsten passenden Plan vor.",
 			mauLabel: "MONATLICH AKTIVE NUTZER",
-			memoriesPerUserLabel: "ERSTELLTE ERINNERUNGEN PRO NUTZER",
-			retrievalRequestsLabel: "MONATLICHE ABRUFANFRAGEN",
-			projectsCountLabel: "PROJEKTE",
-			estimatedUsageLabel: "GESCHÄTZTE MONATLICHE NUTZUNG",
-			memoryOpsUnit: "Gedächtnisoperationen",
+			memoriesPerUserLabel: "GESPEICHERTE ERINNERUNGEN PRO NUTZER",
+			searchesPerMonthLabel: "/ASK-SUCHEN PRO MONAT",
+			estimatedUsageLabel: "GESCHÄTZTE NUTZUNG",
+			memoriesUnit: "gespeicherte Erinnerungen",
+			searchesUnit: "Suchen pro Monat",
 			suggestedPlanLabel: "EMPFOHLENER PLAN",
 			estimatedPriceLabel: "GESCHÄTZTER PREIS",
 			calculatorCta: "Mit dem Aufbau beginnen",
 			calculatorDisclaimer:
-				"Tatsächliche Nutzung und Preise können je nach Konfiguration und Infrastrukturanforderungen variieren.",
+				"Eine Schätzung anhand der Limits jedes Plans für gespeicherte Erinnerungen und monatliche Suchen. Speicher, Dokumente und Anfrageraten sind ebenfalls begrenzt; die Tabelle oben listet sie auf.",
 			selfHostHeadline: "Bevorzugen Sie die Eigenverantwortung?",
 			selfHostSubline:
 				"Im Enterprise-Plan kann PiyAPI auf Ihrer eigenen Infrastruktur laufen, mit dem Speicher und den Modellanbietern Ihrer Wahl. Unsere SDKs, der MCP-Server und die Integrationen sind Open Source unter MIT-Lizenz.",
@@ -2206,138 +2038,97 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Beginnen Sie mit dem kostenlosen Tarif und skalieren Sie, wenn Ihre Anwendung mehr Kontext benötigt.",
 			finalCtaStart: "Mit dem Aufbau beginnen",
 			finalCtaDocs: "Dokumentation lesen",
-			planExploreName: "Erkunden",
-			planBuildBadge: "AM BELIEBTESTEN",
-			planBuildName: "Aufbauen",
-			planScaleName: "Skalieren",
+			planFreeName: "Free",
+			planStarterName: "Starter",
+			planProName: "Pro",
+			planTeamName: "Team",
 			planEnterpriseName: "Enterprise",
-			planExploreDesc: "Zum Experimentieren mit persistentem Kontext",
-			planExploreBillingText: "Für Entwickler, die anfangen",
-			planExploreCta: "Mit dem Aufbau beginnen",
-			planExploreF1: "Begrenzter Speicher",
-			planExploreF2: "Grundlegendes Abrufen",
-			planExploreF3: "Entwickler-API",
-			planExploreF4: "Community-Support",
-			planExploreF5: "Grundlegende Nutzungsanalyse",
-			planBuildDesc: "Für Produktionsanwendungen",
-			planBuildBillingText: "Monatlich oder jährlich abgerechnet",
-			planBuildCta: "Mit dem Aufbau beginnen",
-			planBuildF1: "Erhöhte Speicherkapazität",
-			planBuildF2: "Höheres API-Volumen",
-			planBuildF3: "Erweitertes Abrufen",
-			planBuildF4: "Metadaten-Filterung",
-			planBuildF5: "Kontext auf Projektebene",
-			planBuildF6: "Nutzungsanalyse",
-			planBuildF7: "Entwickler-Support",
-			planScaleDesc: "Für KI-Anwendungen mit hohem Volumen",
-			planScaleBillingText: "Monatlich oder jährlich abgerechnet",
-			planScaleCta: "Skalierung starten",
-			planScaleF1: "Hohe Speicherlimits",
-			planScaleF2: "Hohes API-Volumen",
-			planScaleF3: "Erweitertes Abrufen",
-			planScaleF4: "Mehrere Projekte",
-			planScaleF5: "Team-Zusammenarbeit",
-			planScaleF6: "Erweiterte Analysen",
-			planScaleF7: "Priority-Support",
-			planScaleF8: "Längere Aufbewahrung",
+			planFreeDesc: "Um PiyAPI an einem echten Projekt auszuprobieren",
+			planFreeBillingText: "Ohne Kreditkarte",
+			planFreeCta: "Kostenlos starten",
+			planFreeF1: "Hybride Suche und /ask",
+			planFreeF2: "Kontextabruf für Agenten",
+			planFreeF3: "MCP-Server und SDKs",
+			planFreeF4: "50 Dokumente, 5 MB pro Datei",
+			planFreeF5: "Community-Support",
+			planStarterDesc: "Für Ihre erste Anwendung in Produktion",
+			planStarterF1: "Alles aus Free",
+			planStarterF2: "Webhooks",
+			planStarterF3: "Nutzerprofile und fortlaufende Zusammenfassungen",
+			planStarterF4: "500 Dokumente, 10 MB pro Datei",
+			planStarterF5: "E-Mail-Support",
+			planProDesc: "Für Produktionsanwendungen mit mehr Nutzern",
+			planProF1: "Alles aus Starter",
+			planProF2: "Batch-Operationen",
+			planProF3: "PHI-Erkennung",
+			planProF4: "2.000 Dokumente, 25 MB pro Datei",
+			planProF5: "Priorisierter Support",
+			planTeamDesc: "Für Anwendungen mit hohem Volumen",
+			planTeamF1: "Alles aus Pro",
+			planTeamF2: "2.000 API-Anfragen pro Minute",
+			planTeamF3: "10.000 Dokumente, 50 MB pro Datei",
+			planTeamF4: "100.000 Zeichen pro Erinnerung",
+			planTeamF5: "Priorisierter Support",
+			planPaidCta: "Mit dem Aufbau beginnen",
+			planBilledMonthly: "Monatlich oder jährlich abgerechnet",
+			planBilledYearly: "{amount} jährlich abgerechnet",
 			planEnterpriseDesc: "Für Organisationen, die in großem Maßstab arbeiten",
 			planEnterpriseBillingText: "Auf Ihre Bedürfnisse zugeschnitten",
 			planEnterpriseCta: "Mit Vertrieb sprechen",
 			planEnterpriseF1: "Benutzerdefinierte Limits",
 			planEnterpriseF2: "Dedizierte Infrastrukturoptionen",
-			planEnterpriseF3: "SSO/SAML",
-			planEnterpriseF4: "Audit-Protokolle",
-			planEnterpriseF5: "Erweiterte Sicherheitskontrollen",
-			planEnterpriseF6: "SLA-Optionen",
-			planEnterpriseF7: "Dedizierter Support",
-			planEnterpriseF8: "Benutzerdefinierte Integrationen",
-			planEnterpriseF9: "Daten- und Bereitstellungskontrollen",
-			planEnterpriseContextCapacity: "Benutzerdefiniert",
-			planEnterpriseProjects: "Unbegrenzt",
-			promise1Title: "Keine versteckten Gebühren",
-			promise1Desc:
-				"Transparente Preisgestaltung ohne unerwartete Kosten oder Überschreitungen.",
-			promise2Title: "Jederzeit kündigen",
-			promise2Desc:
-				"Keine Vertragsbindung. Stufen Sie ab oder kündigen Sie, wann immer Sie möchten.",
-			promise3Title: "Nutzungsbasierte Flexibilität",
-			promise3Desc:
-				"Zahlen Sie nur für das, was Sie nutzen. Skalieren Sie nach oben oder unten.",
-			promise4Title: "Dauerhaft kostenloser Plan",
-			promise4Desc:
-				"Unser Einstiegsplan ist dauerhaft kostenlos. Keine Kreditkarte erforderlich.",
+			planEnterpriseF3: "Läuft auf Ihrer eigenen Infrastruktur",
+			planEnterpriseF4: "SLA und Vertragsbedingungen nach Vereinbarung",
+			planEnterpriseF5: "Dedizierter Support",
 			coverage1Title: "Gedächtnis",
 			coverage1Desc:
 				"Wie viel persistenter Kontext in Ihrer Anwendung gespeichert werden kann.",
-			coverage1Example: "z. B. 10K bis 1M+ Erinnerungen",
+			coverage1Example: "Von 1.000 Erinnerungen in Free bis 500.000 in Team",
 			coverage2Title: "Abruf",
 			coverage2Desc:
-				"Wie viel Kontext auf Anfrage gesucht und abgerufen werden kann.",
-			coverage2Example: "z. B. 5K bis 5M Anfragen/Monat",
+				"Wie viele /ask-Suchen Sie pro Monat ausführen und wie schnell Sie die API aufrufen können.",
+			coverage2Example: "Von 1.000 Suchen pro Monat bis unbegrenzt",
 			coverage3Title: "Infrastruktur",
-			coverage3Desc:
-				"Speicher, Rechenleistung, Bereitstellungstopologie und Zuverlässigkeitsgarantien.",
+			coverage3Desc: "Speicher, Dokumente, Dateigrößen und wo PiyAPI läuft.",
 			coverage3Example: "Geteilt zu Dediziert",
 			coverage4Title: "Support",
 			coverage4Desc:
 				"Community-, Prioritäts- oder dedizierter Engineering-Support.",
 			coverage4Example: "Community zu Dediziert",
-			catMemory: "GEDAECHTNIS",
+			catUsage: "NUTZUNG",
+			catStorage: "SPEICHER",
 			catRetrieval: "ABRUF",
 			catPlatform: "PLATTFORM",
 			catInfrastructure: "INFRASTRUKTUR",
-			catSecurity: "SICHERHEIT",
 			catSupport: "SUPPORT",
-			rowMemoryStorage: "Gedächtnisspeicher",
-			rowMemoryRetrieval: "Gedächtnisabruf",
-			rowMemoryRetention: "Gedächtnisaufbewahrung",
-			rowMemoryExport: "Gedächtnisexport",
-			rowMetadataFiltering: "Metadaten-Filterung",
-			rowMemoryHistory: "Gedächtnisverlauf",
-			rowSemanticSearch: "Semantische Suche",
+			rowMemories: "Gespeicherte Erinnerungen",
+			rowSearches: "Suchen pro Monat (/ask)",
+			rowRequestsPerMinute: "API-Anfragen pro Minute",
+			rowRequestsPerDay: "API-Anfragen pro Tag",
+			rowDocuments: "Dokumente",
+			rowFileSize: "Größte Datei",
+			rowMemorySize: "Zeichen pro Erinnerung",
 			rowHybridRetrieval: "Hybrider Abruf",
-			rowReranking: "Neuordnung",
-			rowSearchFilters: "Suchfilter",
-			rowCustomRetrievalConfig: "Benutzerdefinierte Abrufkonfiguration",
-			rowApiAccess: "API-Zugang",
-			rowProjects: "Projekte",
-			rowEnvironments: "Umgebungen",
-			rowUsageAnalytics: "Nutzungsanalyse",
+			rowAsk: "Antworten aus dem Gedächtnis (/ask)",
+			rowContext: "Kontext für Agenten",
+			rowMcpSdks: "MCP-Server und SDKs",
+			rowApiKeys: "API-Schlüssel",
+			rowMemoryExport: "Gedächtnisexport",
 			rowWebhooks: "Webhooks",
+			rowProfiles: "Nutzerprofile und Zusammenfassungen",
+			rowBatch: "Batch-Operationen",
+			rowPhi: "PHI-Erkennung",
 			rowManagedInfra: "Verwaltete Infrastruktur",
 			rowSelfHosted: "Selbst gehostete Bereitstellung",
-			rowCustomStorage: "Benutzerdefinierter Speicher",
 			rowDedicatedResources: "Dedizierte Ressourcen",
-			rowDeploymentControls: "Bereitstellungskontrollen",
-			rowApiKeys: "API-Schlüssel",
-			rowRbac: "RBAC",
-			rowSsoSaml: "SSO/SAML",
-			rowAuditLogs: "Audit-Protokolle",
-			rowSecurityControls: "Sicherheitskontrollen",
 			rowCommunitySupport: "Community-Support",
 			rowEmailSupport: "E-Mail-Support",
 			rowPrioritySupport: "Prioritäts-Support",
 			rowDedicatedSupport: "Dedizierter Support",
 			rowSla: "SLA",
-			reason1Title: "Sicherheit auf Enterprise-Niveau",
-			reason1Desc:
-				"Verschlüsselt bei der Übertragung, jedes Konto in der Datenbank getrennt, jede Erinnerung exportier- und löschbar.",
-			reason2Title: "Kontext in 70 ms",
-			reason2Desc:
-				"Auf dem Server dauert das Zusammenstellen des Kontexts im Median 70 ms und im 99. Perzentil 190 ms.",
-			reason3Title: "7× weniger Kontext",
-			reason3Desc:
-				"93,6 % bei LongMemEval-S mit 4,1k Tokens pro Lesevorgang; Mastra nutzt etwa 30k.",
-			reason4Title: "84,1 % bei BEAM-1M",
-			reason4Desc:
-				"80,5 % bei zehn Millionen Tokens, gelesen von Claude Sonnet 5.5 nach mem0s Benchmark-Protokoll.",
-			reason5Title: "Modell-agnostisch",
-			reason5Desc: "Funktioniert mit jedem LLM, Framework oder Agenten-Stack.",
-			reason6Title: "Volle Datenhoheit",
-			reason6Desc: "Ihr Gedächtnis, Ihre Daten, Ihre Kontrolle. Immer.",
 			criticalCard1Title: "Sicherheit",
 			criticalCard1Desc:
-				"SSO, Zugriffskontrollen und Audit-Anforderungen für regulierte Umgebungen.",
+				"API-Schlüssel mit begrenzten Rechten, jedes Konto in der Datenbank isoliert und PHI-Erkennung für regulierte Umgebungen.",
 			criticalCard2Title: "Skalierung",
 			criticalCard2Desc:
 				"Benutzerdefinierte Kapazität und dedizierte Infrastruktur für anspruchsvolle Workloads.",
@@ -2348,19 +2139,19 @@ export const translations: Record<Language, TranslationDictionary> = {
 			selfHostYourInfra: "Ihre Infrastruktur",
 			faq1Q: "Gibt es einen kostenlosen Plan?",
 			faq1A:
-				"Ja, der Erkunden-Plan ist kostenlos und für Entwickler konzipiert, die mit persistentem Kontext experimentieren.",
+				"Ja. Der Free-Plan braucht keine Kreditkarte und enthält 1.000 Erinnerungen, 1.000 Suchen pro Monat und 50 Dokumente.",
 			faq2Q: "Wie wird die Nutzung gemessen?",
 			faq2A:
-				"Die Nutzung wird anhand der Anzahl aktiver Benutzer, gespeicherter Erinnerungen und Abrufoperationen pro Monat gemessen.",
-			faq3Q: "Was zählt als Gedächtnisoperation?",
+				"Jeder Plan begrenzt gespeicherte Erinnerungen, monatliche Suchen, Speicher, Dokumente sowie API-Anfragen pro Minute und pro Tag. GET /api/v1/usage zeigt Ihren aktuellen Stand.",
+			faq3Q: "Was zählt als Suche?",
 			faq3A:
-				"Eine Gedächtnisoperation umfasst jede Erstellungs-, Lese-, Aktualisierungs- oder Löschaktion in Ihrem Gedächtnisspeicher.",
+				"Jeder Aufruf von /ask zählt als eine Suche. Erinnerungen speichern, ändern und löschen sind keine Suchen; alle Anfragen zählen für die Minuten- und Tageslimits des Plans.",
 			faq4Q: "Kann ich den Plan später wechseln?",
 			faq4A:
 				"Ja! Sie können Ihren Plan jederzeit upgraden oder downgraden, um Ihren Anforderungen gerecht zu werden.",
 			faq5Q: "Werden ungenutzte Limits übertragen?",
 			faq5A:
-				"Nein, ungenutzte Nutzungslimits werden zu Beginn jedes Abrechnungszyklus zurückgesetzt.",
+				"Nein. Nicht genutzte Suchen verfallen; das Kontingent beginnt zu jedem Monatsanfang neu.",
 			faq6Q: "Kann ich PiyAPI auf meiner eigenen Infrastruktur betreiben?",
 			faq6A:
 				"Ja, im Enterprise-Plan kann PiyAPI auf Ihrer eigenen Infrastruktur laufen. Sprechen Sie mit uns über Ihre Anforderungen.",
@@ -2369,16 +2160,16 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Self-Hosting umfasst vollständige Bereitstellungskontrolle, benutzerdefinierte Infrastruktur und die Möglichkeit, eigene Modellanbieter zu verwenden.",
 			faq8Q: "Bieten Sie Enterprise-Vereinbarungen an?",
 			faq8A:
-				"Ja, unser Enterprise-Plan umfasst benutzerdefinierte Limits, SSO/SAML, Audit-Protokolle und Priority-Deployment-Support.",
-			faq9Q: "Gibt es eine nutzungsbasierte Option?",
+				"Ja. Enterprise-Verträge umfassen individuelle Limits, dedizierte oder eigene Infrastruktur, Vertrags- und SLA-Bedingungen sowie dedizierten Support.",
+			faq9Q: "Gibt es nutzungsbasierte Preise?",
 			faq9A:
-				"Ja, über die Basislimits des Plans hinaus können Sie dynamisch mit transparenter nutzungsbasierter Preisgestaltung skalieren.",
+				"Nein. Free, Starter, Pro und Team haben feste Monats- oder Jahrespreise mit festen Limits und ohne Zusatzkosten bei Überschreitung. Anfragen über einem Limit werden abgelehnt; das Suchkontingent beginnt jeden Monat neu.",
 			faq10Q: "Kann ich meine Daten exportieren?",
 			faq10A:
 				"Absolut. Sie behalten die volle Datenhoheit und können Ihre Daten jederzeit über unsere API exportieren.",
 			faq11Q: "Bieten Sie Support für Produktionsbereitstellungen an?",
 			faq11A:
-				"Ja, wir bieten Priority-Engineering- und Bereitstellungs-Support für unsere Skalieren- und Enterprise-Kunden.",
+				"Ja. Pro und Team enthalten priorisierten Support, Enterprise zusätzlich dedizierten Support.",
 		},
 		waitPage: {
 			loading: "Gedächtnis wird geladen...",
@@ -2656,36 +2447,32 @@ export const translations: Record<Language, TranslationDictionary> = {
 			billingLabel: "ОПЛАТА",
 			billingMonthly: "Ежемесячно",
 			billingYearly: "Ежегодно",
-			billingSave: "Сэкономьте 20%",
+			billingSave: "Скидка до 22%",
 			includedLabel: "ВКЛЮЧЕНО",
 			contextCapacityLabel: "ЁМКОСТЬ КОНТЕКСТА",
-			retrievalsLabel: "Запросов/мес",
-			projectsLabel: "Проекты",
+			searchesLabel: "Запросов/мес",
+			storageLabel: "Хранилище",
 			coverageHeadline: "Что реально включает ваш план",
 			coverageSubline:
 				"Каждый план построен на одних и тех же четырёх инфраструктурных измерениях.",
-			stepsPrototype: "Прототип",
-			stepsProduction: "Производство",
-			stepsScale: "Масштабирование",
-			stepsEnterprise: "Предприятие",
 			compareHeadline: "Сравните все возможности",
 			compareSubline: "Посмотрите точно, чем отличаются планы, перед выбором.",
 			capabilityLabel: "ВОЗМОЖНОСТЬ",
 			recommendedLabel: "РЕКОМЕНДУЕТСЯ",
-			calculatorHeadline: "Оцените ежемесячное использование",
+			calculatorHeadline: "Подберите подходящий тариф",
 			calculatorSubline:
-				"Расскажите нам примерно, каким контекстом управляет ваше приложение, и мы покажем ориентировочный диапазон плана.",
+				"Примерно укажите, сколько ваше приложение хранит и спрашивает, и мы предложим самый маленький тариф, которого хватит.",
 			mauLabel: "ЕЖЕМЕСЯЧНО АКТИВНЫХ ПОЛЬЗОВАТЕЛЕЙ",
-			memoriesPerUserLabel: "СОЗДАНО ВОСПОМИНАНИЙ НА ПОЛЬЗОВАТЕЛЯ",
-			retrievalRequestsLabel: "ЕЖЕМЕСЯЧНЫХ ЗАПРОСОВ ИЗВЛЕЧЕНИЯ",
-			projectsCountLabel: "ПРОЕКТЫ",
-			estimatedUsageLabel: "РАСЧЁТНОЕ ЕЖЕМЕСЯЧНОЕ ИСПОЛЬЗОВАНИЕ",
-			memoryOpsUnit: "операций памяти",
+			memoriesPerUserLabel: "ВОСПОМИНАНИЙ НА ПОЛЬЗОВАТЕЛЯ",
+			searchesPerMonthLabel: "ЗАПРОСОВ /ASK В МЕСЯЦ",
+			estimatedUsageLabel: "ОЦЕНКА ИСПОЛЬЗОВАНИЯ",
+			memoriesUnit: "воспоминаний хранится",
+			searchesUnit: "запросов в месяц",
 			suggestedPlanLabel: "РЕКОМЕНДУЕМЫЙ ПЛАН",
 			estimatedPriceLabel: "ОРИЕНТИРОВОЧНАЯ ЦЕНА",
 			calculatorCta: "Начать разработку",
 			calculatorDisclaimer:
-				"Фактическое использование и цены могут варьироваться в зависимости от конфигурации и требований к инфраструктуре.",
+				"Оценка по лимитам каждого тарифа на хранимые воспоминания и запросы в месяц. Хранилище, документы и частота запросов тоже ограничены; они перечислены в таблице выше.",
 			selfHostHeadline: "Предпочитаете запускать самостоятельно?",
 			selfHostSubline:
 				"В тарифе Enterprise PiyAPI может работать в вашей собственной инфраструктуре, с выбранными вами хранилищем и поставщиками моделей. Наши SDK, MCP-сервер и интеграции открыты под лицензией MIT.",
@@ -2700,135 +2487,98 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Начните с бесплатного уровня и масштабируйтесь, когда приложению понадобится больше контекста.",
 			finalCtaStart: "Начать разработку",
 			finalCtaDocs: "Читать документацию",
-			planExploreName: "Explore",
-			planBuildBadge: "САМЫЙ ПОПУЛЯРНЫЙ",
-			planBuildName: "Build",
-			planScaleName: "Scale",
+			planFreeName: "Free",
+			planStarterName: "Starter",
+			planProName: "Pro",
+			planTeamName: "Team",
 			planEnterpriseName: "Enterprise",
-			planExploreDesc: "Для экспериментов с постоянным контекстом",
-			planExploreBillingText: "Для разработчиков, которые только начинают",
-			planExploreCta: "Начать разработку",
-			planExploreF1: "Ограниченное хранилище памяти",
-			planExploreF2: "Базовый поиск",
-			planExploreF3: "API для разработчиков",
-			planExploreF4: "Поддержка сообщества",
-			planExploreF5: "Базовая аналитика использования",
-			planBuildDesc: "Для приложений в продакшене",
-			planBuildBillingText: "Оплата помесячно или за год",
-			planBuildCta: "Начать разработку",
-			planBuildF1: "Больший объём памяти",
-			planBuildF2: "Больше запросов к API",
-			planBuildF3: "Расширенный поиск",
-			planBuildF4: "Фильтрация по метаданным",
-			planBuildF5: "Контекст на уровне проекта",
-			planBuildF6: "Аналитика использования",
-			planBuildF7: "Поддержка разработчиков",
-			planScaleDesc: "Для AI-приложений с большой нагрузкой",
-			planScaleBillingText: "Оплата помесячно или за год",
-			planScaleCta: "Начать масштабирование",
-			planScaleF1: "Высокие лимиты памяти",
-			planScaleF2: "Большой объём запросов к API",
-			planScaleF3: "Расширенный поиск",
-			planScaleF4: "Несколько проектов",
-			planScaleF5: "Командная работа",
-			planScaleF6: "Расширенная аналитика",
-			planScaleF7: "Приоритетная поддержка",
-			planScaleF8: "Более долгое хранение",
+			planFreeDesc: "Чтобы попробовать PiyAPI на реальном проекте",
+			planFreeBillingText: "Без банковской карты",
+			planFreeCta: "Начать бесплатно",
+			planFreeF1: "Гибридный поиск и /ask",
+			planFreeF2: "Извлечение контекста для агентов",
+			planFreeF3: "MCP-сервер и SDK",
+			planFreeF4: "50 документов, 5 МБ на файл",
+			planFreeF5: "Поддержка сообщества",
+			planStarterDesc: "Для вашего первого приложения в продакшене",
+			planStarterF1: "Всё из Free",
+			planStarterF2: "Вебхуки",
+			planStarterF3: "Профили пользователей и скользящие сводки",
+			planStarterF4: "500 документов, 10 МБ на файл",
+			planStarterF5: "Поддержка по почте",
+			planProDesc: "Для приложений в продакшене с большим числом пользователей",
+			planProF1: "Всё из Starter",
+			planProF2: "Пакетные операции",
+			planProF3: "Обнаружение PHI",
+			planProF4: "2 000 документов, 25 МБ на файл",
+			planProF5: "Приоритетная поддержка",
+			planTeamDesc: "Для приложений с большой нагрузкой",
+			planTeamF1: "Всё из Pro",
+			planTeamF2: "2 000 запросов к API в минуту",
+			planTeamF3: "10 000 документов, 50 МБ на файл",
+			planTeamF4: "100 000 символов на воспоминание",
+			planTeamF5: "Приоритетная поддержка",
+			planPaidCta: "Начать разработку",
+			planBilledMonthly: "Оплата помесячно или за год",
+			planBilledYearly: "{amount} при оплате за год",
 			planEnterpriseDesc: "Для организаций с крупными нагрузками",
 			planEnterpriseBillingText: "Под ваши задачи",
 			planEnterpriseCta: "Связаться с отделом продаж",
 			planEnterpriseF1: "Индивидуальные лимиты",
 			planEnterpriseF2: "Выделенная инфраструктура",
-			planEnterpriseF3: "SSO/SAML",
-			planEnterpriseF4: "Журналы аудита",
-			planEnterpriseF5: "Расширенные настройки безопасности",
-			planEnterpriseF6: "Варианты SLA",
-			planEnterpriseF7: "Выделенная поддержка",
-			planEnterpriseF8: "Индивидуальные интеграции",
-			planEnterpriseF9: "Контроль данных и развёртывания",
-			planEnterpriseContextCapacity: "Индивидуально",
-			planEnterpriseProjects: "Без ограничений",
-			promise1Title: "Без скрытых платежей",
-			promise1Desc: "Прозрачные цены без неожиданных списаний и доплат.",
-			promise2Title: "Отмена в любой момент",
-			promise2Desc:
-				"Без долгосрочных контрактов. Понизьте тариф или отмените подписку, когда нужно.",
-			promise3Title: "Гибкость по использованию",
-			promise3Desc:
-				"Платите за то, что используете. Увеличивайте или уменьшайте объём по реальным потребностям.",
-			promise4Title: "Бесплатный тариф навсегда",
-			promise4Desc:
-				"Начальный тариф бесплатен навсегда. Карта для начала не нужна.",
+			planEnterpriseF3: "Работа на вашей собственной инфраструктуре",
+			planEnterpriseF4: "SLA и условия договора по договорённости",
+			planEnterpriseF5: "Выделенная поддержка",
 			coverage1Title: "Память",
 			coverage1Desc:
 				"Сколько постоянного контекста ваше приложение может хранить.",
-			coverage1Example: "например, от 10K до 1M+ воспоминаний",
+			coverage1Example: "От 1 000 воспоминаний на Free до 500 000 на Team",
 			coverage2Title: "Поиск",
-			coverage2Desc: "Сколько контекста можно искать и извлекать по запросу.",
-			coverage2Example: "например, от 5K до 5M запросов в месяц",
+			coverage2Desc:
+				"Сколько запросов /ask можно выполнить за месяц и как часто можно обращаться к API.",
+			coverage2Example: "От 1 000 запросов в месяц до неограниченного числа",
 			coverage3Title: "Инфраструктура",
-			coverage3Desc: "Хранилище, вычисления, схема развёртывания и надёжность.",
+			coverage3Desc:
+				"Хранилище, документы, размер файлов и где работает PiyAPI.",
 			coverage3Example: "От общей до выделенной",
 			coverage4Title: "Поддержка",
 			coverage4Desc:
 				"Поддержка сообщества, приоритетная или выделенная инженерная поддержка.",
 			coverage4Example: "От сообщества до выделенной",
-			catMemory: "ПАМЯТЬ",
+			catUsage: "ИСПОЛЬЗОВАНИЕ",
+			catStorage: "ХРАНИЛИЩЕ",
 			catRetrieval: "ИЗВЛЕЧЕНИЕ",
 			catPlatform: "ПЛАТФОРМА",
 			catInfrastructure: "ИНФРАСТРУКТУРА",
-			catSecurity: "БЕЗОПАСНОСТЬ",
 			catSupport: "ПОДДЕРЖКА",
-			rowMemoryStorage: "Хранение памяти",
-			rowMemoryRetrieval: "Извлечение памяти",
-			rowMemoryRetention: "Срок хранения памяти",
-			rowMemoryExport: "Экспорт памяти",
-			rowMetadataFiltering: "Фильтрация по метаданным",
-			rowMemoryHistory: "История памяти",
-			rowSemanticSearch: "Семантический поиск",
+			rowMemories: "Хранимые воспоминания",
+			rowSearches: "Запросов в месяц (/ask)",
+			rowRequestsPerMinute: "Запросов к API в минуту",
+			rowRequestsPerDay: "Запросов к API в день",
+			rowDocuments: "Документы",
+			rowFileSize: "Самый большой файл",
+			rowMemorySize: "Символов на воспоминание",
 			rowHybridRetrieval: "Гибридный поиск",
-			rowReranking: "Переранжирование",
-			rowSearchFilters: "Фильтры поиска",
-			rowCustomRetrievalConfig: "Настройка поиска",
-			rowApiAccess: "Доступ к API",
-			rowProjects: "Проекты",
-			rowEnvironments: "Окружения",
-			rowUsageAnalytics: "Аналитика использования",
+			rowAsk: "Ответы из памяти (/ask)",
+			rowContext: "Контекст для агентов",
+			rowMcpSdks: "MCP-сервер и SDK",
+			rowApiKeys: "Ключи API",
+			rowMemoryExport: "Экспорт памяти",
 			rowWebhooks: "Вебхуки",
+			rowProfiles: "Профили пользователей и сводки",
+			rowBatch: "Пакетные операции",
+			rowPhi: "Обнаружение PHI",
 			rowManagedInfra: "Управляемая инфраструктура",
 			rowSelfHosted: "Развёртывание в своей инфраструктуре",
-			rowCustomStorage: "Своё хранилище",
 			rowDedicatedResources: "Выделенные ресурсы",
-			rowDeploymentControls: "Управление развёртыванием",
-			rowApiKeys: "Ключи API",
-			rowRbac: "RBAC",
-			rowSsoSaml: "SSO/SAML",
-			rowAuditLogs: "Журналы аудита",
-			rowSecurityControls: "Настройки безопасности",
 			rowCommunitySupport: "Поддержка сообщества",
 			rowEmailSupport: "Поддержка по email",
 			rowPrioritySupport: "Приоритетная поддержка",
 			rowDedicatedSupport: "Выделенная поддержка",
 			rowSla: "SLA",
-			reason1Title: "Безопасность корпоративного уровня",
-			reason1Desc:
-				"Шифрование при передаче, изоляция каждого аккаунта в базе данных, экспорт и удаление любой записи.",
-			reason2Title: "Контекст за 70 мс",
-			reason2Desc:
-				"На сервере сборка контекста занимает 70 мс в медиане и 190 мс на 99-м перцентиле.",
-			reason3Title: "В 7 раз меньше контекста",
-			reason3Desc:
-				"93,6% на LongMemEval-S при 4,1 тыс. токенов на чтение; Mastra использует около 30 тыс.",
-			reason4Title: "84,1 % на BEAM-1M",
-			reason4Desc:
-				"80,5% на десяти миллионах токенов; читает Claude Sonnet 5.5, по протоколу бенчмарка mem0.",
-			reason5Title: "Не зависит от модели",
-			reason5Desc: "Работает с любой LLM, фреймворком или стеком агентов.",
-			reason6Title: "Полное владение данными",
-			reason6Desc: "Ваша память, ваши данные, ваш контроль.",
 			criticalCard1Title: "Безопасность",
 			criticalCard1Desc:
-				"SSO, контроль доступа и аудит для регулируемых отраслей.",
+				"API-ключи с ограниченными правами, изоляция каждого аккаунта в базе данных и обнаружение PHI для регулируемых сред.",
 			criticalCard2Title: "Масштаб",
 			criticalCard2Desc:
 				"Индивидуальная ёмкость и выделенная инфраструктура для требовательных нагрузок.",
@@ -2839,18 +2589,18 @@ export const translations: Record<Language, TranslationDictionary> = {
 			selfHostYourInfra: "Ваша инфраструктура",
 			faq1Q: "Есть ли бесплатный тариф?",
 			faq1A:
-				"Да, тариф Explore бесплатный и создан для разработчиков, которые пробуют постоянный контекст.",
+				"Да. Тариф Free не требует карты и включает 1 000 воспоминаний, 1 000 запросов в месяц и 50 документов.",
 			faq2Q: "Как измеряется использование?",
 			faq2A:
-				"Использование считается по числу активных пользователей, сохранённых воспоминаний и операций поиска за месяц.",
-			faq3Q: "Что считается операцией с памятью?",
+				"Каждый тариф ограничивает хранимые воспоминания, запросы в месяц, хранилище, документы и запросы к API в минуту и в день. GET /api/v1/usage показывает текущее использование.",
+			faq3Q: "Что считается запросом?",
 			faq3A:
-				"Любое создание, чтение, изменение или удаление в вашем хранилище памяти.",
+				"Каждый вызов /ask считается одним запросом. Сохранение, изменение и удаление воспоминаний запросами не считаются; все обращения к API учитываются в лимитах тарифа в минуту и в день.",
 			faq4Q: "Можно ли сменить тариф позже?",
 			faq4A: "Да. Тариф можно повысить или понизить в любой момент.",
 			faq5Q: "Переносятся ли неиспользованные лимиты?",
 			faq5A:
-				"Нет, неиспользованные лимиты обнуляются в начале каждого расчётного периода.",
+				"Нет. Неиспользованные запросы не переносятся; лимит обновляется в начале каждого месяца.",
 			faq6Q: "Можно ли запустить PiyAPI в своей инфраструктуре?",
 			faq6A:
 				"Да, в тарифе Enterprise PiyAPI может работать в вашей инфраструктуре. Расскажите нам о ваших требованиях.",
@@ -2859,16 +2609,16 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"Полный контроль над развёртыванием, своя инфраструктура и возможность подключить своих поставщиков моделей.",
 			faq8Q: "Заключаете ли вы корпоративные договоры?",
 			faq8A:
-				"Да, тариф Enterprise включает индивидуальные лимиты, SSO/SAML, журналы аудита и приоритетную помощь с развёртыванием.",
-			faq9Q: "Есть ли оплата по использованию?",
+				"Да. Договоры Enterprise включают индивидуальные лимиты, выделенную или вашу собственную инфраструктуру, условия договора и SLA, а также выделенную поддержку.",
+			faq9Q: "Есть ли оплата по факту использования?",
 			faq9A:
-				"Да, сверх лимитов базового тарифа можно масштабироваться с прозрачной оплатой по использованию.",
+				"Нет. Free, Starter, Pro и Team стоят фиксированную сумму в месяц или в год, с фиксированными лимитами и без доплат за превышение. Запросы сверх лимита отклоняются; лимит запросов обновляется каждый месяц.",
 			faq10Q: "Можно ли экспортировать данные?",
 			faq10A:
 				"Конечно. Данные принадлежат вам, и вы можете в любой момент экспортировать их через API.",
 			faq11Q: "Помогаете ли вы с развёртыванием в продакшене?",
 			faq11A:
-				"Да, клиентам тарифов Scale и Enterprise мы даём приоритетную инженерную поддержку и помощь с развёртыванием.",
+				"Да. Pro и Team включают приоритетную поддержку, а Enterprise добавляет выделенную поддержку.",
 		},
 		waitPage: {
 			loading: "Память загружается...",

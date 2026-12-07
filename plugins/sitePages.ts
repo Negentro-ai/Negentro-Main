@@ -69,10 +69,10 @@ export const SOFTWARE = {
 		"@type": "AggregateOffer",
 		priceCurrency: "USD",
 		lowPrice: "0",
-		highPrice: "99",
-		offerCount: 4,
+		highPrice: "158",
+		offerCount: 5,
 		description:
-			"Explore (free), Build ($19 a month), Scale ($99 a month), Enterprise (custom)",
+			"Free, Starter ($18 a month), Pro ($58 a month), Team ($158 a month), Enterprise (custom)",
 	},
 	publisher: { "@id": `${SITE}/#organization` },
 	sameAs: [
@@ -102,9 +102,9 @@ export const APP_PAGES: SitePage[] = [
 	{
 		url: "/pricing",
 		source: "pages/pricing.md",
-		title: "PiyAPI pricing: free to start, Build $19 and Scale $99 a month",
+		title: "PiyAPI pricing: free to start, then $18, $58 or $158 a month",
 		description:
-			"PiyAPI plans: Explore free (10K memories), Build $19 a month (100K memories, 250K retrievals), Scale $99 a month (1M+ memories, 5M retrievals), Enterprise custom. 97% fewer input tokens than the full history.",
+			"PiyAPI plans: Free, Starter $18 a month (25,000 memories), Pro $58 (100,000), Team $158 (500,000 and unlimited searches), Enterprise custom. 97% fewer input tokens than the full history.",
 	},
 	{
 		url: "/use-cases",
@@ -474,7 +474,7 @@ ${IDENTITY}
 
 ## Product
 
-- [Pricing](${a("/pricing")}): Explore free, Build $19 a month, Scale $99 a month, Enterprise custom
+- [Pricing](${a("/pricing")}): Free, Starter $18 a month, Pro $58, Team $158, Enterprise custom
 - [Documentation](${DOCS}) and [quickstart](${DOCS}/quickstart)
 - [Sign up](${SIGNUP})
 - Packages: npm @piyapi/sdk, @piyapi/mcp-server, @piyapi/ai-sdk; PyPI piyapi-memory, piyapi-langchain, piyapi-langgraph, piyapi-llamaindex; MCP registry io.github.Negentro-ai/piyapi

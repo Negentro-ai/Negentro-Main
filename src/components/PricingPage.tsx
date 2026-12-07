@@ -18,11 +18,108 @@ import { type Language, useLanguage } from "@/lib/i18n"
 
 /* ─────────────────────── types ─────────────────────── */
 type BillingCycle = "monthly" | "annual"
+type PlanId = "free" | "starter" | "pro" | "team" | "enterprise"
+type Translations = ReturnType<typeof useLanguage>["t"]
+
+/* ─────────────────────── plan limits ─────────────────────── */
+// The prices and limits PiyAPI's billing enforces: src/config/plans.ts and
+// src/config/planFeatures.ts in the PiyAPI repository, served live at
+// https://api.piyapi.cloud/api/v1/billing/plans. Change them there first, then
+// here. -1 means unlimited; storage is in decimal megabytes, as billing counts it.
+const PLAN_LIMITS: Record<
+	PlanId,
+	{
+		monthly: number | null
+		annualTotal: number | null
+		memories: number
+		searches: number
+		storageMB: number
+		documents: number
+		fileMB: number
+		memoryChars: number
+		perMinute: number
+		perDay: number
+	}
+> = {
+	free: {
+		monthly: 0,
+		annualTotal: 0,
+		memories: 1_000,
+		searches: 1_000,
+		storageMB: 100,
+		documents: 50,
+		fileMB: 5,
+		memoryChars: 10_000,
+		perMinute: 60,
+		perDay: 1_000,
+	},
+	starter: {
+		monthly: 18,
+		annualTotal: 168,
+		memories: 25_000,
+		searches: 50_000,
+		storageMB: 2_000,
+		documents: 500,
+		fileMB: 10,
+		memoryChars: 20_000,
+		perMinute: 300,
+		perDay: 10_000,
+	},
+	pro: {
+		monthly: 58,
+		annualTotal: 576,
+		memories: 100_000,
+		searches: 200_000,
+		storageMB: 10_000,
+		documents: 2_000,
+		fileMB: 25,
+		memoryChars: 50_000,
+		perMinute: 1_000,
+		perDay: 100_000,
+	},
+	team: {
+		monthly: 158,
+		annualTotal: 1_584,
+		memories: 500_000,
+		searches: -1,
+		storageMB: 50_000,
+		documents: 10_000,
+		fileMB: 50,
+		memoryChars: 100_000,
+		perMinute: 2_000,
+		perDay: -1,
+	},
+	enterprise: {
+		monthly: null,
+		annualTotal: null,
+		memories: -1,
+		searches: -1,
+		storageMB: -1,
+		documents: -1,
+		fileMB: 100,
+		memoryChars: 250_000,
+		perMinute: 5_000,
+		perDay: -1,
+	},
+}
+
+// The plans on cards and in the calculator, smallest first; Enterprise has its own band.
+const SELF_SERVE_PLANS = ["free", "starter", "pro", "team"] as const
+const TABLE_COLUMNS: PlanId[] = ["free", "starter", "pro", "team", "enterprise"]
+
+function planName(t: Translations, id: PlanId): string {
+	return {
+		free: t.pricing.planFreeName,
+		starter: t.pricing.planStarterName,
+		pro: t.pricing.planProName,
+		team: t.pricing.planTeamName,
+		enterprise: t.pricing.planEnterpriseName,
+	}[id]
+}
 
 /* ─────────────────────── plan values in the reader's language ─────────────────────── */
-// The plan data below writes prices, retention and levels in English ("Free",
-// "30 days", "Advanced"). These maps show them in the selected language; the
-// English strings stay the keys, so the checks on "Free" and "Custom" still hold.
+// The plan data below writes a few values in English ("Free", "Unlimited").
+// These maps show them in the selected language; the English strings stay the keys.
 const VALUE_TEXT: Record<Exclude<Language, "en">, Record<string, string>> = {
 	es: {
 		Free: "Gratis",
@@ -32,14 +129,8 @@ const VALUE_TEXT: Record<Exclude<Language, "en">, Record<string, string>> = {
 		"/month": "/mes",
 		"/mo": "/mes",
 		memories: "memorias",
-		"30 days": "30 días",
-		"180 days": "180 días",
-		"365 days": "365 días",
-		Basic: "Básico",
-		Standard: "Estándar",
-		Advanced: "Avanzado",
-		Full: "Completo",
 		Unlimited: "Ilimitado",
+		"By agreement": "Según contrato",
 		"Full deployment control": "Control total del despliegue",
 		"Custom infrastructure": "Infraestructura personalizada",
 		"Bring your own providers": "Tus propios proveedores de modelos",
@@ -54,14 +145,8 @@ const VALUE_TEXT: Record<Exclude<Language, "en">, Record<string, string>> = {
 		"/month": "/mois",
 		"/mo": "/mois",
 		memories: "mémoires",
-		"30 days": "30 jours",
-		"180 days": "180 jours",
-		"365 days": "365 jours",
-		Basic: "Basique",
-		Standard: "Standard",
-		Advanced: "Avancé",
-		Full: "Complet",
 		Unlimited: "Illimité",
+		"By agreement": "Selon contrat",
 		"Full deployment control": "Contrôle total du déploiement",
 		"Custom infrastructure": "Infrastructure personnalisée",
 		"Bring your own providers": "Vos propres fournisseurs de modèles",
@@ -76,14 +161,8 @@ const VALUE_TEXT: Record<Exclude<Language, "en">, Record<string, string>> = {
 		"/month": "/Monat",
 		"/mo": "/Monat",
 		memories: "Erinnerungen",
-		"30 days": "30 Tage",
-		"180 days": "180 Tage",
-		"365 days": "365 Tage",
-		Basic: "Basis",
-		Standard: "Standard",
-		Advanced: "Erweitert",
-		Full: "Vollständig",
 		Unlimited: "Unbegrenzt",
+		"By agreement": "Nach Vereinbarung",
 		"Full deployment control": "Volle Kontrolle über die Bereitstellung",
 		"Custom infrastructure": "Eigene Infrastruktur",
 		"Bring your own providers": "Eigene Modellanbieter",
@@ -98,20 +177,30 @@ const VALUE_TEXT: Record<Exclude<Language, "en">, Record<string, string>> = {
 		"/month": "/мес",
 		"/mo": "/мес",
 		memories: "воспоминаний",
-		"30 days": "30 дней",
-		"180 days": "180 дней",
-		"365 days": "365 дней",
-		Basic: "Базовый",
-		Standard: "Стандартный",
-		Advanced: "Расширенный",
-		Full: "Полный",
 		Unlimited: "Без ограничений",
+		"By agreement": "По договорённости",
 		"Full deployment control": "Полный контроль развёртывания",
 		"Custom infrastructure": "Своя инфраструктура",
 		"Bring your own providers": "Свои поставщики моделей",
 		"Data control": "Контроль над данными",
 		"Custom scaling": "Индивидуальное масштабирование",
 	},
+}
+
+const NUMBER_LOCALE: Record<Language, string> = {
+	en: "en-US",
+	es: "es-ES",
+	fr: "fr-FR",
+	de: "de-DE",
+	ru: "ru-RU",
+}
+
+const SIZE_UNITS: Record<Language, { mb: string; gb: string }> = {
+	en: { mb: "MB", gb: "GB" },
+	es: { mb: "MB", gb: "GB" },
+	fr: { mb: "Mo", gb: "Go" },
+	de: { mb: "MB", gb: "GB" },
+	ru: { mb: "МБ", gb: "ГБ" },
 }
 
 function localizePrice(language: Language, value: string): string {
@@ -125,117 +214,135 @@ function localizeValue(language: Language, value: string): string {
 	if (language === "en") return value
 	const map = VALUE_TEXT[language]
 	if (map[value]) return map[value]
-	// "10K memories", "5K/mo", "$19/mo": translate the unit, keep the number.
-	const memories = value.match(/^(\S+) memories$/)
-	if (memories) return `${memories[1]} ${map.memories}`
+	// "$58/mo": translate the unit, keep the number.
 	if (value.endsWith("/mo")) return `${value.slice(0, -3)}${map["/mo"]}`
 	return value
 }
 
+function formatCount(language: Language, value: number): string {
+	return new Intl.NumberFormat(NUMBER_LOCALE[language]).format(value)
+}
+
+function formatCompact(language: Language, value: number): string {
+	return new Intl.NumberFormat(NUMBER_LOCALE[language], {
+		notation: "compact",
+		maximumFractionDigits: 1,
+	}).format(value)
+}
+
+function formatSize(language: Language, megabytes: number): string {
+	const units = SIZE_UNITS[language]
+	return megabytes >= 1_000
+		? `${formatCount(language, megabytes / 1_000)} ${units.gb}`
+		: `${formatCount(language, megabytes)} ${units.mb}`
+}
+
+function formatLimit(language: Language, value: number): string {
+	return value === -1
+		? localizeValue(language, "Unlimited")
+		: formatCount(language, value)
+}
+
+/* ─────────────────────── comparison cells ─────────────────────── */
+// A cell is a check or a cross, a count, a size, or one of three words.
+type Cell = boolean | number | { mb: number } | "unlimited" | "agreement"
+
+const CELL_WORDS = {
+	unlimited: "Unlimited",
+	agreement: "By agreement",
+} as const
+
+function cellText(language: Language, cell: Exclude<Cell, boolean>): string {
+	if (typeof cell === "number") return formatCount(language, cell)
+	if (typeof cell === "object") return formatSize(language, cell.mb)
+	return localizeValue(language, CELL_WORDS[cell])
+}
+
+const CellValue: React.FC<{ cell: Cell; language: Language }> = ({
+	cell,
+	language,
+}) => {
+	if (typeof cell === "boolean") {
+		return cell ? (
+			<Check className="w-4.5 h-4.5 text-[#765DFB]" />
+		) : (
+			<X className="w-4 h-4 text-neutral-300" />
+		)
+	}
+	return (
+		<span className="text-neutral-600 text-[13px]">
+			{cellText(language, cell)}
+		</span>
+	)
+}
+
 /* ─────────────────────── data builders (use t) ─────────────────────── */
-function buildPlans(t: ReturnType<typeof useLanguage>["t"]) {
+function buildPlans(t: Translations) {
 	return [
 		{
-			name: t.pricing.planExploreName,
+			id: "free" as const,
 			badge: null,
-			monthlyPrice: "Free",
-			annualPrice: "Free",
-			unit: "",
-			description: t.pricing.planExploreDesc,
-			billingText: t.pricing.planExploreBillingText,
-			cta: t.pricing.planExploreCta,
+			description: t.pricing.planFreeDesc,
+			cta: t.pricing.planFreeCta,
 			ctaStyle: "outline" as const,
 			capacityLevel: 1,
-			contextCapacity: "10K memories",
-			retrievals: "5K",
-			projects: "1",
 			features: [
-				t.pricing.planExploreF1,
-				t.pricing.planExploreF2,
-				t.pricing.planExploreF3,
-				t.pricing.planExploreF4,
-				t.pricing.planExploreF5,
+				t.pricing.planFreeF1,
+				t.pricing.planFreeF2,
+				t.pricing.planFreeF3,
+				t.pricing.planFreeF4,
+				t.pricing.planFreeF5,
 			],
 		},
 		{
-			name: t.pricing.planBuildName,
-			badge: t.pricing.planBuildBadge,
-			monthlyPrice: "19",
-			annualPrice: "15",
-			unit: "/month",
-			description: t.pricing.planBuildDesc,
-			billingText: t.pricing.planBuildBillingText,
-			cta: t.pricing.planBuildCta,
+			id: "starter" as const,
+			badge: t.pricing.recommendedLabel,
+			description: t.pricing.planStarterDesc,
+			cta: t.pricing.planPaidCta,
 			ctaStyle: "filled" as const,
 			capacityLevel: 2,
-			contextCapacity: "100K memories",
-			retrievals: "250K",
-			projects: "5",
 			features: [
-				t.pricing.planBuildF1,
-				t.pricing.planBuildF2,
-				t.pricing.planBuildF3,
-				t.pricing.planBuildF4,
-				t.pricing.planBuildF5,
-				t.pricing.planBuildF6,
-				t.pricing.planBuildF7,
+				t.pricing.planStarterF1,
+				t.pricing.planStarterF2,
+				t.pricing.planStarterF3,
+				t.pricing.planStarterF4,
+				t.pricing.planStarterF5,
 			],
 		},
 		{
-			name: t.pricing.planScaleName,
+			id: "pro" as const,
 			badge: null,
-			monthlyPrice: "99",
-			annualPrice: "79",
-			unit: "/month",
-			description: t.pricing.planScaleDesc,
-			billingText: t.pricing.planScaleBillingText,
-			cta: t.pricing.planScaleCta,
+			description: t.pricing.planProDesc,
+			cta: t.pricing.planPaidCta,
 			ctaStyle: "dark" as const,
 			capacityLevel: 3,
-			contextCapacity: "1M+ memories",
-			retrievals: "5M",
-			projects: "25",
 			features: [
-				t.pricing.planScaleF1,
-				t.pricing.planScaleF2,
-				t.pricing.planScaleF3,
-				t.pricing.planScaleF4,
-				t.pricing.planScaleF5,
-				t.pricing.planScaleF6,
-				t.pricing.planScaleF7,
-				t.pricing.planScaleF8,
+				t.pricing.planProF1,
+				t.pricing.planProF2,
+				t.pricing.planProF3,
+				t.pricing.planProF4,
+				t.pricing.planProF5,
 			],
 		},
 		{
-			name: t.pricing.planEnterpriseName,
+			id: "team" as const,
 			badge: null,
-			monthlyPrice: "Custom",
-			annualPrice: "Custom",
-			unit: "",
-			description: t.pricing.planEnterpriseDesc,
-			billingText: t.pricing.planEnterpriseBillingText,
-			cta: t.pricing.planEnterpriseCta,
+			description: t.pricing.planTeamDesc,
+			cta: t.pricing.planPaidCta,
 			ctaStyle: "outline" as const,
 			capacityLevel: 4,
-			contextCapacity: t.pricing.planEnterpriseContextCapacity,
-			retrievals: "Custom",
-			projects: t.pricing.planEnterpriseProjects,
 			features: [
-				t.pricing.planEnterpriseF1,
-				t.pricing.planEnterpriseF2,
-				t.pricing.planEnterpriseF3,
-				t.pricing.planEnterpriseF4,
-				t.pricing.planEnterpriseF5,
-				t.pricing.planEnterpriseF6,
-				t.pricing.planEnterpriseF7,
-				t.pricing.planEnterpriseF8,
-				t.pricing.planEnterpriseF9,
+				t.pricing.planTeamF1,
+				t.pricing.planTeamF2,
+				t.pricing.planTeamF3,
+				t.pricing.planTeamF4,
+				t.pricing.planTeamF5,
 			],
 		},
 	]
 }
 
-function buildCoverageFeatures(t: ReturnType<typeof useLanguage>["t"]) {
+function buildCoverageFeatures(t: Translations) {
 	return [
 		{
 			icon: Database,
@@ -264,259 +371,110 @@ function buildCoverageFeatures(t: ReturnType<typeof useLanguage>["t"]) {
 	]
 }
 
-function buildComparisonData(t: ReturnType<typeof useLanguage>["t"]) {
+function buildComparisonData(t: Translations) {
+	const byPlan = (cell: (id: PlanId) => Cell) =>
+		Object.fromEntries(TABLE_COLUMNS.map((id) => [id, cell(id)])) as Record<
+			PlanId,
+			Cell
+		>
+	const limit = (value: number): Cell => (value === -1 ? "unlimited" : value)
+	// A feature that billing gates: included from this plan up (src/config/planFeatures.ts).
+	const from = (minPlan: PlanId) =>
+		byPlan((id) => TABLE_COLUMNS.indexOf(id) >= TABLE_COLUMNS.indexOf(minPlan))
+	const everyPlan = from("free")
+
 	return [
 		{
-			category: t.pricing.catMemory,
+			category: t.pricing.catUsage,
 			rows: [
 				{
-					name: t.pricing.rowMemoryStorage,
-					starter: "10K",
-					pro: "100K",
-					scale: "1M+",
-					enterprise: "Custom",
+					name: t.pricing.rowMemories,
+					cells: byPlan((id) => limit(PLAN_LIMITS[id].memories)),
 				},
 				{
-					name: t.pricing.rowMemoryRetrieval,
-					starter: "5K/mo",
-					pro: "250K/mo",
-					scale: "5M/mo",
-					enterprise: "Custom",
+					name: t.pricing.rowSearches,
+					cells: byPlan((id) => limit(PLAN_LIMITS[id].searches)),
 				},
 				{
-					name: t.pricing.rowMemoryRetention,
-					starter: "30 days",
-					pro: "180 days",
-					scale: "365 days",
-					enterprise: "Custom",
+					name: t.pricing.rowRequestsPerMinute,
+					cells: byPlan((id) => limit(PLAN_LIMITS[id].perMinute)),
 				},
 				{
-					name: t.pricing.rowMemoryExport,
-					starter: false,
-					pro: true,
-					scale: true,
-					enterprise: true,
+					name: t.pricing.rowRequestsPerDay,
+					cells: byPlan((id) => limit(PLAN_LIMITS[id].perDay)),
+				},
+			],
+		},
+		{
+			category: t.pricing.catStorage,
+			rows: [
+				{
+					name: t.pricing.storageLabel,
+					cells: byPlan((id) =>
+						PLAN_LIMITS[id].storageMB === -1
+							? "unlimited"
+							: { mb: PLAN_LIMITS[id].storageMB },
+					),
 				},
 				{
-					name: t.pricing.rowMetadataFiltering,
-					starter: false,
-					pro: true,
-					scale: true,
-					enterprise: true,
+					name: t.pricing.rowDocuments,
+					cells: byPlan((id) => limit(PLAN_LIMITS[id].documents)),
 				},
 				{
-					name: t.pricing.rowMemoryHistory,
-					starter: "—",
-					pro: "Basic",
-					scale: "Advanced",
-					enterprise: "Full",
+					name: t.pricing.rowFileSize,
+					cells: byPlan((id) => ({ mb: PLAN_LIMITS[id].fileMB })),
+				},
+				{
+					name: t.pricing.rowMemorySize,
+					cells: byPlan((id) => PLAN_LIMITS[id].memoryChars),
 				},
 			],
 		},
 		{
 			category: t.pricing.catRetrieval,
 			rows: [
-				{
-					name: t.pricing.rowSemanticSearch,
-					starter: true,
-					pro: true,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowHybridRetrieval,
-					starter: false,
-					pro: true,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowReranking,
-					starter: false,
-					pro: false,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowSearchFilters,
-					starter: true,
-					pro: true,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowCustomRetrievalConfig,
-					starter: false,
-					pro: false,
-					scale: true,
-					enterprise: true,
-				},
+				{ name: t.pricing.rowHybridRetrieval, cells: everyPlan },
+				{ name: t.pricing.rowAsk, cells: everyPlan },
+				{ name: t.pricing.rowContext, cells: everyPlan },
+				{ name: t.pricing.rowMcpSdks, cells: everyPlan },
 			],
 		},
 		{
 			category: t.pricing.catPlatform,
 			rows: [
-				{
-					name: t.pricing.rowApiAccess,
-					starter: true,
-					pro: true,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowProjects,
-					starter: "1",
-					pro: "5",
-					scale: "25",
-					enterprise: "Unlimited",
-				},
-				{
-					name: t.pricing.rowEnvironments,
-					starter: "1",
-					pro: "2",
-					scale: "5",
-					enterprise: "Custom",
-				},
-				{
-					name: t.pricing.rowUsageAnalytics,
-					starter: "Basic",
-					pro: "Standard",
-					scale: "Advanced",
-					enterprise: "Advanced",
-				},
-				{
-					name: t.pricing.rowWebhooks,
-					starter: false,
-					pro: true,
-					scale: true,
-					enterprise: true,
-				},
+				{ name: t.pricing.rowApiKeys, cells: everyPlan },
+				{ name: t.pricing.rowMemoryExport, cells: everyPlan },
+				{ name: t.pricing.rowWebhooks, cells: from("starter") },
+				{ name: t.pricing.rowProfiles, cells: from("starter") },
+				{ name: t.pricing.rowBatch, cells: from("pro") },
+				{ name: t.pricing.rowPhi, cells: from("pro") },
 			],
 		},
 		{
 			category: t.pricing.catInfrastructure,
 			rows: [
-				{
-					name: t.pricing.rowManagedInfra,
-					starter: true,
-					pro: true,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowSelfHosted,
-					starter: false,
-					pro: false,
-					scale: false,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowCustomStorage,
-					starter: false,
-					pro: false,
-					scale: false,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowDedicatedResources,
-					starter: false,
-					pro: false,
-					scale: false,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowDeploymentControls,
-					starter: false,
-					pro: false,
-					scale: true,
-					enterprise: true,
-				},
-			],
-		},
-		{
-			category: t.pricing.catSecurity,
-			rows: [
-				{
-					name: t.pricing.rowApiKeys,
-					starter: true,
-					pro: true,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowRbac,
-					starter: false,
-					pro: false,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowSsoSaml,
-					starter: false,
-					pro: false,
-					scale: false,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowAuditLogs,
-					starter: false,
-					pro: false,
-					scale: false,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowSecurityControls,
-					starter: false,
-					pro: false,
-					scale: "Standard",
-					enterprise: "Advanced",
-				},
+				{ name: t.pricing.rowManagedInfra, cells: everyPlan },
+				{ name: t.pricing.rowSelfHosted, cells: from("enterprise") },
+				{ name: t.pricing.rowDedicatedResources, cells: from("enterprise") },
 			],
 		},
 		{
 			category: t.pricing.catSupport,
 			rows: [
-				{
-					name: t.pricing.rowCommunitySupport,
-					starter: true,
-					pro: true,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowEmailSupport,
-					starter: false,
-					pro: true,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowPrioritySupport,
-					starter: false,
-					pro: false,
-					scale: true,
-					enterprise: true,
-				},
-				{
-					name: t.pricing.rowDedicatedSupport,
-					starter: false,
-					pro: false,
-					scale: false,
-					enterprise: true,
-				},
+				{ name: t.pricing.rowCommunitySupport, cells: everyPlan },
+				{ name: t.pricing.rowEmailSupport, cells: from("starter") },
+				{ name: t.pricing.rowPrioritySupport, cells: from("pro") },
+				{ name: t.pricing.rowDedicatedSupport, cells: from("enterprise") },
 				{
 					name: t.pricing.rowSla,
-					starter: false,
-					pro: false,
-					scale: false,
-					enterprise: true,
+					cells: { ...from("enterprise"), enterprise: "agreement" as const },
 				},
 			],
 		},
 	]
 }
 
-function buildFaqs(t: ReturnType<typeof useLanguage>["t"]) {
+function buildFaqs(t: Translations) {
 	return [
 		{ q: t.pricing.faq1Q, a: t.pricing.faq1A },
 		{ q: t.pricing.faq2Q, a: t.pricing.faq2A },
@@ -676,41 +634,37 @@ const SelfHostSection: React.FC = () => {
 	)
 }
 
-const PricingCalculator: React.FC = () => {
+const SLIDER_CLASS =
+	"w-full h-1 appearance-none rounded-full outline-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#765DFB]"
+
+function sliderFill(value: number, max: number) {
+	const percent = (value / max) * 100
+	return {
+		background: `linear-gradient(to right, #765DFB ${percent}%, #e5e5e5 ${percent}%)`,
+	}
+}
+
+const PricingCalculator: React.FC<{ onOpenConsole?: () => void }> = ({
+	onOpenConsole,
+}) => {
 	const { t, language } = useLanguage()
 	const [mau, setMau] = useState(2500)
 	const [memoriesPerUser, setMemoriesPerUser] = useState(40)
-	const [retrievals, setRetrievals] = useState(180000)
-	const [projects, setProjects] = useState(3)
+	const [searches, setSearches] = useState(180000)
 
-	const formatNumber = (num: number) => {
-		if (num >= 1000) return `${(num / 1000).toFixed(0)}K`
-		return num.toString()
-	}
-
-	const handleProjectChange = (delta: number) => {
-		setProjects((prev) => Math.max(1, Math.min(50, prev + delta)))
-	}
-
-	// Simplistic formula for memory operations for UI demonstration
-	const memoryOps = mau * memoriesPerUser + retrievals
-
-	let suggestedPlan = "Explore"
-	let estPrice = "Free"
-
-	if (memoryOps <= 10000) {
-		suggestedPlan = "Explore"
-		estPrice = "Free"
-	} else if (memoryOps <= 500000) {
-		suggestedPlan = "Build"
-		estPrice = "$19/mo"
-	} else if (memoryOps <= 5000000) {
-		suggestedPlan = "Scale"
-		estPrice = "$99/mo"
-	} else {
-		suggestedPlan = "Enterprise"
-		estPrice = "Custom"
-	}
+	// Stored memories and monthly /ask searches are the two limits that pick a
+	// plan; the smallest plan that covers both is the suggestion.
+	const memories = mau * memoriesPerUser
+	const fits = (limit: number, need: number) => limit === -1 || need <= limit
+	const suggested: PlanId =
+		SELF_SERVE_PLANS.find(
+			(id) =>
+				fits(PLAN_LIMITS[id].memories, memories) &&
+				fits(PLAN_LIMITS[id].searches, searches),
+		) ?? "enterprise"
+	const monthly = PLAN_LIMITS[suggested].monthly
+	const estPrice =
+		monthly === null ? "Custom" : monthly === 0 ? "Free" : `$${monthly}/mo`
 
 	return (
 		<section className="py-16 sm:py-20 lg:py-24 border-t border-neutral-100">
@@ -734,7 +688,7 @@ const PricingCalculator: React.FC = () => {
 									{t.pricing.mauLabel}
 								</span>
 								<span className="text-[13px] font-semibold text-[#765DFB]">
-									{mau.toLocaleString()}
+									{formatCount(language, mau)}
 								</span>
 							</div>
 							<input
@@ -743,11 +697,10 @@ const PricingCalculator: React.FC = () => {
 								max="10000"
 								step="100"
 								value={mau}
+								aria-label={t.pricing.mauLabel}
 								onChange={(e) => setMau(Number(e.target.value))}
-								className="w-full h-1 appearance-none rounded-full outline-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#765DFB]"
-								style={{
-									background: `linear-gradient(to right, #765DFB ${(mau / 10000) * 100}%, #e5e5e5 ${(mau / 10000) * 100}%)`,
-								}}
+								className={SLIDER_CLASS}
+								style={sliderFill(mau, 10000)}
 							/>
 						</div>
 
@@ -767,22 +720,21 @@ const PricingCalculator: React.FC = () => {
 								max="100"
 								step="1"
 								value={memoriesPerUser}
+								aria-label={t.pricing.memoriesPerUserLabel}
 								onChange={(e) => setMemoriesPerUser(Number(e.target.value))}
-								className="w-full h-1 appearance-none rounded-full outline-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#765DFB]"
-								style={{
-									background: `linear-gradient(to right, #765DFB ${(memoriesPerUser / 100) * 100}%, #e5e5e5 ${(memoriesPerUser / 100) * 100}%)`,
-								}}
+								className={SLIDER_CLASS}
+								style={sliderFill(memoriesPerUser, 100)}
 							/>
 						</div>
 
-						{/* Monthly Retrieval */}
+						{/* Monthly /ask searches */}
 						<div>
 							<div className="flex justify-between items-center mb-4">
 								<span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-widest">
-									{t.pricing.retrievalRequestsLabel}
+									{t.pricing.searchesPerMonthLabel}
 								</span>
 								<span className="text-[13px] font-semibold text-[#765DFB]">
-									{formatNumber(retrievals)}
+									{formatCompact(language, searches)}
 								</span>
 							</div>
 							<input
@@ -790,41 +742,12 @@ const PricingCalculator: React.FC = () => {
 								min="0"
 								max="500000"
 								step="10000"
-								value={retrievals}
-								onChange={(e) => setRetrievals(Number(e.target.value))}
-								className="w-full h-1 appearance-none rounded-full outline-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#765DFB]"
-								style={{
-									background: `linear-gradient(to right, #765DFB ${(retrievals / 500000) * 100}%, #e5e5e5 ${(retrievals / 500000) * 100}%)`,
-								}}
+								value={searches}
+								aria-label={t.pricing.searchesPerMonthLabel}
+								onChange={(e) => setSearches(Number(e.target.value))}
+								className={SLIDER_CLASS}
+								style={sliderFill(searches, 500000)}
 							/>
-						</div>
-
-						{/* Projects */}
-						<div>
-							<div className="flex justify-between items-center mb-4">
-								<span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-widest">
-									{t.pricing.projectsCountLabel}
-								</span>
-							</div>
-							<div className="inline-flex items-center border border-neutral-200 rounded-lg bg-white h-9 w-25 overflow-hidden">
-								<button
-									type="button"
-									onClick={() => handleProjectChange(-1)}
-									className="flex-1 flex items-center justify-center text-neutral-400 hover:text-neutral-900 transition-colors h-full cursor-pointer text-lg font-light pb-0.5"
-								>
-									-
-								</button>
-								<span className="text-[13px] font-medium text-neutral-950 w-8 text-center h-full flex items-center justify-center">
-									{projects}
-								</span>
-								<button
-									type="button"
-									onClick={() => handleProjectChange(1)}
-									className="flex-1 flex items-center justify-center text-neutral-400 hover:text-neutral-900 transition-colors h-full cursor-pointer text-lg font-light pb-0.5"
-								>
-									+
-								</button>
-							</div>
 						</div>
 					</div>
 
@@ -836,12 +759,15 @@ const PricingCalculator: React.FC = () => {
 							</p>
 							<div className="flex items-baseline gap-2">
 								<span className="text-[28px] sm:text-[34px] font-bold text-neutral-950 tracking-tight leading-none">
-									~{formatNumber(memoryOps)}
+									~{formatCompact(language, memories)}
 								</span>
 								<span className="text-[14px] text-neutral-500">
-									{t.pricing.memoryOpsUnit}
+									{t.pricing.memoriesUnit}
 								</span>
 							</div>
+							<p className="text-[13px] text-neutral-500 mt-3">
+								~{formatCompact(language, searches)} {t.pricing.searchesUnit}
+							</p>
 						</div>
 
 						<div className="border-t border-neutral-100 pt-6 mb-8 flex justify-between items-end">
@@ -850,7 +776,7 @@ const PricingCalculator: React.FC = () => {
 									{t.pricing.suggestedPlanLabel}
 								</p>
 								<p className="text-[18px] font-bold text-[#765DFB]">
-									{suggestedPlan}
+									{planName(t, suggested)}
 								</p>
 							</div>
 							<div className="text-right">
@@ -863,7 +789,11 @@ const PricingCalculator: React.FC = () => {
 							</div>
 						</div>
 
-						<button className="w-full bg-[#765DFB] hover:bg-[#6348e8] text-white font-semibold text-[13px] py-3 rounded-lg transition-colors mb-5 shadow-sm cursor-pointer">
+						<button
+							type="button"
+							onClick={onOpenConsole}
+							className="w-full bg-[#765DFB] hover:bg-[#6348e8] text-white font-semibold text-[13px] py-3 rounded-lg transition-colors mb-5 shadow-sm cursor-pointer"
+						>
 							{t.pricing.calculatorCta}
 						</button>
 
@@ -887,6 +817,13 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 	const coverageFeatures = buildCoverageFeatures(t)
 	const comparisonData = buildComparisonData(t)
 	const faqs = buildFaqs(t)
+	const enterpriseFeatures = [
+		t.pricing.planEnterpriseF1,
+		t.pricing.planEnterpriseF2,
+		t.pricing.planEnterpriseF3,
+		t.pricing.planEnterpriseF4,
+		t.pricing.planEnterpriseF5,
+	]
 
 	const [billing, setBilling] = useState<BillingCycle>("monthly")
 	const [openFaq, setOpenFaq] = useState<number | null>(null)
@@ -944,9 +881,21 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 w-full mt-4">
 						{plans.map((plan) => {
 							const isHighlighted = !!plan.badge
+							const limits = PLAN_LIMITS[plan.id]
+							const monthly = limits.monthly ?? 0
+							const annualTotal = limits.annualTotal ?? 0
+							const isFree = monthly === 0
+							const billingText = isFree
+								? t.pricing.planFreeBillingText
+								: billing === "monthly"
+									? t.pricing.planBilledMonthly
+									: t.pricing.planBilledYearly.replace(
+											"{amount}",
+											`$${formatCount(language, annualTotal)}`,
+										)
 							return (
 								<div
-									key={plan.name}
+									key={plan.id}
 									className={`relative bg-white rounded-2xl p-6 sm:p-7 text-left flex flex-col transition-all duration-300 ring-1 ${
 										isHighlighted
 											? "ring-2 ring-[#765DFB] shadow-xl shadow-[#765DFB]/10 z-10"
@@ -962,7 +911,7 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 
 									{/* Plan name */}
 									<h3 className="text-[20px] font-bold text-neutral-950 mb-1">
-										{plan.name}
+										{planName(t, plan.id)}
 									</h3>
 									<p className="text-[12px] text-neutral-500 mb-5 min-h-9">
 										{plan.description}
@@ -970,41 +919,38 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 
 									{/* Price */}
 									<div className="flex items-baseline gap-1 mb-1">
-										{plan.monthlyPrice !== "Custom" &&
-										plan.monthlyPrice !== "Free" ? (
+										{!isFree ? (
 											<>
 												<span className="text-[32px] sm:text-[38px] font-bold text-neutral-950 tracking-tight leading-none">
 													$
 													{billing === "monthly"
-														? plan.monthlyPrice
-														: plan.annualPrice}
+														? monthly
+														: formatCount(language, annualTotal / 12)}
 												</span>
 												<span className="text-[13px] text-neutral-500 font-medium ml-1">
-													{localizeValue(language, plan.unit)}
+													{localizeValue(language, "/month")}
 												</span>
 											</>
 										) : (
 											<span
 												className={`${
-													localizePrice(language, plan.monthlyPrice).length > 7
+													localizePrice(language, "Free").length > 7
 														? "text-[28px] sm:text-[32px] lg:text-[26px] xl:text-[30px] leading-tight"
 														: "text-[32px] sm:text-[38px] leading-none"
 												} font-bold text-neutral-950 tracking-tight`}
 											>
-												{localizePrice(language, plan.monthlyPrice)}
+												{localizePrice(language, "Free")}
 											</span>
 										)}
 									</div>
 									<p className="text-[11.5px] text-neutral-400 mb-6 h-4.5">
-										{plan.billingText}
+										{billingText}
 									</p>
 
 									{/* CTA */}
 									<button
 										type="button"
-										onClick={
-											plan.ctaStyle === "filled" ? onOpenConsole : undefined
-										}
+										onClick={onOpenConsole}
 										className={`w-full py-2.5 rounded-lg text-[13px] font-semibold transition-all duration-200 cursor-pointer mb-8 ${
 											plan.ctaStyle === "filled"
 												? "bg-[#765DFB] text-white hover:bg-[#6348e8] shadow-sm"
@@ -1026,23 +972,24 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 											{[1, 2, 3, 4].map((level) => (
 												<div
 													key={level}
-													className={`h-1 flex-1 rounded-full ${level <= (plan.capacityLevel as number) ? "bg-[#765DFB]" : "bg-neutral-200"}`}
+													className={`h-1 flex-1 rounded-full ${level <= plan.capacityLevel ? "bg-[#765DFB]" : "bg-neutral-200"}`}
 												/>
 											))}
 										</div>
 										<p className="text-[13px] font-semibold text-neutral-950 mb-3 border-b border-neutral-100 pb-3">
-											{localizeValue(language, plan.contextCapacity)}
+											{formatCount(language, limits.memories)}{" "}
+											{localizeValue(language, "memories")}
 										</p>
 										<div className="flex justify-between items-center text-[12px] text-neutral-500 mb-2">
-											<span>{t.pricing.retrievalsLabel}</span>
+											<span>{t.pricing.searchesLabel}</span>
 											<span className="text-neutral-950">
-												{localizeValue(language, plan.retrievals)}
+												{formatLimit(language, limits.searches)}
 											</span>
 										</div>
 										<div className="flex justify-between items-center text-[12px] text-neutral-500 mb-1 border-b border-neutral-100 pb-3">
-											<span>{t.pricing.projectsLabel}</span>
+											<span>{t.pricing.storageLabel}</span>
 											<span className="text-neutral-950">
-												{localizeValue(language, plan.projects)}
+												{formatSize(language, limits.storageMB)}
 											</span>
 										</div>
 									</div>
@@ -1052,9 +999,9 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 										{t.pricing.includedLabel}
 									</p>
 									<ul className="space-y-3.5 flex-1">
-										{plan.features.map((feature, idx) => (
+										{plan.features.map((feature) => (
 											<li
-												key={idx}
+												key={feature}
 												className="flex items-start gap-2.5 text-[12.5px] text-neutral-600"
 											>
 												<Check
@@ -1068,6 +1015,44 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 								</div>
 							)
 						})}
+					</div>
+
+					{/* Enterprise: the fifth plan, priced by agreement */}
+					<div className="mt-6 bg-white rounded-2xl p-6 sm:p-7 text-left flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-10 transition-all duration-300 ring-1 ring-neutral-200 hover:ring-[#765DFB] shadow-sm hover:shadow-md">
+						<div className="lg:w-[24%] shrink-0">
+							<h3 className="text-[20px] font-bold text-neutral-950 mb-1">
+								{t.pricing.planEnterpriseName}
+							</h3>
+							<p className="text-[12px] text-neutral-500 mb-4">
+								{t.pricing.planEnterpriseDesc}
+							</p>
+							<p className="text-[26px] font-bold text-neutral-950 tracking-tight leading-none mb-1">
+								{localizePrice(language, "Custom")}
+							</p>
+							<p className="text-[11.5px] text-neutral-400">
+								{t.pricing.planEnterpriseBillingText}
+							</p>
+						</div>
+						<ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 flex-1">
+							{enterpriseFeatures.map((feature) => (
+								<li
+									key={feature}
+									className="flex items-start gap-2.5 text-[12.5px] text-neutral-600"
+								>
+									<Check
+										className="w-3.5 h-3.5 mt-0.75 shrink-0 text-[#765DFB]"
+										strokeWidth={2.5}
+									/>
+									<span className="leading-snug">{feature}</span>
+								</li>
+							))}
+						</ul>
+						<a
+							href={`mailto:${t.footer.contactEmail}?subject=${encodeURIComponent("PiyAPI Enterprise")}`}
+							className="lg:w-48 shrink-0 inline-flex items-center justify-center py-2.5 px-6 rounded-lg text-[13px] font-semibold bg-neutral-950 text-white hover:bg-neutral-800 shadow-sm transition-all duration-200"
+						>
+							{t.pricing.planEnterpriseCta}
+						</a>
 					</div>
 				</div>
 			</section>
@@ -1129,29 +1114,34 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 					</div>
 
 					<div className="max-w-270 mx-auto overflow-x-auto rounded-xl border border-neutral-200">
-						<table className="w-full text-sm border-collapse">
+						<table className="w-full min-w-190 text-sm border-collapse">
 							<thead>
 								<tr className="border-b border-neutral-200">
-									<th className="text-left py-5 px-6 font-semibold text-neutral-400 text-[10px] uppercase tracking-wider w-[28%] bg-white">
+									<th className="text-left py-5 px-6 font-semibold text-neutral-400 text-[10px] uppercase tracking-wider w-[25%] bg-white">
 										{t.pricing.capabilityLabel}
 									</th>
-									<th className="text-left py-5 px-6 font-semibold text-neutral-950 text-[14px] w-[18%] bg-white">
-										{t.pricing.planExploreName}
-									</th>
-									<th className="text-left py-3 px-6 text-[14px] w-[18%] bg-[#f5f3ff] relative">
-										<div className="text-[#765DFB] text-[8px] font-bold uppercase tracking-wider mb-1">
-											{t.pricing.recommendedLabel}
-										</div>
-										<div className="font-semibold text-neutral-950">
-											{t.pricing.planBuildName}
-										</div>
-									</th>
-									<th className="text-left py-5 px-6 font-semibold text-neutral-950 text-[14px] w-[18%] bg-white">
-										{t.pricing.planScaleName}
-									</th>
-									<th className="text-left py-5 px-6 font-semibold text-neutral-950 text-[14px] w-[18%] bg-white">
-										{t.pricing.planEnterpriseName}
-									</th>
+									{TABLE_COLUMNS.map((id) =>
+										id === "starter" ? (
+											<th
+												key={id}
+												className="text-left py-3 px-4 text-[14px] w-[15%] bg-[#f5f3ff] relative"
+											>
+												<div className="text-[#765DFB] text-[8px] font-bold uppercase tracking-wider mb-1">
+													{t.pricing.recommendedLabel}
+												</div>
+												<div className="font-semibold text-neutral-950">
+													{planName(t, id)}
+												</div>
+											</th>
+										) : (
+											<th
+												key={id}
+												className="text-left py-5 px-4 font-semibold text-neutral-950 text-[14px] w-[15%] bg-white"
+											>
+												{planName(t, id)}
+											</th>
+										),
+									)}
 								</tr>
 							</thead>
 							<tbody>
@@ -1159,7 +1149,7 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 									<Fragment key={`cat-${cat.category}`}>
 										<tr>
 											<td
-												colSpan={5}
+												colSpan={TABLE_COLUMNS.length + 1}
 												className="pt-8 pb-3 px-6 text-[10px] font-bold text-neutral-400 uppercase tracking-widest bg-white"
 											>
 												{cat.category}
@@ -1173,58 +1163,17 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 												<td className="py-4 px-6 text-neutral-600 font-normal text-[13px] bg-white">
 													{row.name}
 												</td>
-												<td className="py-4 px-6 text-left bg-white">
-													{typeof row.starter === "boolean" ? (
-														row.starter ? (
-															<Check className="w-4.5 h-4.5 text-[#765DFB]" />
-														) : (
-															<X className="w-4 h-4 text-neutral-300" />
-														)
-													) : (
-														<span className="text-neutral-600 text-[13px]">
-															{localizeValue(language, row.starter)}
-														</span>
-													)}
-												</td>
-												<td className="py-4 px-6 text-left bg-[#f5f3ff]">
-													{typeof row.pro === "boolean" ? (
-														row.pro ? (
-															<Check className="w-4.5 h-4.5 text-[#765DFB]" />
-														) : (
-															<X className="w-4 h-4 text-neutral-300" />
-														)
-													) : (
-														<span className="text-neutral-600 text-[13px]">
-															{localizeValue(language, row.pro)}
-														</span>
-													)}
-												</td>
-												<td className="py-4 px-6 text-left bg-white">
-													{typeof row.scale === "boolean" ? (
-														row.scale ? (
-															<Check className="w-4.5 h-4.5 text-[#765DFB]" />
-														) : (
-															<X className="w-4 h-4 text-neutral-300" />
-														)
-													) : (
-														<span className="text-neutral-600 text-[13px]">
-															{localizeValue(language, row.scale)}
-														</span>
-													)}
-												</td>
-												<td className="py-4 px-6 text-left bg-white">
-													{typeof row.enterprise === "boolean" ? (
-														row.enterprise ? (
-															<Check className="w-4.5 h-4.5 text-[#765DFB]" />
-														) : (
-															<X className="w-4 h-4 text-neutral-300" />
-														)
-													) : (
-														<span className="text-neutral-600 text-[13px]">
-															{localizeValue(language, row.enterprise)}
-														</span>
-													)}
-												</td>
+												{TABLE_COLUMNS.map((id) => (
+													<td
+														key={id}
+														className={`py-4 px-4 text-left ${id === "starter" ? "bg-[#f5f3ff]" : "bg-white"}`}
+													>
+														<CellValue
+															cell={row.cells[id]}
+															language={language}
+														/>
+													</td>
+												))}
 											</tr>
 										))}
 									</Fragment>
@@ -1236,7 +1185,7 @@ export const PricingPage: React.FC<{ onOpenConsole?: () => void }> = ({
 			</section>
 
 			{/* ────────── Section 3.5: Pricing Calculator ────────── */}
-			<PricingCalculator />
+			<PricingCalculator onOpenConsole={onOpenConsole} />
 
 			{/* ────────── Section 3.6: Self Host ────────── */}
 			<SelfHostSection />

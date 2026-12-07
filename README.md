@@ -312,8 +312,9 @@ graph LR
 
 ## Deployment
 
-PiyAPI runs as a hosted API at [piyapi.cloud](https://piyapi.cloud): start on the free Explore plan, with nothing to
-operate. The Enterprise plan adds dedicated infrastructure, SSO/SAML, audit logs and data and deployment controls;
+PiyAPI runs as a hosted API at [piyapi.cloud](https://piyapi.cloud): start on the Free plan, with nothing to
+operate; paid plans start at $18 a month ([pricing](https://www.negentro.tech/pricing)). Enterprise adds custom limits,
+dedicated infrastructure or your own, and SLA and contract terms by agreement;
 [talk to us](https://www.negentro.tech/company).
 
 The client libraries, the MCP server and the framework integrations are open source (MIT) at

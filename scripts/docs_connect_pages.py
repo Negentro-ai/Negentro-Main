@@ -56,7 +56,7 @@ const { results } = await client.search.semantic("How should I format replies?",
 const context = results.map((r) => r.memory.content).join("\\n");
 ```"""
 
-KEY = "Get an API key at [piyapi.cloud](https://piyapi.cloud); the Explore plan is free."
+KEY = "Get an API key at [piyapi.cloud](https://piyapi.cloud); the Free plan needs no card."
 
 # kind: "mcp" = an MCP client (coding agent or harness); "framework" = SDK in tools, MCP optional; "voice" = SDK per turn
 PAGES = {
