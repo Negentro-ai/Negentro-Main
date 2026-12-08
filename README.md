@@ -72,16 +72,15 @@ chosen on its own questions. Full method and every caveat:
 
 | | |
 |---|---|
-| 🧠 **Memory Engine** | 8-operator unified surface — store, retrieve, update, delete, merge, summarize, pin, verify. Handles temporal changes, contradictions, and automatic forgetting. |
-| 🔍 **Hybrid Search** | Dense vector similarity + BM25 keyword search in a single query. Tunable alpha blending. |
-| 🤖 **Cognitive RAG** | Context-aware Q&A with auto-citations. Not just retrieval — reasoning over your memory graph. |
-| 🕰️ **Bitemporal Time Travel** | PiyGraph knowledge graph with `valid_at` vs `system_at` reasoning. Query your data as it was at any point in time. |
-| 🔌 **12 Data Connectors** | Google Drive · Gmail · Notion · OneDrive · GitHub · Slack · Salesforce · HubSpot · Jira · Confluence · Linear · Web Crawler — auto-sync with real-time CDC webhooks. |
+| 🧠 **Memory** | Store, correct, pin and forget memories, one namespace per user. Updates keep the old text as versions you can roll back to. |
+| 🔍 **Hybrid Search** | Search by meaning and by exact words in one query; the server picks the balance per query, or you set it. |
+| 🤖 **Context and answers** | `/context/retrieve` returns the relevant memories within a token budget; `/ask` answers from them and lists its sources. |
+| 🕰️ **Time-aware** | Each memory records when it happened (`event_time`) as well as when it was stored, so questions about time use the right dates. |
+| 🔌 **Connectors** | Google Drive · Gmail · Notion · GitHub · Slack · Jira · Obsidian · a web clipper · chat exports from ChatGPT, Claude and Gemini. |
 | 📄 **Multi-modal Processing** | PDFs, images (OCR), videos (transcription), code (AST-aware chunking). Upload and it works. |
 | 🔐 **Privacy & Compliance** | PHI/PII redaction, tokenization, audit logs, legal hold, data residency, geo-fencing. |
-| 🌿 **Speculative Branching** | Create memory branches, diff them, and merge — like Git for your AI's knowledge. |
 | 🧩 **63 MCP Tools** | Memory in Claude Code, Cursor, Codex, Claude Desktop, VS Code, Windsurf, Zed and other MCP clients; a 6-tool core profile keeps prompts small. |
-| 🔑 **BYOK** | Bring Your Own Key — multi-provider routing with automatic failover across OpenAI, Anthropic, Google, and more. |
+| 🔑 **Your own model keys** | `/ask` answers with your own OpenAI, Anthropic, Google, DeepSeek or other provider key, saved in your account or sent per request. |
 
 ---
 
@@ -131,29 +130,27 @@ Add to your `claude_desktop_config.json` or `mcp_config.json`:
 }
 ```
 
-Or use the remote MCP server directly:
+Or let the installer write it for you (`--list` shows the 20+ supported apps):
 
-```json
-{
-  "mcpServers": {
-    "piyapi": {
-      "url": "https://mcp.piyapi.cloud/mcp"
-    }
-  }
-}
+```bash
+npx -y @piyapi/mcp-server install cursor --api-key YOUR_PIYAPI_API_KEY
 ```
 
-**Supported clients:** Claude Desktop · Cursor · Windsurf · VS Code · Claude Code · OpenCode
+Clients that take a URL use the hosted endpoint, `https://mcp.piyapi.cloud/mcp` (Streamable HTTP), with your key in
+`Authorization: Bearer <PiyAPI key>`.
 
 ### What your AI gets
 
 | Tool | What it does |
 |---|---|
-| `memory` | Store, update, merge, or forget information. 8 operators in one unified surface. |
-| `recall` | Hybrid search across memories — vector similarity + keyword matching with tunable alpha. |
-| `context` | Injects your full profile, preferences, and recent activity into the conversation. |
-| `ask` | Cognitive RAG — answers questions with auto-generated citations from your memory graph. |
-| `graph` | Traverse the PiyGraph knowledge graph with bitemporal time-travel queries. |
+| `get_memory_context` | The memories that bear on the current question, within a token budget |
+| `search_memories` | Hybrid search (meaning and exact words) across memories |
+| `ask_memory` | An answer from the memories, with the ones it used |
+| `store_memory` | Store a new memory |
+| `update_memory` | Correct a memory; the old text is kept as a version |
+| `delete_memory` | Delete a memory |
+
+These six are the core profile (`PIYAPI_MCP_PROFILE=core`); the full profile has 63 tools.
 
 ---
 
@@ -175,43 +172,30 @@ npm install @piyapi/sdk    # or: pip install piyapi-memory
 ```typescript
 import { PiyAPIClient } from '@piyapi/sdk';
 
-const client = new PiyAPIClient({
-  apiKey: process.env.PIYAPI_API_KEY!,
-  baseUrl: 'https://api.piyapi.cloud',
-});
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY });
 
-// 1. Store a memory
-await client.memory.create({
+// 1. Store a memory (one namespace per end user)
+await client.memories.create({
   content: 'User prefers dark mode UI and works primarily with React and TypeScript.',
-  metadata: { source: 'onboarding_chat', user_id: 'usr_9918' },
+  namespace: 'user_9918',
+  metadata: { source: 'onboarding_chat' },
 });
 
-// 2. Hybrid search — vector + keyword in one call
-const results = await client.search({
-  query: 'What frontend framework does the user prefer?',
+// 2. Hybrid search: meaning and exact words in one call
+const { results } = await client.search.hybrid('What frontend framework does the user prefer?', {
+  namespace: 'user_9918',
   limit: 5,
-  alpha: 0.7, // 0 = pure keyword, 1 = pure vector
 });
 
-// 3. Cognitive RAG with citations
-const answer = await client.ask({
-  query: 'Summarize the user\'s code preferences and UI choices.',
-  temperature: 0.2,
-});
-// answer.response → Natural language answer
-// answer.citations → Source memories used
-
-// 4. Bitemporal time-travel query (unique feature)
-const snapshot = await client.graph.query({
-  valid_at: '2026-01-15T00:00:00Z',   // When the fact was true
-  system_at: '2026-03-01T00:00:00Z',  // When the system recorded it
-  query: "What was the user's role?",
+// 3. The context an answer needs, for your own model's prompt
+const context = await client.context.retrieve("Summarize the user's code preferences.", {
+  namespace: 'user_9918',
+  maxTokens: 2000,
 });
 
-// 5. Memory branching (unique feature)
-const branch = await client.branches.create({ name: 'experiment-a', base: 'main' });
-const diff = await client.branches.diff('main', 'experiment-a');
-await client.branches.merge('experiment-a', 'main');
+// 4. Or an answer, with the memories it used
+const answer = await client.ask("Summarize the user's code preferences.", { namespace: 'user_9918' });
+console.log(answer.answer, answer.sources);
 ```
 </details>
 
@@ -219,56 +203,41 @@ await client.branches.merge('experiment-a', 'main');
 <summary><b>Python</b></summary>
 
 ```python
-from piyapi import PiyAPIClient
+import os
+from piyapi_memory import PiyAPIClient
 
-client = PiyAPIClient(api_key="sk_live_...")
+client = PiyAPIClient(api_key=os.environ["PIYAPI_API_KEY"])
 
-# 1. Store a memory
-client.memory.store(
-    content="User prefers dark mode UI and works primarily with React and TypeScript.",
-    metadata={"source": "onboarding_chat", "user_id": "usr_9918"}
+# 1. Store a memory (one namespace per end user)
+client.create_memory(
+    "User prefers dark mode UI and works primarily with React and TypeScript.",
+    namespace="user_9918",
+    metadata={"source": "onboarding_chat"},
 )
 
 # 2. Hybrid search
-results = client.search(query="frontend framework preference", limit=5, alpha=0.7)
+for r in client.hybrid_search("frontend framework preference", namespace="user_9918", limit=5):
+    print(r.score, r.content)
 
-# 3. Cognitive RAG
-answer = client.ask(query="Summarize user preferences", temperature=0.2)
-print(answer.response)
-print(answer.citations)
+# 3. Context for your own model's prompt
+context = client.retrieve_context("Summarize the user's code preferences.", namespace="user_9918")
 
-# 4. Bitemporal time-travel query (unique feature)
-historical_facts = client.graph.time_travel(
-    query="What was the user's role?",
-    as_of_date="2026-01-15T00:00:00Z"
-)
-
-# 5. Memory branching (unique feature)
-branch = client.branches.create(name="experiment-a", base="main")
-diff = client.branches.diff("main", "experiment-a")
-client.branches.merge("experiment-a", "main")
+# 4. Or an answer from the memories
+answer = client.ask("Summarize the user's code preferences.", namespace="user_9918")
+print(answer["answer"])
 ```
 </details>
 
 <details>
-<summary><b>LangChain Integration</b></summary>
+<summary><b>LangChain</b></summary>
 
 ```python
-from langchain.chains import ConversationChain
-from langchain_openai import ChatOpenAI
-from piyapi_langchain import PiyAPIChatMessageHistory
+import os
+from piyapi_langchain import PiyAPIVectorStore
 
-history = PiyAPIChatMessageHistory(
-    session_id="user_session_492",
-    api_key="your_api_key"
-)
-
-conversation = ConversationChain(
-    llm=ChatOpenAI(model="gpt-4o"),
-    memory=history
-)
-
-response = conversation.predict(input="What was our roadmap decision last Tuesday?")
+store = PiyAPIVectorStore(api_key=os.environ["PIYAPI_API_KEY"], namespace="user_9918")
+retriever = store.as_retriever(search_kwargs={"k": 5})
+docs = retriever.invoke("What was our roadmap decision last Tuesday?")
 ```
 </details>
 
@@ -276,19 +245,18 @@ response = conversation.predict(input="What was our roadmap decision last Tuesda
 
 | Method | Purpose |
 |---|---|
-| `POST /api/v1/memories` | Store content — text, conversations, documents |
-| `POST /api/v1/memories/batch` | Bulk store multiple memories |
-| `POST /api/v1/memory/op` | Unified 8-operator surface |
-| `POST /api/v1/search` | Hybrid vector + keyword search |
-| `POST /api/v1/ask` | Cognitive RAG with citations |
-| `GET /api/v1/context` | Context retrieval & summarization |
-| `POST /api/v1/kg/*` | PiyGraph knowledge graph queries |
-| `POST /api/v1/branches` | Speculative memory branching |
-| `POST /api/v1/connectors` | Data connector management |
-| `POST /api/v1/documents` | Document processing & upload |
-| `POST /api/v1/feedback` | Adaptive learning feedback |
+| `POST /api/v1/memories` | Store a memory |
+| `POST /api/v1/memories/batch` | Store up to 100 memories |
+| `POST /api/v1/conversations/ingest` | Store a conversation as overlapping windows |
+| `PATCH /api/v1/memories/:id` | Correct a memory (versions kept) |
+| `POST /api/v1/memories/forget` | Delete what matches a filter, after a dry run |
+| `POST /api/v1/search/hybrid` | Search by meaning and exact words |
+| `POST /api/v1/context/retrieve` | The relevant memories within a token budget |
+| `POST /api/v1/ask` | An answer from the memories, with sources |
+| `POST /api/v1/documents/upload` | Upload a document to be chunked and stored |
+| `POST /api/v1/webhooks` | Get signed events when memories change |
 
-Full API reference → [docs.negentro.tech](https://docs.negentro.tech) · OpenAPI Spec → [api.piyapi.cloud/docs/raw/openapi.json](https://api.piyapi.cloud/docs/raw/openapi.json)
+Full API reference → [docs.negentro.tech/api-reference/overview](https://docs.negentro.tech/api-reference/overview)
 
 ---
 
@@ -331,11 +299,9 @@ machine (`npx -y @piyapi/mcp-server`) and calls the API with your key.
 | **Legal Hold & Litigation Blocks** | Dual-custody breakglass for compliance |
 | **PHI/PII Redaction** | Automatic tokenization and privacy filtering |
 | **Namespace Isolation** | Strict tenant separation for multi-tenant deployments |
-| **Prometheus Metrics** | Full observability with `/metrics` endpoint |
-| **Admin Console** | User management, impersonation, plan overrides, cache controls |
 | **On-Prem Licensing** | Run PiyAPI entirely within your infrastructure |
 
-**Enterprise & BAA inquiries:** `care.piyapi@outlook.com`
+**Enterprise inquiries:** `care.piyapi@outlook.com`
 
 ---
 
@@ -358,63 +324,33 @@ machine (`npx -y @piyapi/mcp-server`) and calls the API with your key.
 | **Search & Retrieval** | `search_memories`, `fuzzy_search`, `get_context`, `create_context_session`, `ask_memory` | Hybrid search, trigram typo tolerance, and token-aware context packing for LLM prompts. |
 | **Knowledge Graph** | `get_graph`, `graph_traverse`, `create_relationship`, `delete_relationship`, `get_clusters`, `kg_search`, `kg_entities`, `kg_ingest`, `kg_stats` | Interactive relationship graphs, multi-hop traversals, entity lookup, and cluster extraction. |
 | **Temporal & Time Travel** | `kg_time_travel`, `version_history`, `rollback_memory` | Reconstruct memory state as of any historical timestamp; inspect and rollback diffs. |
-| **Cognitive & Quality** | `session_mine`, `session_propose`, `deduplicate`, `find_contradictions`, `memory_audit`, `feedback_positive`, `feedback_negative` | Extract candidate memories from transcripts, resolve contradictions, and train adaptive decay. |
-| **Data Connectors** | `list_connectors`, `trigger_connector_sync`, `clip_web_page`, `get_connector_logs` | Trigger manual CDC syncs for Google Drive/Notion/GitHub and clip web articles into memory. |
+| **Cognitive & Quality** | `session_mine`, `session_propose`, `deduplicate`, `find_contradictions`, `memory_audit`, `feedback_positive`, `feedback_negative` | Extract candidate memories from transcripts, find duplicates and contradictions, and record which memories helped. |
+| **Data Connectors** | `list_connectors`, `trigger_connector_sync`, `clip_web_page`, `get_connector_logs` | Run connector syncs for Google Drive, Notion, GitHub and others, and clip web pages into memory. |
 | **Security & Privacy** | `check_phi`, `export_all` | Verify text for Protected Health Information (PHI) and generate GDPR export bundles. |
-
----
-
-## Verified Engine Metrics (Audit: August 2026)
-
-| Metric | Live Production Value |
-|---|---|
-| **Production Substrate** | **426,524+ LOC** across **1,239** TypeScript modules |
-| **Test Suites** | **9,258** test cases across **673** test files (100% Jest) |
-| **Property-Based Tests** | **1,329** `fc.property()` mathematical correctness assertions |
-| **Client-Facing API Endpoints** | **16** endpoints (516 total internal) |
-| **MCP Tools** | **63 tools** (6 in the core profile) in `@piyapi/mcp-server` 2.3.2 |
-| **Database Migrations** | **298** SQL migration files with **90** RLS security policies |
-| **CDC Data Connectors** | **12** built-in providers |
-| **Cognitive Subsystems** | **51** specialized service modules |
-| **Hard Benchmark Pass Rate** | **93.8%** (75/80) |
-| **Adversarial Security Rate** | **82.6%** (71/86) |
-
----
-
-## 🧪 Testing & Verification
-
-```bash
-npm test           # Run all 9,258 test cases under Jest
-npm run test:props # Run 1,329 property-based tests (fast-check)
-npm run test:chaos # Run chaos & resilience test suites
-```
 
 ---
 
 ## How it works under the hood
 
 ```
-Your app / AI tool
+Your app / AI tool  (REST · TypeScript and Python SDKs · MCP server)
         ↓
-     PiyAPI
+     PiyAPI API     keys, namespace scope, plan and rate limits
         │
-        ├── Memory Engine        8-operator unified surface, bitemporal storage,
-        │                        contradiction resolution, automatic forgetting
-        ├── Cognitive RAG        Context-aware Q&A with auto-citations
-        ├── PiyGraph KG          Bitemporal knowledge graph with time-travel queries
-        ├── Hybrid Search        Dense vector + BM25 keyword, tunable alpha blending
-        ├── Speculative Branches Git-like branching for memory experimentation
-        ├── BYOK Router          Multi-provider key routing with automatic failover
-        ├── Connectors           12 real-time CDC connectors with webhook sync
-        ├── Privacy Engine       PHI/PII redaction, tokenization, compliance
-        └── File Processing      PDFs, images, videos, code → searchable chunks
+        ├── Memories        text, tags, metadata, dates and versions in PostgreSQL + pgvector
+        ├── Retrieval       search by meaning and by exact words, ranked together
+        ├── Context         the relevant memories within a token budget, with their dates
+        ├── Answers         /ask with your own model key, with the memories it used
+        ├── Connectors      Google Drive, Gmail, Notion, GitHub, Slack, Jira and more
+        ├── Privacy         PHI/PII checks and redaction, per-namespace retention and exclusions
+        └── Documents       PDFs and other files chunked into searchable memories
 ```
 
-**Memory is not RAG.** RAG retrieves document chunks — stateless, same results for everyone. Memory extracts and tracks *facts about users* over time, resolving contradictions and forgetting expired information. PiyAPI runs both together by default.
+**Memory, not just retrieval.** Each user's facts are kept, corrected and forgotten over time in their own namespace,
+and every read returns only what the current question needs.
 
-**Bitemporal reasoning.** Every memory has two time dimensions: when the fact was true in the real world (`valid_at`) and when the system recorded it (`system_at`). This enables time-travel queries and audit trails that traditional memory systems can't provide.
-
-**Active inference.** PiyAPI's cognitive engine uses the Friston Free Energy Principle framework for intelligent memory formation — not just storing what you tell it, but actively modeling and predicting what context will be needed.
+**Time-aware.** A memory records when it happened (`event_time`, and `valid_at`/`invalid_at` for facts that held for
+a while) as well as when it was stored, so "what did I say before the move?" uses the right dates.
 
 ---
 
@@ -439,7 +375,7 @@ Your app / AI tool
 - 🐛 **Issues:** [GitHub Issues](https://github.com/NegentroWorld/Piyapi-by-Negentro/issues)
 - 💬 **Discussions:** [GitHub Discussions](https://github.com/NegentroWorld/Piyapi-by-Negentro/discussions)
 - 📖 **Documentation:** [docs.negentro.tech](https://docs.negentro.tech)
-- 🏢 **Enterprise & BAA:** `care.piyapi@outlook.com`
+- 🏢 **Enterprise:** `care.piyapi@outlook.com`
 - 🔒 **Security:** `piyapi.cloud@gmail.com`
 
 ---
