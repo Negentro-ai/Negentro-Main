@@ -1,16 +1,42 @@
 ---
-title: "Persistent Persona & Pinned Memory Weighting"
-description: "Maintain deterministic agent tone, core principles, and identity using memory pinning and assistant boost."
+title: "A persona that stays in character"
+sidebarTitle: "Persistent persona"
+description: "Pin the facts that define your assistant, so they reach every answer instead of depending on the search."
 icon: "user-check"
 ---
 
-`POST /api/v1/memories/:id/pin`
+Some memories should reach every answer, whatever the question: your assistant's name, tone and rules, or a user's
+standing instructions. Pin them. A pinned memory is added ahead of the ranked ones whenever you ask with
+`include_pinned: true`.
 
-## Pinning Persona Facts into Context
+## 1. Store and pin the persona
 
-```bash POST /api/v1/memories/:id/pin
-curl -X POST https://api.piyapi.cloud/api/v1/memories/mem_persona_01/pin \
-  -H "Authorization: Bearer sk_live_prod_key_here" \
+Pin when you create the memory with `is_pinned: true`, or pin an existing one. An account can have up to 20 pinned
+memories.
+
+```bash
+curl -X POST https://api.piyapi.cloud/api/v1/memories \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "is_pinned": true, "priority_weight": 2.5 }'
+  -d '{ "content": "You are Ada. Answer in plain words and never give medical advice.", "namespace": "assistant_ada", "is_pinned": true }'
+
+# or pin a memory you already have
+curl -X POST https://api.piyapi.cloud/api/v1/memories/$MEMORY_ID/pin \
+  -H "Authorization: Bearer $PIYAPI_API_KEY"
 ```
+
+## 2. Ask with the pinned memories included
+
+```bash
+curl -X POST https://api.piyapi.cloud/api/v1/ask \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "query": "Can you tell me what dose of ibuprofen to take?", "namespace": "assistant_ada", "include_pinned": true }'
+```
+
+Without `include_pinned`, a pinned memory reaches the answer only when the search finds it.
+
+## 3. Unpin when a rule changes
+
+`DELETE /memories/:id/pin` unpins. To change the rule itself, update the memory with `PATCH /memories/:id`; it stays
+pinned and the old text is kept as a version.

@@ -1,53 +1,104 @@
 ---
-title: "Start Here: 3 Fast-Track Paths to Production Memory"
-sidebarTitle: "Start Here"
-description: "Deploying persistent memory takes under five minutes with PiyAPI REST endpoints or language SDKs."
+title: "Start here: store, recall, answer"
+sidebarTitle: "Start here"
+description: "The three calls most apps need: store a memory, pull the relevant ones into your prompt, or get an answer."
 icon: "rocket"
 ---
 
-## Path 1: Store & Recall Memory in 2 Steps
+Install an SDK and set `PIYAPI_API_KEY` (keys start with `sk_live_`; create one in the dashboard).
 
-Initialize your client with your live API key, store unstructured conversation facts, and perform multi-signal hybrid recall (dense vector + BM25 trigram fused with RRF_K=30).
-
-```typescript TypeScript / Node.js — Minimal Companion Loop
-import { PiyAPIClient } from '@piyapi/sdk';
-
-const client = new PiyAPIClient({
-  apiKey: process.env.PIYAPI_API_KEY || 'sk_live_prod_key_here',
-});
-
-// 1. Ingest user interaction fact
-const memory = await client.memories.create({
-  content: 'User prefers dark mode UI and works primarily with React and TypeScript.',
-  tags: ['preferences', 'tech-stack'],
-  metadata: { source: 'onboarding_chat', user_id: 'usr_9918' }
-});
-
-// 2. Perform hybrid search during subsequent chat turns
-const relevant = await client.search.query({
-  query: 'What frontend framework does the user prefer?',
-  limit: 5,
-  include_metadata: true
-});
-
-console.log('Recalled memory:', relevant.results[0].content);
+```bash
+npm install @piyapi/sdk      # TypeScript
+pip install piyapi-memory    # Python
 ```
 
-## Path 2: Strict Multi-Tenant Namespace Isolation
+## 1. Store a memory
 
-For SaaS applications with multi-tenant architectures, pass the X-Namespace-Prefix header on every request to guarantee zero scope leakage across client organizations.
+Give each of your users their own namespace, so one user's memories never reach another's prompt.
 
-```bash cURL — Namespace Scoping
+<CodeGroup>
+
+```typescript TypeScript
+import { PiyAPIClient } from "@piyapi/sdk";
+
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY });
+
+await client.memories.create({
+  content: "Prefers dark mode and works mostly in React with TypeScript.",
+  namespace: "user_123",
+  tags: ["preferences"],
+});
+```
+
+```python Python
+import os
+from piyapi_memory import PiyAPIClient
+
+client = PiyAPIClient(api_key=os.environ["PIYAPI_API_KEY"])
+
+client.create_memory(
+    content="Prefers dark mode and works mostly in React with TypeScript.",
+    namespace="user_123",
+    tags=["preferences"],
+)
+```
+
+```bash cURL
 curl -X POST https://api.piyapi.cloud/api/v1/memories \
-  -H "Authorization: Bearer sk_live_your_api_key_here" \
-  -H "X-Namespace-Prefix: tenant_acme_corp" \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "content": "Enterprise security policy mandates 90-day key rotations.",
-    "tags": ["security", "policy"]
-  }'
+  -d '{ "content": "Prefers dark mode and works mostly in React with TypeScript.", "namespace": "user_123", "tags": ["preferences"] }'
 ```
 
-## Path 3: Local Ollama & Air-Gapped Fallback
+</CodeGroup>
 
-When running in privacy-sensitive or edge environments, use the BYOK routing engine or run local containers with pgvector and Ollama embeddings.
+## 2. Put the relevant memories in your prompt
+
+`/context/retrieve` returns the memories that bear on a message as one block of text, within a token budget, for your
+own model.
+
+<CodeGroup>
+
+```typescript TypeScript
+const context = await client.context.retrieve("Which framework should the example use?", {
+  namespace: "user_123",
+  maxTokens: 2000,
+});
+// context.content goes into the user message you send your model
+```
+
+```python Python
+context = client.retrieve_context("Which framework should the example use?", namespace="user_123", max_tokens=2000)
+# context["content"] goes into the user message you send your model
+```
+
+</CodeGroup>
+
+## 3. Or ask for an answer
+
+`/ask` retrieves and answers in one call, and lists the memories it used as `sources`.
+
+<CodeGroup>
+
+```typescript TypeScript
+const result = await client.ask("Which framework does this user work in?", { namespace: "user_123" });
+console.log(result.answer);
+```
+
+```python Python
+result = client.ask("Which framework does this user work in?", namespace="user_123")
+print(result["answer"])
+```
+
+</CodeGroup>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Memory essentials" icon="book-open" href="/cookbooks/essentials">
+    Namespaces, tags, corrections, deletion and export.
+  </Card>
+  <Card title="API reference" icon="code" href="/api-reference/overview">
+    Every endpoint, with its fields and limits.
+  </Card>
+</CardGroup>

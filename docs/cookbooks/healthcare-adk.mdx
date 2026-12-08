@@ -1,27 +1,53 @@
 ---
-title: "Healthcare Context & PHI/PII Redaction"
-description: "Check text for personal and health details before you store it, and store placeholders instead. PiyAPI is not HIPAA compliant today: use de-identified or synthetic data."
+title: "Health data: redact before you store"
+sidebarTitle: "Health data"
+description: "Check text for personal and health details, store a redacted copy, and erase a patient's memories on request."
 icon: "activity"
 ---
 
-`POST /api/v1/tokenization/check`
+<Warning>
+  PiyAPI is not HIPAA compliant today. Do not store protected health information: use de-identified or synthetic
+  data.
+</Warning>
 
-## 1. Checking PHI Risk Before Ingestion
+## 1. Check the text first
 
-```bash POST /api/v1/tokenization/check
-curl -X POST https://api.piyapi.cloud/api/v1/tokenization/check \
-  -H "Authorization: Bearer sk_live_prod_key_here" \
+`POST /compliance/phi-check` looks for personal and health details (names, dates, record and insurance numbers,
+medical terms and the like) without storing the text. With `include_redacted: true` it also returns the text with
+those details replaced. It is on the Pro plan and above, and takes up to 20 checks a minute.
+
+```bash
+curl -X POST https://api.piyapi.cloud/api/v1/compliance/phi-check \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "text": "Patient John Doe (DOB 1982-04-12) reports hypertension and takes Lisinopril 20mg."
-  }'
-
-# Response:
-# {
-#   "has_phi": true,
-#   "entities": [
-#     {"type": "NAME", "text": "John Doe", "token": "[NAME_1]"},
-#     {"type": "DOB", "text": "1982-04-12", "token": "[DATE_1]"}
-#   ]
-# }
+  -d '{ "content": "Patient John Doe (DOB 1982-04-12) reports hypertension and takes lisinopril 20 mg.", "include_redacted": true }'
 ```
+
+The answer says what was found and where, without echoing the values. It is shaped like this (shortened):
+
+```json
+{
+  "contains_phi": true,
+  "risk_level": "high",
+  "detected_types": ["NAME", "DATE", "MEDICAL_TERM"],
+  "entities": [{ "type": "NAME", "confidence": 0.95, "start_index": 8, "end_index": 16 }],
+  "entity_count": 4,
+  "redacted_content": "..."
+}
+```
+
+## 2. Store the redacted copy
+
+Store `redacted_content`, not the original, in a namespace named by a pseudonymous id that means nothing outside your
+system.
+
+```bash
+curl -X POST https://api.piyapi.cloud/api/v1/memories \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "content": "<redacted_content from step 1>", "namespace": "pt_7f3a9c" }'
+```
+
+## 3. Erase on request
+
+`DELETE /memories/namespace/pt_7f3a9c?hard=true` erases every memory in the namespace with its versions.

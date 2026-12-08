@@ -1,16 +1,82 @@
 ---
-title: "Webhooks & Real-Time Event System"
+title: "Webhooks"
 sidebarTitle: "Webhooks"
-description: "HTTP callbacks for memory lifecycle mutations ( memory.created ), CDC data sync completions ( sync.completed ), and BYOK key alerts ( byok.key_failed ) with HMAC-SHA256 signature verification."
+description: "Get an HTTP POST when memories are created, updated, deleted or become searchable, signed with your secret."
 icon: "webhook"
 ---
 
-## HMAC-SHA256 Signature Verification
+Instead of polling, subscribe a URL on your server and PiyAPI posts an event to it when something happens.
+
+## Events
+
+| Event | Sent when |
+| --- | --- |
+| `memory.created`, `memory.updated`, `memory.deleted` | A memory is stored, changed or deleted |
+| `memory.searchable` | An asynchronous write finished embedding (`ready`) or gave up (`failed`) |
+| `memory.superseded` | A newer memory replaced this one |
+| `document.processed` | An uploaded document was stored in chunks, or failed |
+| `profile.updated` | A namespace's profile digest was rebuilt |
+| `media.processed`, `media.deleted`, `transcript.closed` | A recording or image was processed or deleted, or a live recording closed |
+| `connector.synced` | A connector sync finished |
+| `erasure.completed` | An account deletion finished (sent once) |
+
+Events carry ids, namespace, tags, version and times, never the memory's text. Fetch the memory with
+`GET /memories/:id` if you need it.
+
+## 1. Subscribe
+
+```bash
+curl -X POST https://api.piyapi.cloud/api/v1/webhooks \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "url": "https://example.com/hooks/piyapi", "events": ["memory.created", "memory.deleted"] }'
+```
+
+The answer includes a `secret` (`whsec_...`). It is shown once: store it with your other secrets.
+
+## 2. Verify the endpoint
+
+`POST /webhooks/{id}/verify` sends a test event. The subscription starts receiving events once your endpoint answers
+it with a 2xx within 5 seconds.
+
+## 3. Check every signature
+
+Each request carries `X-Webhook-Signature: t=<unix time>,v1=<hex>`, where `v1` is the HMAC-SHA256 of
+`<unix time>.<raw body>` with your secret. Check it against the raw body, before parsing the JSON:
+
+<CodeGroup>
+
+```typescript Node.js
+import crypto from "node:crypto";
+
+export function verifyPiyapiWebhook(rawBody: string, header: string, secret: string, toleranceSec = 300): boolean {
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=", 2)));
+  const t = Number(parts.t);
+  if (!parts.v1 || !Number.isFinite(t) || Math.abs(Date.now() / 1000 - t) > toleranceSec) return false;
+  const expected = crypto.createHmac("sha256", secret).update(`${t}.${rawBody}`).digest("hex");
+  return expected.length === parts.v1.length && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(parts.v1));
+}
+```
 
 ```python Python
-import hmac, hashlib
+import hashlib, hmac, time
 
-def verify_webhook(payload_bytes, sig_header, secret):
-    computed = hmac.new(secret.encode(), payload_bytes, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(f"sha256={computed}", sig_header)
+def verify_piyapi_webhook(raw_body: bytes, header: str, secret: str, tolerance_sec: int = 300) -> bool:
+    parts = dict(p.split("=", 1) for p in header.split(","))
+    t, sig = parts.get("t"), parts.get("v1")
+    if not t or not sig or abs(time.time() - int(t)) > tolerance_sec:
+        return False
+    expected = hmac.new(secret.encode(), f"{t}.".encode() + raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, sig)
 ```
+
+</CodeGroup>
+
+A retry can deliver the same change twice, so make handling an event safe to repeat: for example, upsert by the
+memory id in `data` rather than appending.
+
+## Delivery
+
+- Answer with a 2xx within 5 seconds; do slow work after answering.
+- Failed deliveries are retried with growing delays. `GET /webhooks/{id}/deliveries` lists attempts and errors.
+- After 10 failures in a row the subscription is turned off. Fix the endpoint, then verify it again.

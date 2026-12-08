@@ -1,65 +1,40 @@
 ---
-title: "Connect Negentro to your AI stack"
+title: "Integrations"
 sidebarTitle: "Integrations"
-description: "Bring persistent memory and retrieval into the tools, frameworks, and data systems that power your application. Choose the integration approach that fits your architecture and deployment requirements."
+description: "Ways to connect PiyAPI: SDKs, the REST API, the MCP server, agent frameworks, voice platforms and webhooks."
 icon: "puzzle"
 ---
 
-## Integration paths
+## Choose a path
+
+| You are building | Start with |
+| --- | --- |
+| An app in TypeScript or Python | The [SDKs](/integrations/sdks) |
+| In another language | The [REST API](/open-source/rest-api) |
+| Memory for Claude Code, Cursor or another coding agent | The [MCP server](/integrations/mcp) and [agent plugins](/agent-plugins/plugin-overview) |
+| On LangChain, LangGraph, LlamaIndex, CrewAI, AutoGen, Mastra, Google ADK or the Vercel AI SDK | The [framework adapters](/integrations/overview) |
+| A voice agent on LiveKit, Pipecat or ElevenLabs | The [voice integrations](/integrations/overview) |
+| Reactions to memory changes in your own systems | [Webhooks](/integrations/webhooks) |
 
 <CardGroup cols={2}>
-  <Card title="SDKs" icon="code">
-    Use a language-specific client to integrate platform operations into your application code. Choose the SDK that matches your runtime and verify its supported methods and release requirements.
+  <Card title="SDKs" icon="code" href="/integrations/sdks">
+    `@piyapi/sdk` for TypeScript and `piyapi-memory` for Python.
   </Card>
-  <Card title="REST API" icon="code">
-    Connect from any environment that can make authenticated HTTP requests. Useful for custom runtimes, internal services, and applications without a supported SDK.
+  <Card title="MCP server" icon="plug" href="/integrations/mcp">
+    Memory tools for any MCP client, with a one-line installer.
   </Card>
-  <Card title="Agent frameworks" icon="bot">
-    Integrate memory and context workflows into your existing agent architecture. The available setup depends on the framework adapter and the operations it supports.
+  <Card title="Framework adapters" icon="bot" href="/integrations/overview">
+    PiyAPI as a store, retriever or memory in your framework.
   </Card>
-  <Card title="Model Context Protocol" icon="layers">
-    Where a supported MCP server is available, connect compatible tools and clients through the documented protocol interface.
-  </Card>
-  <Card title="Data sources and storage" icon="database">
-    Connect supported databases or upstream systems when you need to ingest, synchronize, or retrieve information from existing infrastructure.
-  </Card>
-  <Card title="SDKs" icon="code">
-    TypeScript / JavaScript, Python.
-  </Card>
-  <Card title="API access" icon="code">
-    REST API, webhooks where supported.
-  </Card>
-  <Card title="Agent frameworks" icon="bot">
-    Verified adapters for supported frameworks and versions.
-  </Card>
-  <Card title="Tool protocols (MCP)" icon="wrench">
-    MCP server where supported.
-  </Card>
-  <Card title="Data systems" icon="cog">
-    Verified databases, storage systems, and connectors. Confirm connector support with your deployment.
+  <Card title="Webhooks" icon="webhook" href="/integrations/webhooks">
+    Signed HTTP events when memories change.
   </Card>
 </CardGroup>
 
-## Choose your path
+## Good practice
 
-| Scenario | Recommended approach |
-| :-- | :-- |
-| Building a new application? | Start with the SDK quickstart, then add retrieval and memory to the request lifecycle. |
-| Already using an agent framework? | Check whether a maintained Negentro adapter exists for your framework and version before relying on it for production. |
-| Working across multiple languages? | Use the REST API where it provides the functionality and operational controls your application needs. |
-| Connecting enterprise data? | Start by defining source permissions, synchronization behavior, deletion propagation, and data ownership. |
-
-## Integration catalog
-
-## Integration best practices
-
-- Keep API credentials on trusted server-side systems.
-- Use least-privilege access and clear ownership boundaries.
-- Define timeouts, retries, and idempotency behavior where applicable.
-- Monitor connector failures and synchronization lag.
-- Test update and deletion behavior across integrated systems.
-- Pin and validate dependency versions before production rollout.
-
-## Ready to connect?
-
-Start with the interface that best fits your application, then expand to frameworks and data sources as your requirements grow.
+- Keep API keys on your servers; give browsers [end-user tokens](/platform/users#browser-access-end-user-tokens).
+- Give each service the narrowest key: limited to your namespace prefix, read-only where it only reads.
+- Set timeouts and retry on 429 and 5xx with backoff. Send an `Idempotency-Key` header with each `POST /memories`, so
+  a retried write is stored once.
+- Pin SDK versions and read the [release notes](/release-notes) before upgrading.

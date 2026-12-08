@@ -1,0 +1,76 @@
+---
+title: "Retrieve context"
+description: "POST /context/retrieve returns the memories an answer needs, grouped and ordered, within your token budget."
+icon: "layers"
+---
+
+`POST https://api.piyapi.cloud/api/v1/context/retrieve`
+
+Picks the memories that bear on a question and returns them ready for your model's prompt, within `max_tokens`. Use
+it when you call your own model; use [ask](/api-reference/ask) to have PiyAPI answer. The same fields also work as
+query parameters on `GET`.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField body="query" type="string" required>The question or task the context is for.</ParamField>
+
+<ParamField body="namespace" type="string">Whose memories to read.</ParamField>
+
+<ParamField body="max_tokens" type="integer" default="4000">The most tokens of context to return.</ParamField>
+
+<ParamField body="format" type="string" default="json">
+  `json` returns `memories` as objects; `text`, `markdown` or `xml` return one formatted `content` string to paste into
+  a prompt.
+</ParamField>
+
+<ParamField body="mode" type="string">
+  `lean` uses the same retriever as `/ask` (per-turn and keyword search, grouped by conversation). Leave it out for the
+  default.
+</ParamField>
+
+<ParamField body="top_k" type="integer">Lean only: how many memories to retrieve. Left out, the depth is chosen per question.</ParamField>
+
+<ParamField body="reader_class" type="string">
+  Lean only: `large` when a large model will read the context (it then gets more memories), `small` otherwise.
+</ParamField>
+
+<ParamField body="include_header" type="boolean" default="true">Add a summary of the returned memories.</ParamField>
+
+## Response
+
+<ResponseField name="content" type="string">The formatted context (for `text`, `markdown` and `xml`).</ResponseField>
+
+<ResponseField name="memories" type="object[]">The memories (for `json`), each with `content`, `namespace`, dates and scores.</ResponseField>
+
+<ResponseField name="tokenCount" type="integer">Tokens in the returned context.</ResponseField>
+
+<ResponseField name="abstain" type="boolean">
+  Lean only: `true` when no memory matched or the best matches are weak. Tell the user you do not know rather than
+  answer from this context.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.piyapi.cloud/api/v1/context/retrieve \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "query": "How should I format code for this user?", "namespace": "user_123", "max_tokens": 4000, "format": "text" }'
+```
+
+```typescript TypeScript
+const context = await client.context.retrieve("How should I format code for this user?", {
+  namespace: "user_123",
+  maxTokens: 4000,
+  format: "text",
+});
+// context.content goes into your model's prompt
+```
+
+```python Python
+context = client.retrieve_context("How should I format code for this user?", namespace="user_123")
+```
+
+</RequestExample>

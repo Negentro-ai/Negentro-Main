@@ -1,0 +1,98 @@
+---
+title: "Ask"
+description: "POST /ask answers a question from the user's memories and lists the memories it used, or returns the prompt for your model."
+icon: "message-circle-question-mark"
+---
+
+`POST https://api.piyapi.cloud/api/v1/ask`
+
+Retrieves the memories that bear on the question and answers from them, with the memories it used as `sources`.
+With `returnContextOnly: true` it skips the answer and returns `systemPrompt`, `userMessage` and `context` for your
+own model, at no model cost on PiyAPI's side.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField body="query" type="string" required>The question, up to 20,000 characters.</ParamField>
+
+<ParamField body="namespace" type="string">Whose memories to read.</ParamField>
+
+<ParamField body="returnContextOnly" type="boolean" default="false">
+  `true` returns the prompt and context instead of an answer.
+</ParamField>
+
+<ParamField body="history" type="object[]">
+  Earlier turns of your conversation, oldest first, so a follow-up such as "How much was it?" is understood.
+</ParamField>
+
+<ParamField body="timezone" type="string">IANA time zone for dates and "today" (default UTC), such as `Asia/Kolkata`.</ParamField>
+
+<ParamField body="maxContextTokens" type="integer">The most tokens of retrieved context.</ParamField>
+
+<ParamField body="topK" type="integer">How many memories to retrieve (up to 50). Left out, it is chosen per question.</ParamField>
+
+<ParamField body="tags" type="string[]">Only memories with these tags.</ParamField>
+
+<ParamField body="metadataFilters" type="object">Only memories whose top-level metadata has these values.</ParamField>
+
+<ParamField body="startDate" type="string">Only memories from this time on (ISO 8601).</ParamField>
+
+<ParamField body="endDate" type="string">Only memories up to this time (ISO 8601).</ParamField>
+
+<ParamField body="answer_style" type="string" default="default">`brief` asks for one or two plain sentences.</ParamField>
+
+<ParamField body="include_pinned" type="boolean" default="false">
+  Put the namespace's [pinned](/api-reference/feedback) memories ahead of the ranked ones.
+</ParamField>
+
+## Response
+
+<ResponseField name="answer" type="string">The answer.</ResponseField>
+
+<ResponseField name="sources" type="object[]">
+  The memories the answer used, each with `memoryId`, `content` and `similarity`.
+</ResponseField>
+
+<ResponseField name="abstain" type="boolean">
+  Context-only responses: `true` when no memory matched or the best matches are weak.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.piyapi.cloud/api/v1/ask \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "query": "Which language should code samples use for this user?", "namespace": "user_123" }'
+```
+
+```typescript TypeScript
+const result = await client.ask("Which language should code samples use for this user?", {
+  namespace: "user_123",
+});
+console.log(result.answer, result.sources);
+```
+
+```python Python
+result = client.ask("Which language should code samples use for this user?", namespace="user_123")
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "answer": "TypeScript: the user prefers concise answers with TypeScript code samples.",
+  "sources": [
+    {
+      "memoryId": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+      "content": "Prefers concise answers and TypeScript code samples.",
+      "similarity": 0.74
+    }
+  ]
+}
+```
+
+</ResponseExample>

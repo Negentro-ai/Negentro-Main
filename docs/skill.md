@@ -2,87 +2,89 @@
 title: "Negentro Agent Skill"
 sidebarTitle: "Agent Skill"
 name: negentro
-description: "Use when building AI agents and applications that need persistent memory, context retrieval, and bitemporal reasoning across sessions."
+description: "Use when an AI agent or app needs persistent memory: store facts per user, retrieve context, answer from memories."
 metadata:
   mintlify-proj: negentro
-  version: "1.0"
+  version: "1.1"
 ---
 
-## Product Summary
+## Product summary
 
-Negentro (PiyAPI) is a persistent memory and context platform for AI applications. It separates memory management from application logic, enabling agents to store facts, preferences, and context as tagged records and retrieve them via hybrid search (dense vector HNSW + BM25 trigrams) when needed. Agents use PiyAPI to build stateful AI systems that maintain context across conversations, sessions, and workflows.
+PiyAPI (by Negentro) is a memory API for AI applications. Store what users tell your AI as memories, one namespace
+per user; before each model call, retrieve the memories that bear on the message as context, or ask PiyAPI to answer
+from them. Reads combine search by meaning with exact-word search.
 
-**Key files & commands:**
+- TypeScript SDK: `@piyapi/sdk` (`npm install @piyapi/sdk`)
+- Python SDK: `piyapi-memory` (`pip install piyapi-memory`)
+- MCP server: `npx -y @piyapi/mcp-server` (installer: `npx -y @piyapi/mcp-server install <client> --api-key <key>`)
+- API base: `https://api.piyapi.cloud/api/v1`, with `Authorization: Bearer sk_live_...`
+- Docs: `https://docs.negentro.tech`
 
-- TypeScript SDK: `@piyapi/sdk`
-- Python SDK: `piyapi-memory`
-- MCP Server: `npx -y @piyapi/mcp-server`
-- API Base: `https://api.piyapi.cloud/api/v1`
-- Documentation: `https://docs.negentro.tech`
+## When to use
 
-## When to Use
+- An agent or app must remember users, preferences, decisions or project facts across sessions.
+- A prompt needs the relevant parts of a long history within a token budget.
+- A coding agent (Claude Code, Cursor, Codex and others) needs project memory through MCP.
+- A LangChain, LangGraph, LlamaIndex, CrewAI, AutoGen, Mastra, Google ADK or Vercel AI SDK app needs a memory store.
 
-- **Building stateful agents**: Remember user preferences, past interactions, or project context across sessions.
-- **Implementing memory workflows**: Storing and retrieving conversational facts, preferences, or structured context.
-- **Configuring hybrid search**: Semantic vector search combined with keyword BM25 retrieval, reranked with UnifiedScorer.
-- **Integrating with frameworks**: Connect to LangChain, CrewAI, LlamaIndex, AutoGen, or Vercel AI SDK.
-- **IDE & Agent Plugins**: Connect directly via MCP to Cursor, Windsurf, or Claude Code.
-
-## Quick Reference: Core API Operations
+## Core endpoints
 
 | Method | Endpoint | Purpose |
-| :--- | :--- | :--- |
-| `POST` | `/v1/memories` | Create and store a new memory record |
-| `POST` | `/v1/memories/search` | Hybrid search (vector + BM25) across stored memories |
-| `PATCH` | `/v1/memories/:id` | Update existing memory content or metadata |
-| `DELETE` | `/v1/memories/:id` | Remove a specific memory |
-| `POST` | `/v1/context/retrieve` | Assemble token-budget-aware context for LLM prompts |
+| :-- | :-- | :-- |
+| `POST` | `/memories` | Store a memory (`content`, `namespace`, `tags`, `metadata`, `event_time`) |
+| `POST` | `/memories/batch` | Store up to 100 memories |
+| `POST` | `/conversations/ingest` | Store a conversation as overlapping windows |
+| `GET` | `/memories`, `/memories/:id` | List memories, or get one |
+| `PATCH` | `/memories/:id` | Correct a memory; the old text is kept as a version |
+| `DELETE` | `/memories/:id` | Delete a memory |
+| `POST` | `/memories/forget` | Delete what matches a filter (dry run, then confirm) |
+| `POST` | `/search/hybrid` | Search by meaning and exact words |
+| `POST` | `/context/retrieve` | The relevant memories as text, within `max_tokens` |
+| `POST` | `/ask` | An answer from the memories, with `sources` |
 
-## SDK Initialization
-
-### TypeScript (`@piyapi/sdk`)
+## TypeScript
 
 ```typescript
-import { PiyApi } from '@piyapi/sdk';
+import { PiyAPIClient } from "@piyapi/sdk";
 
-const client = new PiyApi({
-  apiKey: process.env.PIYAPI_API_KEY!,
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY });
+
+await client.memories.create({
+  content: "Prefers dark mode and concise TypeScript examples.",
+  namespace: "user_1029",
+  tags: ["preferences"],
 });
 
-// Store a persistent memory
-await client.memory.add({
-  content: 'User prefers dark mode and concise TypeScript examples',
-  userId: 'user_1029',
-  tags: ['preference', 'ui'],
-});
-
-// Retrieve context for a prompt
-const context = await client.context.retrieve({
-  query: 'How should I format this component?',
-  userId: 'user_1029',
+const context = await client.context.retrieve("How should I format this component?", {
+  namespace: "user_1029",
   maxTokens: 1000,
 });
+// context.content goes into the prompt
+
+const hits = await client.search.hybrid("ui preference", { namespace: "user_1029", limit: 5 });
+const answer = await client.ask("What UI does the user prefer?", { namespace: "user_1029" });
 ```
 
-### Python (`piyapi-memory`)
+## Python
 
 ```python
 import os
-from piyapi import PiyApi
+from piyapi_memory import PiyAPIClient
 
-client = PiyApi(api_key=os.environ["PIYAPI_API_KEY"])
+client = PiyAPIClient(api_key=os.environ["PIYAPI_API_KEY"])
 
-# Add memory
-client.memory.add(
-    content="User prefers dark mode and concise TypeScript examples",
-    user_id="user_1029",
-    tags=["preference", "ui"]
-)
+client.create_memory("Prefers dark mode and concise TypeScript examples.", namespace="user_1029", tags=["preferences"])
 
-# Search memories
-results = client.memory.search(
-    query="ui preference",
-    user_id="user_1029",
-    limit=5
-)
+context = client.retrieve_context("How should I format this component?", namespace="user_1029", max_tokens=1000)
+# context["content"] goes into the prompt
+
+for r in client.hybrid_search("ui preference", namespace="user_1029", limit=5):
+    print(r.score, r.content)
 ```
+
+## Rules
+
+- One namespace per end user; never mix users in one namespace.
+- Store one fact per memory; update a memory when a fact changes instead of storing a contradiction.
+- Keep API keys on the server; browsers get short-lived end-user tokens (`POST /end-user-tokens`).
+- Put retrieved context in the user message, not the system prompt, so the system prompt stays cacheable.

@@ -1,42 +1,53 @@
 ---
-title: "Turn stored information into useful context"
+title: "Context"
 sidebarTitle: "Context"
-description: "Context is the information your model receives for a specific task. Negentro helps your application assemble relevant information from persistent memory and configured sources instead of relying exclusively on the current prompt or replaying an entire conversation."
+description: "How PiyAPI turns a user's stored memories into the few thousand tokens a single answer needs."
 icon: "layers"
 ---
 
-## Memory versus context
-
-A user may have years of stored history, but a single request may require only a few preferences, facts, and recent decisions. Context assembly bridges that gap.
+A user may have years of memories, but one question needs only a few of them. Context is that selection: the memories
+that bear on the current message, put in order and cut to a token budget, ready for your model's prompt.
 
 <CardGroup cols={2}>
   <Card title="Memory" icon="database">
-    Information retained for potential future use. Can span years of user history across all sessions.
+    Everything stored for a user, across every session.
   </Card>
   <Card title="Context" icon="layers">
-    The subset of information selected for the current operation. Task-specific, token-bounded, and ephemeral.
+    The part of it one request needs, within a token budget.
   </Card>
 </CardGroup>
 
-## How context assembly works
+## How context is built
 
-## Token-aware context
+1. **Search.** The message is matched against the namespace's memories by meaning and by exact words.
+2. **Rank.** The matches are ordered by how well they answer the message.
+3. **Fit.** The best ones are added, with their dates, until the token budget (`max_tokens`) is used.
 
-- Relevance to the current task.
-- Source reliability and freshness.
-- Token limits and reserved response capacity.
-- Information priority and required instructions.
-- Duplicates and conflicting facts.
-- Privacy and authorization constraints.
+Each memory keeps its date in the context, so the model can tell a preference from last week from one three years
+old, and answer questions like "what did I say before the move?".
 
-## Context retrieval interface
+## Get context
 
-```bash REST API
-POST /api/v1/context/retrieve
+```typescript
+const context = await client.context.retrieve("What should I cook tonight?", {
+  namespace: "user_123",
+  maxTokens: 2000,
+});
 ```
 
-## Context quality checklist
+Put `context.content` in the user message you send your model, not in the system prompt: the system prompt then
+stays the same on every request, so your model provider can cache it. See
+[`/context/retrieve`](/api-reference/context-retrieve) for every option.
 
-## Recommended practice
+## Context or answer?
 
-Build context for the task at hand. Prefer a smaller, well-selected payload over a large collection of loosely related history. Keep retrieval and context assembly observable so you can tune quality as real workloads evolve.
+- **`/context/retrieve`** when your own model writes the reply, in your own prompt and voice.
+- **[`/ask`](/api-reference/ask)** when you want PiyAPI to answer and list the memories it used. With
+  `returnContextOnly: true`, `/ask` returns the prompt it would have used instead.
+
+## Getting good context
+
+- **Pick the budget for the question.** 2,000 tokens covers most chat turns; questions that need many facts at once
+  (a summary of a year) need more.
+- **Keep namespaces narrow.** One per user, not one per app: nothing from another user can then reach the prompt.
+- **Store facts, not logs.** A one-line memory takes a few tokens of the budget; a pasted log can take all of it.

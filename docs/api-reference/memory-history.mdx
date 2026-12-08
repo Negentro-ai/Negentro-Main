@@ -1,13 +1,46 @@
 ---
-title: "Memory Version History"
-sidebarTitle: "Memory History"
-description: "Inspect complete revision logs, timestamp diffs, and bitemporal valid_at history for a given memory."
+title: "Version history and rollback"
+sidebarTitle: "Version history"
+description: "GET /memories/:id/versions lists earlier versions of a memory, newest first; rollback restores one of them."
 icon: "history"
 ---
 
-`GET /api/v1/memories/:id/history`
+`GET https://api.piyapi.cloud/api/v1/memories/:id/versions`
 
-```bash GET /api/v1/memories/:id/history
-curl -X GET https://api.piyapi.cloud/api/v1/memories/8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d/history \
+Each update keeps the previous text as a version. List the versions, then restore one with
+`POST /api/v1/memories/:id/rollback/:version`, which writes it back as a new version (nothing is lost).
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField path="id" type="string" required>The memory's id.</ParamField>
+
+<ParamField query="limit" type="integer" default="10">Versions to return, newest first, at most 100.</ParamField>
+
+## Response
+
+<ResponseField name="versions" type="object[]">Earlier versions, each with `version`, `content` and `created_at`.</ResponseField>
+
+<ResponseField name="total" type="integer">Number of versions returned.</ResponseField>
+
+<ResponseField name="memoryId" type="string">The memory asked about.</ResponseField>
+
+<RequestExample>
+
+```bash List versions
+curl "https://api.piyapi.cloud/api/v1/memories/8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d/versions?limit=5" \
   -H "Authorization: Bearer $PIYAPI_API_KEY"
 ```
+
+```bash Roll back to version 2
+curl -X POST https://api.piyapi.cloud/api/v1/memories/8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d/rollback/2 \
+  -H "Authorization: Bearer $PIYAPI_API_KEY"
+```
+
+```python Python
+history = client.get_versions("8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d", limit=5)
+client.rollback("8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d", version=2)
+```
+
+</RequestExample>

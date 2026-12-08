@@ -1,47 +1,43 @@
 ---
 title: "Cursor"
-description: "Integrate Negentro directly into Cursor using the standard stdio MCP transport to provide full access to 30 cognitive memory tools, semantic search, and context assembly."
+description: "Give Cursor long-term memory with PiyAPI, through the MCP server: one command, or one JSON block."
 icon: "wand-sparkles"
 ---
 
-## MCP Server Configuration
+Cursor connects to PiyAPI through PiyAPI's MCP server. Cursor's agent gets tools to store and search memories and to
+answer from them, so what it learns in one session is there in the next.
 
-Add the Negentro MCP server to your Cursor configuration file ( .cursor/mcp.json or global Cursor settings):
+## Connect
 
-```json JSON
+The installer writes Cursor's MCP configuration for you:
+
+```bash
+npx -y @piyapi/mcp-server install cursor --api-key YOUR_PIYAPI_API_KEY
+```
+
+Or add it by hand to `.cursor/mcp.json` in your project, or to Cursor's global MCP settings:
+
+```json
 {
   "mcpServers": {
-    "negentro": {
+    "piyapi": {
       "command": "npx",
       "args": ["-y", "@piyapi/mcp-server"],
-      "env": {
-        "PIYAPI_API_KEY": "sk_live_your_api_key_here"
-      }
+      "env": { "PIYAPI_API_KEY": "YOUR_PIYAPI_API_KEY", "PIYAPI_MCP_PROFILE": "core" }
     }
   }
 }
 ```
 
-## Available MCP Tools in Cursor
+Get an API key at [piyapi.cloud](https://piyapi.cloud); the Free plan needs no card.
 
-Once connected, Cursor's AI composer and chat can invoke 30 specialized memory tools:
+## What Cursor gets
 
-| TOOL NAME | PARAMETERS | CLIENT DESCRIPTION |
-| :-- | :-- | :-- |
-| store_memory | content, tags, metadata | Store memory with vector embedding and graph links. |
-| get_memory | id | Retrieve specific memory object by UUID. |
-| search_memories | query, limit, min_score | Hybrid search (dense vector + BM25 trigram). |
-| fuzzy_search | query, limit | Typo-tolerant trigram search for misspelled input. |
-| get_context | query, max_tokens | Token-budget-aware context assembly for prompt. |
-| ask_memory | question, temperature | RAG-powered Q&A with structured citations. |
-| pin_memory | id, is_pinned | Pin/unpin memory in LLM context window budget. |
-| graph_traverse | start_id, max_hops | Perform 1-3 hop graph traversal across linked entities. |
+With `PIYAPI_MCP_PROFILE=core`, six tools: `get_memory_context`, `search_memories`, `ask_memory`, `store_memory`,
+`update_memory` and `delete_memory`. Without it, Cursor gets all 63. Each tool and its parameters are listed in the
+[MCP server reference](/integrations/mcp).
 
-## Agent Skills Framework
+## Check it works
 
-Cursor automatically inspects repository-level skills from .agents/skills/data-connectors/SKILL.md to discover connected systems and credentials.
-
-```bash Terminal
-# Cursor Skill discovery path
-.agents/skills/data-connectors/SKILL.md
-```
+Tell the agent a preference ("I prefer tabs over spaces"), start a new chat, and ask what it remembers about your
+preferences.

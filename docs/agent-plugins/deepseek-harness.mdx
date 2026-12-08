@@ -1,15 +1,31 @@
 ---
 title: "DeepSeek Harness"
-description: "DeepSeek agent harnesses leverage Negentro's BYOK encrypted key manager and failover routing to maintain state across complex reasoning and tool execution chains."
+description: "Use your own DeepSeek key for PiyAPI's answers, and give a DeepSeek-based agent long-term memory."
 icon: "boxes"
 ---
 
-## BYOK Configuration
+## Memory for the agent
 
-Add your encrypted DeepSeek API key via the platform BYOK management endpoint:
+A DeepSeek-based agent harness uses PiyAPI like any other agent: through the [MCP server](/integrations/mcp) if the
+harness runs MCP servers, or through the [SDKs](/integrations/sdks) or REST API from a tool. Store what the agent
+learns, and read the relevant memories before each model call.
 
-```bash Terminal
-curl -X POST https://api.negentro.cloud/api/v1/byok/keys \
+## DeepSeek writes the answers
+
+PiyAPI does not resell model calls: `/ask` answers with your own model key. To use DeepSeek:
+
+- **Saved key.** Add your DeepSeek key in the dashboard under your account's provider keys, and turn on using your
+  own keys there. The key is stored encrypted and used for your `/ask` calls.
+- **Per request.** Send the key with the request instead; it is used for that call only:
+
+```bash
+curl -X POST https://api.piyapi.cloud/api/v1/ask \
   -H "Authorization: Bearer $PIYAPI_API_KEY" \
-  -d '{"vendor": "deepseek", "api_key": "sk-deepseek-..."}'
+  -H "x-provider: deepseek" \
+  -H "x-provider-key: $DEEPSEEK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "query": "What did we decide about the retry policy?", "namespace": "agent_ops" }'
 ```
+
+To keep DeepSeek out of the loop on PiyAPI's side, call `/context/retrieve` instead and send the context to DeepSeek
+yourself.

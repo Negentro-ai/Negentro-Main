@@ -1,130 +1,69 @@
 ---
-title: "Cookbooks & Tutorials"
-description: "Build practical AI applications with ready-to-use examples, workflows, and integrations powered by Negentro."
-icon: "cloud"
+title: "Cookbooks"
+description: "Short, working recipes for common memory jobs: companions, tutors, support agents, agent loops and more."
+icon: "compass"
 ---
 
-## Pick by compatibility
+Each cookbook is one job, done with the real API in a few calls. New to PiyAPI? Start with the first two.
 
-| COOKBOOK | CATEGORY | WORKS WITH |
-| :-- | :-- | :-- |
-| Personalized AI Tutor | Companion | Platform + Self-hosted |
-| Build a Coding Companion | Companion | Self-hosted |
-| Memory-Powered Support Agent | Operations | Platform + Self-hosted |
-| Content Creation Workflow | Operations | Platform |
-| Multi-Session Research Agent | Operations | Self-hosted |
-| Visual Memory Retrieval | Multimodal | Platform + Self-hosted |
-
-## Start here
+## Getting started
 
 <CardGroup cols={2}>
-  <Card title="Build an AI companion" icon="bot">
-    Create a memory-powered assistant with a complete end-to-end lifecycle.
+  <Card title="Start here" icon="rocket" href="/cookbooks/start-here">
+    Store a memory, put the relevant ones in your prompt, or get an answer.
   </Card>
-  <Card title="Self-host with Ollama" icon="server">
-    Run a local AI workflow with Ollama and persistent context.
-  </Card>
-  <Card title="Partition memory by entity" icon="database">
-    Scope memories by user, agent, session, or application.
-  </Card>
-  <Card title="Build a Companion with Negentro" icon="bot">
-    Learn the complete memory lifecycle for persistent AI companions.
-  </Card>
-  <Card title="Partition Memory by Entity" icon="database">
-    Balance personalization with scoped context across users, agents, and applications.
-  </Card>
-  <Card title="Tag and Organize Memories" icon="users">
-    Use categories and tags to make retrieval, filtering, and auditing easier.
-  </Card>
-  <Card title="Export Memories" icon="file-lines">
-    Back up, migrate, and audit stored memory data.
-  </Card>
-  <Card title="Interactive Memory Demo No docs" icon="database">
-    See persistent memory working inside a real application.
-  </Card>
-  <Card title="Research Assistant for YouTube No docs" icon="magnifying-glass">
-    Use personalized context for video research and retrieval.
-  </Card>
-  <Card title="Voice-First AI Companion No docs" icon="bot">
-    Build a voice-first experience with persistent context.
-  </Card>
-  <Card title="Personalized AI Tutor" icon="bot">
-    Maintain student progress and context across sessions.
-  </Card>
-  <Card title="Smart Travel Assistant No docs" icon="book-open">
-    Remember traveler preferences and planning context.
-  </Card>
-  <Card title="Build a Node.js Companion" icon="bot">
-    Create a JavaScript-first companion that remembers user context.
-  </Card>
-  <Card title="Self-Hosted AI Companion" icon="bot">
-    Run a complete memory-powered assistant on your own infrastructure.
-  </Card>
-  <Card title="Automated Email Intelligence No docs" icon="book-open">
-    Capture and recall relevant information from email workflows.
-  </Card>
-  <Card title="Content Creation Workflow No docs" icon="book-open">
-    Store tone, style, and content guidelines as reusable context.
-  </Card>
-  <Card title="Multi-Session Research Agent" icon="users">
-    Run research workflows across multiple sessions without repeating context.
-  </Card>
-  <Card title="Memory-Powered Support Agent" icon="database">
-    Give support agents persistent customer context.
-  </Card>
-  <Card title="Collaborative Task Assistant No docs" icon="book-open">
-    Coordinate multi-user workflows while maintaining relevant context.
-  </Card>
-  <Card title="Memory-Powered Agent SDK" icon="database">
-    Callable memory tools for agent workflows.
-  </Card>
-  <Card title="Memory as an API Tool" icon="database">
-    Use persistent memory inside function-calling workflows.
-  </Card>
-  <Card title="Persistent Mastra Agents No docs" icon="bot">
-    Build persistent agents with a Mastra-based workflow.
-  </Card>
-  <Card title="Healthcare Context with ADK" icon="layers">
-    Maintain relevant context across agent sessions.
-  </Card>
-  <Card title="Search with Personal Context" icon="layers">
-    Build real-time search experiences with persistent user context.
-  </Card>
-  <Card title="Bedrock with Persistent Memory No docs" icon="database">
-    Combine cloud AI infrastructure with Negentro memory.
-  </Card>
-  <Card title="AI Agents with Memory" icon="database">
-    Build agents with persistent memory storage.
-  </Card>
-  <Card title="Multi-Agent Collaboration" icon="bot">
-    Share relevant context across collaborating agents.
-  </Card>
-  <Card title="Visual Memory Retrieval No docs" icon="database">
-    Combine visual context with text-based conversations.
-  </Card>
-  <Card title="Persistent Persona" icon="file-lines">
-    Maintain persistent personality and preferences for agents.
-  </Card>
-  <Card title="Cookbook Template" icon="book-open">
-    Follow the standard structure for narrative, implementation steps, and end-to-end workflows.
-  </Card>
-  <Card title="Contribution Guide" icon="book-open">
-    Learn how to submit your cookbook and prepare it for the repository.
+  <Card title="Memory essentials" icon="book-open" href="/cookbooks/essentials">
+    Namespaces, tags, dates, corrections, deletion and export.
   </Card>
 </CardGroup>
 
-## Essentials
+## Assistants
 
-## Companion Playbooks
+<CardGroup cols={2}>
+  <Card title="Companion" icon="message-square" href="/cookbooks/companion-negentro">
+    Recall before each reply, remember after it.
+  </Card>
+  <Card title="AI tutor" icon="graduation-cap" href="/cookbooks/ai-tutor">
+    Track each student's progress and start lessons from it.
+  </Card>
+  <Card title="Support agent" icon="headphones" href="/cookbooks/support-agent">
+    Answer new tickets with what earlier tickets settled.
+  </Card>
+  <Card title="Persistent persona" icon="user-check" href="/cookbooks/persistent-persona">
+    Pin the facts that must reach every answer.
+  </Card>
+</CardGroup>
 
-## Ops & Automations
+## Agents
 
-## Integrations & Platforms
+<CardGroup cols={2}>
+  <Card title="Agent loop" icon="bot" href="/cookbooks/ai-agents">
+    Read before the agent plans, write what it learned, fix what was wrong.
+  </Card>
+  <Card title="Memory as a tool" icon="wrench" href="/cookbooks/api-tool">
+    Claude's memory tool on PiyAPI, or your own function tools.
+  </Card>
+  <Card title="Several agents" icon="users" href="/cookbooks/multi-agent">
+    Private and shared namespaces for a team of agents.
+  </Card>
+  <Card title="Across sessions" icon="history" href="/cookbooks/multi-session">
+    Store each session and start the next from what bears on it.
+  </Card>
+  <Card title="Coding companion" icon="code" href="/cookbooks/coding-companion">
+    Project memory for Claude Code, Cursor and other MCP clients.
+  </Card>
+</CardGroup>
 
-## Frameworks & Multimodal
+## Search, frameworks and data
 
-## Contribute a Cookbook
-
-### Build something useful with Negentro?
-
-Share your cookbook and help other developers discover practical memory workflows.
+<CardGroup cols={2}>
+  <Card title="Personal search" icon="search" href="/cookbooks/personal-search">
+    Hybrid search over one user's memories, with filters.
+  </Card>
+  <Card title="LangChain" icon="cpu" href="/cookbooks/agent-sdk">
+    PiyAPI as a LangChain vector store and retriever.
+  </Card>
+  <Card title="Health data" icon="activity" href="/cookbooks/healthcare-adk">
+    Check and redact personal details before you store.
+  </Card>
+</CardGroup>

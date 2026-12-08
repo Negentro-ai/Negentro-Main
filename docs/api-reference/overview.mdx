@@ -1,74 +1,76 @@
 ---
-title: "API Reference Overview"
+title: "API reference"
 sidebarTitle: "Overview"
-description: "Explore the PiyAPI REST API for memory management, search, entity operations, and persistent context with endpoints, auth, and quick start steps."
+description: "The PiyAPI REST API: base URL, authentication, namespaces, limits, errors and every endpoint for storing, searching and answering."
 icon: "cloud"
 ---
 
-REST APIs for memory management, search, entity operations, and persistent context.
-
-`POST Create a memory`
-
-## Quick Start Guide
-
-<CardGroup cols={2}>
-  <Card title="Add Memories" icon="receipt-text">
-    Store new memories from conversations and interactions.
-  </Card>
-  <Card title="Search Memories" icon="file-search-corner">
-    Find relevant memories using semantic search and filters.
-  </Card>
-  <Card title="Update Memory" icon="database">
-    Modify existing memory content or metadata.
-  </Card>
-  <Card title="Delete Memory" icon="database">
-    Remove a specific memory or perform supported deletion operations.
-  </Card>
-  <Card title="Add your first memory" icon="database">
-    Start storing persistent context through the API.
-  </Card>
-  <Card title="Search with filters" icon="search-check">
-    Learn advanced search and filtering techniques.
-  </Card>
-  <Card title="Build with cookbooks" icon="book-open">
-    See complete API workflows inside practical projects.
-  </Card>
-</CardGroup>
-
-```bash Bash POST Create a memory
-curl -X POST "https://<your-negentro-api>/v1/memories" \
-  -H "Authorization: Bearer $PIYAPI_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"user_id": "user_123", "content": "User prefers concise explanations"}'
-```
-
-## Core Operations
-
-## API Categories
-
-Explore the API by functionality.
+Base URL: `https://api.piyapi.cloud/api/v1`. Every request and response body is JSON.
 
 ## Authentication
 
-All requests to the Negentro API must include a valid API key passed via the Authorization header using the Bearer scheme. Requests without a valid key will be rejected.
+Send your API key as a bearer token on every request. Create keys in the dashboard at
+[piyapi.cloud](https://piyapi.cloud). Keep keys on your server: never put them in browser or mobile code, and never
+in a URL.
 
-- API keys should be stored server-side
-- Requests should be made through secure server-side environments
-- Do not expose secrets in client-side code
-
-<CodeGroup>
-
-```bash Header
-Authorization: Bearer <PIYAPI_API_KEY>
+```bash
+curl https://api.piyapi.cloud/api/v1/memories?limit=5 \
+  -H "Authorization: Bearer $PIYAPI_API_KEY"
 ```
 
-```javascript JavaScript
-const response = await fetch(
-  "https://<your-negentro-api>/v1/memories",
-  { headers: { Authorization: `Bearer ${process.env.PIYAPI_API_KEY}` } }
-)
-```
+## Namespaces
 
-</CodeGroup>
+Every memory belongs to a namespace (`default` when you send none). Use one namespace per end user (`user_123`) or
+per project, and pass the same namespace when you search, retrieve context or ask: each call reads only the
+namespaces you name, so one user never sees another's memories. A pattern such as `acme.*` reads every namespace
+under `acme.`.
 
-## Next Steps
+## Endpoints
+
+| Method | Path | What it does |
+| :-- | :-- | :-- |
+| POST | `/memories` | [Add a memory](/api-reference/add-memories) |
+| POST | `/memories/batch` | [Add up to 100 memories at once](/api-reference/add-memories-batch) |
+| GET | `/memories` | [List memories](/api-reference/get-memories) |
+| GET | `/memories/:id` | [Get one memory](/api-reference/get-memory) |
+| PATCH | `/memories/:id` | [Update a memory](/api-reference/update-memory) |
+| DELETE | `/memories/:id` | [Delete a memory](/api-reference/delete-memory) |
+| DELETE | `/memories/batch` | [Delete up to 100 memories by id](/api-reference/batch-delete) |
+| POST | `/memories/forget` | [Forget memories that match a filter](/api-reference/delete-memories) |
+| GET | `/memories/:id/versions` | [Version history and rollback](/api-reference/memory-history) |
+| POST | `/search/hybrid` | [Search by meaning and keywords](/api-reference/search-memories) |
+| POST | `/context/retrieve` | [The context an answer needs, within a token budget](/api-reference/context-retrieve) |
+| POST | `/ask` | [An answer from the user's memories, with sources](/api-reference/ask) |
+| POST | `/feedback/positive` | [Feedback and pinning](/api-reference/feedback) |
+| GET | `/export/memories` | [Export every memory as a file](/api-reference/export-memories) |
+
+## Limits
+
+| Limit | Value |
+| :-- | :-- |
+| Text of one memory | 10,000 characters on Free, 20,000 on Starter, 50,000 on Pro, 100,000 on Team; more on Enterprise |
+| Tags | up to 20 per memory, each up to 50 characters |
+| Metadata | a JSON object under 16 KB |
+| Namespace | up to 100 characters |
+| Batch calls | up to 100 memories per request |
+
+Requests per minute, per day and per month depend on your plan: see [pricing](https://www.negentro.tech/pricing).
+
+## Errors
+
+Errors come back with an HTTP status and a JSON body that names the error and says what went wrong.
+
+| Status | Meaning | What to do |
+| :-- | :-- | :-- |
+| 400 | The request is not valid (a missing field, a value too long) | Fix the request; the message names the field |
+| 401 | The API key is missing or not valid | Check the `Authorization` header |
+| 403 | The key may not do this, or a plan limit is reached | Check the key's scope or upgrade the plan |
+| 404 | No such memory (or endpoint) | Check the id and the path |
+| 409 | A conflict, such as an update to a version that changed meanwhile | Read the memory again and retry |
+| 429 | Too many requests | Wait and retry; honour `Retry-After` when it is sent |
+| 503 | The service is busy for a moment | Retry with backoff |
+
+## SDKs
+
+The [TypeScript SDK](/open-source/nodejs-quickstart) (`@piyapi/sdk`), the [Python SDK](/open-source/python-sdk)
+(`piyapi-memory`) and the [MCP server](/integrations/mcp) wrap these endpoints, with retries and typed responses.

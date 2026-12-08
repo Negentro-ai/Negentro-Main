@@ -1,0 +1,39 @@
+---
+title: "Export memories"
+description: "GET /export/memories writes every memory of the account (or one namespace) to a JSON file you can download."
+icon: "download"
+---
+
+`GET https://api.piyapi.cloud/api/v1/export/memories`
+
+Builds a JSON file of your memories and returns a link to download it. `POST /api/v1/import` reads the same file
+back, so an export is also a backup.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField query="namespace" type="string">Only this namespace. Without it, every memory of the account.</ParamField>
+
+## Response
+
+<ResponseField name="exportId" type="string">The export's id.</ResponseField>
+
+<ResponseField name="downloadUrl" type="string">Where to download the file; the link expires at `expiresAt`.</ResponseField>
+
+<ResponseField name="expiresAt" type="string">When the link stops working.</ResponseField>
+
+<ResponseField name="sizeBytes" type="integer">Size of the file.</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://api.piyapi.cloud/api/v1/export/memories?namespace=user_123" \
+  -H "Authorization: Bearer $PIYAPI_API_KEY"
+```
+
+```python Python
+export = client.export_memories()
+```
+
+</RequestExample>

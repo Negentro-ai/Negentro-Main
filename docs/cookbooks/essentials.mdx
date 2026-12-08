@@ -1,39 +1,72 @@
 ---
-title: "Memory Essentials: 4 Foundational Pillars"
-sidebarTitle: "Memory Essentials"
-description: "Architectural principles for managing persistent agent state across weeks of interaction."
+title: "Memory essentials"
+sidebarTitle: "Memory essentials"
+description: "Namespaces, tags and metadata, dates, corrections, deletion and export: the habits that keep memory accurate."
 icon: "book-open"
 ---
 
-`POST /api/v1/bulk/memories/tag`
+## Namespaces keep memories apart
 
-## 1. Entity Partitioning Strategy
+Every memory lives in one namespace (up to 100 characters). Use one per end user, or per user and agent, and pass the
+same namespace when you read. A search can cover several namespaces at once when you pass a list.
 
-Separate memory into distinct layers using metadata scoping: user_id (personalization), agent_id (agent persona and guidelines), and session_id (short-term thread context).
+```typescript
+await client.memories.create({ content: "Ships to Berlin.", namespace: "user_123" });
+const hits = await client.search.hybrid("shipping address", { namespace: ["user_123", "shared"] });
+```
 
-## 2. Bulk Memory Operations
+## Tags and metadata narrow a read
 
-Manage memory datasets efficiently at scale using bulk tagging and bulk deprecation endpoints.
+Tags (up to 20, each up to 50 characters) and metadata (under 16 KB) are stored with the memory and can filter reads.
 
-### Tag Memories in Bulk
+```typescript
+await client.memories.create({
+  content: "Asked for invoices in EUR from March on.",
+  namespace: "user_123",
+  tags: ["billing"],
+  metadata: { source: "support_chat" },
+});
+```
+
+## Dates: when it happened, not when you stored it
+
+Set `event_time` when you store something that happened earlier, such as an imported chat, so questions about time
+("what did they say last spring?") use the right date. Without it, the time you stored the memory counts.
+
+## Correct a memory instead of adding a contradiction
+
+When a fact changes, update the memory. The old text is kept as a version you can read and roll back to.
 
 ```bash
-curl -X POST https://api.piyapi.cloud/api/v1/bulk/memories/tag \
-  -H "Authorization: Bearer sk_live_prod_key_here" \
+curl -X PATCH https://api.piyapi.cloud/api/v1/memories/$MEMORY_ID \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "memory_ids": ["8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d", "9b2c3d4e-5f6a-7b8c-9d0e-1f2a3b4c5d6e"],
-    "add_tags": ["verified", "q3-review"]
-  }'
+  -d '{ "content": "Ships to Munich since November." }'
+
+curl https://api.piyapi.cloud/api/v1/memories/$MEMORY_ID/versions \
+  -H "Authorization: Bearer $PIYAPI_API_KEY"
 ```
 
-## 3. GDPR & Compliance Memory Exports
+## Delete what a user asks you to delete
 
-Export entire tenant or user datasets atomically for audit compliance or data migration:
-
-### Export Tenant Dataset
+- One memory: `DELETE /memories/:id`.
+- Up to 100 by id: `DELETE /memories/batch` with `{ "memoryIds": [...] }`.
+- Everything in a namespace, such as an account you are closing: `DELETE /memories/namespace/user_123`. Add
+  `?hard=true` to erase the memories with their versions; without it they can still be restored one by one.
+- Memories that match a topic, tags, metadata or dates: `POST /memories/forget`. It is a dry run by default that lists
+  the matches and returns a `confirm_token`; send the token back with `dry_run: false` to delete exactly those.
 
 ```bash
-curl -s https://api.piyapi.cloud/api/v1/compliance/export?user_id=usr_9918 \
-  -H "Authorization: Bearer sk_live_prod_key_here"
+curl -X POST https://api.piyapi.cloud/api/v1/memories/forget \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "namespace": "user_123", "query": "old home address" }'
 ```
+
+## Export
+
+`GET /export/memories?namespace=user_123` returns the namespace's memories as JSON, for a data request or a move.
+
+<Card title="API reference" icon="code" href="/api-reference/overview">
+  Every endpoint on this page, with its fields and limits.
+</Card>

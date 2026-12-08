@@ -1,12 +1,71 @@
 ---
-title: "Delete Memories"
-description: "Targeted multi-record soft deletion and namespace purge operations."
-icon: "trash"
+title: "Forget memories by filter"
+sidebarTitle: "Forget by filter"
+description: "POST /memories/forget finds the memories matching a topic, tags, metadata or dates, shows them, then deletes them."
+icon: "eraser"
 ---
 
-`DELETE /api/v1/memories`
+`POST https://api.piyapi.cloud/api/v1/memories/forget`
 
-```bash DELETE /api/v1/memories
-curl -X DELETE "https://api.piyapi.cloud/api/v1/memories?scope=temporary" \
-  -H "Authorization: Bearer $PIYAPI_API_KEY"
+Forgetting is two calls, so nothing is deleted by surprise. The first call (a dry run, the default) lists what
+matches and returns a `confirm_token`. The second call sends that token with `dry_run: false` and deletes exactly
+those memories.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField body="namespace" type="string" required>
+  The namespace to forget in. Give at least one filter below as well: to delete a whole namespace, use
+  `DELETE /memories/namespace/{namespace}`.
+</ParamField>
+
+<ParamField body="query" type="string">
+  A topic in plain words ("my old address"): memories close to it in meaning match.
+</ParamField>
+
+<ParamField body="tags" type="string[]">Memories with these tags.</ParamField>
+
+<ParamField body="tags_match" type="string" default="all">`all` or `any`.</ParamField>
+
+<ParamField body="metadata" type="object">Memories whose metadata contains these key-value pairs (up to 20 keys).</ParamField>
+
+<ParamField body="before" type="string">Memories from before this time (ISO 8601).</ParamField>
+
+<ParamField body="after" type="string">Memories from after this time (ISO 8601).</ParamField>
+
+<ParamField body="date_field" type="string" default="event_time">`event_time` or `created_at`, for `before` and `after`.</ParamField>
+
+<ParamField body="min_similarity" type="number" default="0.7">How close to `query` a memory must be (0 to 0.99).</ParamField>
+
+<ParamField body="dry_run" type="boolean" default="true">`true` only lists; `false` with `confirm_token` deletes.</ParamField>
+
+<ParamField body="confirm_token" type="string">The token from the dry run.</ParamField>
+
+## Response
+
+<ResponseField name="match_count" type="integer">How many memories match.</ResponseField>
+
+<ResponseField name="sample" type="object[]">Some of the matching memories, to check before deleting.</ResponseField>
+
+<ResponseField name="confirm_token" type="string">Dry run only: send it back to delete. It expires at `expires_at`.</ResponseField>
+
+<ResponseField name="deleted" type="string[]">After the confirmed call: the ids deleted.</ResponseField>
+
+<RequestExample>
+
+```bash Dry run
+curl -X POST https://api.piyapi.cloud/api/v1/memories/forget \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "namespace": "user_123", "query": "my old home address" }'
 ```
+
+```bash Confirm
+curl -X POST https://api.piyapi.cloud/api/v1/memories/forget \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "namespace": "user_123", "query": "my old home address", "dry_run": false, "confirm_token": "TOKEN_FROM_THE_DRY_RUN" }'
+```
+
+</RequestExample>

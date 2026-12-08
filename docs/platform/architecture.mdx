@@ -1,31 +1,45 @@
 ---
-title: "Understand how Negentro works"
+title: "Architecture"
 sidebarTitle: "Architecture"
-description: "Negentro separates persistent memory, context assembly, and retrieval into distinct layers. This separation lets your application manage information over time without embedding all memory logic in the model or application session."
+description: "What happens to a request, from your app through PiyAPI's API, retrieval and storage, and back to your model."
 icon: "network"
 ---
 
-## The platform at a glance
+## At a glance
+
+```mermaid
+flowchart LR
+  APP["Your app<br/>(REST, SDKs, MCP)"] --> API["PiyAPI API<br/>auth, namespace scope, limits"]
+  API --> RET["Retrieval<br/>meaning + exact words"]
+  API --> STORE[("PostgreSQL + pgvector<br/>memories, versions, indexes")]
+  RET --> STORE
+  RET --> OUT["Context for your model,<br/>or an answer with sources"]
+  OUT --> APP
+```
+
+- **API.** Every call is HTTPS with a bearer key. The key decides the account, the namespaces it may reach and what it
+  may do; plan limits and rate limits apply here.
+- **Storage.** Memories, their versions, their vectors and their keyword index live in PostgreSQL with pgvector.
+- **Retrieval.** Reads match the question by meaning and by exact words, rank the matches, and keep the best within
+  your limit or token budget.
+- **Answers.** `/ask` sends the selected memories to a model. Use your own model key, saved in your account settings
+  or sent per request in the `x-provider-key` header.
 
 ## Request lifecycle
 
-| # | Step | Description |
+| # | Step | What happens |
 | :-- | :-- | :-- |
-| 01 | Receive the request | Your application accepts a user message or task. |
-| 02 | Identify the scope | Resolve the applicable user, session, tenant, and permissions. |
-| 03 | Retrieve information | Search the relevant memory and connected knowledge sources. |
-| 04 | Assemble context | Select and organize useful results for the task and token budget. |
-| 05 | Generate a response | Pass the assembled context to your chosen model. |
-| 06 | Persist useful outcomes | Where appropriate, record new facts, preferences, or decisions for future use. |
+| 1 | Your app receives a message | From your user, an agent or a job |
+| 2 | Read | `/context/retrieve`, `/ask` or `/search/hybrid` with the user's namespace |
+| 3 | Scope | PiyAPI checks the key and limits the read to the namespaces named and allowed |
+| 4 | Retrieve | The memories that bear on the message are found and ranked |
+| 5 | Return | Context for your prompt, an answer with sources, or a ranked list |
+| 6 | Write | Your app stores what is worth keeping from the exchange |
 
-## Separate memory from context
+## Design choices
 
-Memory is the information your system retains. Context is the information supplied to a model for a particular operation.
-
-Keeping these concepts separate makes it easier to retain useful information without repeatedly sending an entire conversation history to the model.
-
-## Design principles
-
-## Deployment considerations
-
-Your deployment architecture should define the API boundary, credential management, storage configuration, network access, retention policy, backup and recovery strategy, and observability requirements.
+- **Memory and context are separate.** Everything is kept; each request gets only what it needs. A long history does
+  not make every prompt longer.
+- **Writes keep history.** Updates keep versions, and deletes can be dry runs first.
+- **Isolation is by namespace.** A read never reaches a namespace it does not name, and a key limited to a prefix
+  cannot name one outside it.

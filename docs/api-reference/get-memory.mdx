@@ -1,13 +1,65 @@
 ---
-title: "Get Memory by ID"
-sidebarTitle: "Get Memory"
-description: "Retrieve a single memory object by its unique UUID identifier."
+title: "Get a memory"
+description: "GET /memories/:id returns one memory with its text, namespace, tags and metadata."
 icon: "file-text"
 ---
 
-`GET /api/v1/memories/:id`
+`GET https://api.piyapi.cloud/api/v1/memories/:id`
 
-```bash GET /api/v1/memories/:id
-curl -X GET https://api.piyapi.cloud/api/v1/memories/8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d \
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField path="id" type="string" required>The memory's id.</ParamField>
+
+## Response
+
+`200` with the memory, or `404` when there is no memory with this id in your account.
+
+<ResponseField name="memory" type="object">
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">The memory's id (a UUID).</ResponseField>
+    <ResponseField name="content" type="string">The text, exactly as sent.</ResponseField>
+    <ResponseField name="namespace" type="string" />
+    <ResponseField name="tags" type="string[]" />
+    <ResponseField name="metadata" type="object" />
+    <ResponseField name="session_id" type="string">The conversation it belongs to, when it has one.</ResponseField>
+    <ResponseField name="created_at" type="string" />
+    <ResponseField name="updated_at" type="string" />
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl https://api.piyapi.cloud/api/v1/memories/8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d \
   -H "Authorization: Bearer $PIYAPI_API_KEY"
 ```
+
+```typescript TypeScript
+const memory = await client.memories.get("8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d");
+```
+
+```python Python
+memory = client.get_memory("8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d")
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "memory": {
+    "id": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+    "content": "Prefers concise answers and TypeScript code samples.",
+    "namespace": "user_123",
+    "tags": ["preferences"],
+    "metadata": { "source": "onboarding" },
+    "created_at": "2026-12-08T09:30:00.000Z",
+    "updated_at": "2026-12-08T09:30:00.000Z"
+  }
+}
+```
+
+</ResponseExample>

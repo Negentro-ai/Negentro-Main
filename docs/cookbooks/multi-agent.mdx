@@ -1,22 +1,52 @@
 ---
-title: "Multi-Agent Collaboration with Speculative Branching"
-sidebarTitle: "Multi"
-description: "Isolate agent reasoning trials into ephemeral branches and merge verified discoveries with 3-way conflict resolution."
+title: "Shared and private memory for agents"
+sidebarTitle: "Several agents"
+description: "Give each agent its own namespace, share findings through a common one, and limit keys to one job."
 icon: "users"
 ---
 
-`POST /api/v1/branches`
+When several agents work on one job, each needs its own notes and all of them need what the others found. Namespaces
+do both: one private namespace per agent, plus one shared namespace that every agent reads.
 
-## Branch Creation & Diffing
+## Write to your own namespace, publish to the shared one
 
-```bash POST /api/v1/branches
-# 1. Create trial branch
-curl -X POST https://api.piyapi.cloud/api/v1/branches \
-  -H "Authorization: Bearer sk_live_prod_key_here" \
-  -H "Content-Type: application/json" \
-  -d '{ "name": "research_agent_hypothesis_4", "purpose": "Testing drug interaction" }'
+```typescript
+import { PiyAPIClient } from "@piyapi/sdk";
 
-# 2. Inspect diff before merging to production memory
-curl -s https://api.piyapi.cloud/api/v1/branches/branch_123/diff \
-  -H "Authorization: Bearer sk_live_prod_key_here"
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY });
+
+// A working note only the researcher needs
+await client.memories.create({
+  content: "Vendor B's API docs list no rate limit; ask their support.",
+  namespace: "job42.researcher",
+});
+
+// A finding every agent should see, with who found it
+await client.memories.create({
+  content: "Vendor B caps writes at 100 requests a minute (confirmed by their support, 4 Dec).",
+  namespace: "job42.shared",
+  metadata: { agent: "researcher" },
+});
 ```
+
+## Read both in one search
+
+A search takes a list of namespaces (up to 100).
+
+```typescript
+const hits = await client.search.hybrid("Vendor B rate limit", {
+  namespace: ["job42.writer", "job42.shared"],
+  limit: 5,
+});
+for (const hit of hits.results) console.log(hit.memory.namespace, hit.memory.content);
+```
+
+## Limit a key to one job
+
+When you create an API key in the dashboard you can limit it to a namespace prefix. A key limited to `job42` reaches
+`job42` and the namespaces under it (`job42.writer`, `job42.shared`) and nothing else, so agents working on one job
+cannot read another job's memories.
+
+<Card title="Memory in an agent loop" icon="bot" href="/cookbooks/ai-agents">
+  What each agent reads and writes on every task.
+</Card>

@@ -1,48 +1,55 @@
 ---
-title: "Find the information that matters"
+title: "Retrieval"
 sidebarTitle: "Retrieval"
-description: "Retrieval connects a user's current request with relevant information held in memory and configured knowledge sources. Its purpose is to help your application find useful evidence before generating a  response."
+description: "Semantic, keyword and hybrid search over a user's memories, the filters that narrow them, and how to check quality."
 icon: "search"
 ---
 
-## From query to results
+Retrieval finds the memories that bear on a question. Every read in PiyAPI (search, context and answers) starts with
+it.
 
-## Retrieval strategies
+## Strategies
 
 <CardGroup cols={2}>
-  <Card title="Semantic search" icon="database-search">
-    Find information based on similarity in meaning, rather than requiring exact keyword matches. Helps when a query uses different words from the original stored information.
+  <Card title="Semantic search" icon="sparkles" href="/api-reference/search-memories">
+    `POST /search/semantic` matches by meaning, so "where do they live?" finds "moved to Lisbon in May".
   </Card>
-  <Card title="Keyword search" icon="search">
-    Match explicit terms, identifiers, names, or phrases. Valuable for exact facts and technical references.
-  </Card>
-  <Card title="Hybrid retrieval" icon="package-search">
-    Combine semantic and lexical signals. Balances conceptual similarity with exact-term matching.
-  </Card>
-  <Card title="Reranking" icon="chart-column-big">
-    Reorder an initial candidate set using a more focused relevance model. Can improve result ordering but adds computation and may increase latency.
+  <Card title="Hybrid search" icon="search" href="/api-reference/search-memories">
+    `POST /search/hybrid` adds exact-word matching, so names, ids and error codes are found too. Use it by default.
   </Card>
 </CardGroup>
 
-## Retrieval controls
+`/context/retrieve` and `/ask` run their own hybrid retrieval, so you do not call search before them.
 
-- Search scope and authorization.
-- Candidate limits and result count.
-- Similarity thresholds, where supported.
-- Metadata filters.
-- Ranking and tie-breaking behavior.
-- Freshness and update behavior.
-- Timeouts, retries, and error handling.
+## Narrowing a search
 
-## Evaluate retrieval quality
+| Control | Field |
+| --- | --- |
+| Whose memories | `namespace`, or a list of up to 100 namespaces |
+| How many results | `limit` |
+| A time window | `startDate`, `endDate` |
+| Metadata values | `metadataFilters` |
+| Weak matches | `minSimilarity` (0 to 1) |
+| Meaning versus exact words | `semanticWeight`, `keywordWeight`; left out, the server picks them per query |
 
-| Metric | What it measures |
-| :-- | :-- |
-| Recall | How often the relevant information appears in the retrieved results. |
-| Precision | How much of the retrieved information is relevant. |
-| Ranking quality | Whether the most useful results appear near the top. |
-| Latency | How long retrieval takes end-to-end. |
-| Coverage | Whether important sources and data types are searchable. |
-| Failure rate | How often requests fail or return no useful results. |
+## Checking quality
+
+Build a set of real questions from your app, each with the memory that should answer it, and check it after any
+change to what you store or how you read.
+
+| Measure | Question it answers |
+| --- | --- |
+| Recall | Does the right memory appear in the results at all? |
+| Ranking | Is it near the top? |
+| Answer accuracy | With `/ask`, is the answer right, and are the `sources` the right memories? |
+| Latency | How long does the read take, measured from your server? |
 
 ## Troubleshooting
+
+- **The right memory is missing.** Check the namespace first: reads only see the namespaces they name. Then check that
+  the memory says the thing in words a question would match; split long memories into single facts.
+- **Old facts win over new ones.** Update the old memory instead of storing a contradicting one, or set `event_time`
+  on both so their order is known.
+- **Too many weak matches.** Lower `limit`, or set `minSimilarity` after looking at the scores of good and bad
+  matches.
+- **Exact ids are not found.** Use hybrid search, not semantic search.

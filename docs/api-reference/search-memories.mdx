@@ -1,20 +1,104 @@
 ---
-title: "Search Memories"
-description: "Execute multi-signal hybrid search fusing pgvector HNSW dense vectors and BM25 trigram full-text scores."
+title: "Search memories"
+description: "POST /search/hybrid finds memories by meaning and by keywords together and returns them ranked, with scores."
 icon: "search"
 ---
 
-`POST /api/v1/search`
+`POST https://api.piyapi.cloud/api/v1/search/hybrid`
 
-```bash POST /api/v1/search
-curl -X POST https://api.piyapi.cloud/api/v1/search \
+Ranks memories by meaning (vector similarity) and by keywords (BM25) together, so a query finds memories that say
+the same thing in other words and memories that share an exact name or number. `POST /api/v1/search/semantic`
+ranks by meaning alone and takes the same core fields.
+
+To give a model what it needs to answer, [context](/api-reference/context-retrieve) and [ask](/api-reference/ask)
+are usually better: they pick, group and order the memories for you.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField body="query" type="string" required>What to look for, in plain words (up to 1,000 characters).</ParamField>
+
+<ParamField body="namespace" type="string | string[]">A namespace, a pattern such as `acme.*`, or a list of up to 100.</ParamField>
+
+<ParamField body="limit" type="integer" default="10">Results to return, at most 100.</ParamField>
+
+<ParamField body="minSimilarity" type="number">Leave out results below this similarity (0 to 1).</ParamField>
+
+<ParamField body="metadataFilters" type="object">Only memories whose metadata has these exact values.</ParamField>
+
+<ParamField body="startDate" type="string">Only memories from this time on (ISO 8601).</ParamField>
+
+<ParamField body="endDate" type="string">Only memories up to this time (ISO 8601).</ParamField>
+
+<ParamField body="compact" type="boolean" default="false">
+  Return each result as id, content, similarity, namespace, dates and tags only: about five times smaller.
+</ParamField>
+
+<ParamField body="semanticWeight" type="number">
+  Optional. Leave both weights out for the default ranking. Sending `semanticWeight` and `keywordWeight` (they must sum
+  to 1) ranks by that weighted mix instead.
+</ParamField>
+
+<ParamField body="keywordWeight" type="number">See `semanticWeight`.</ParamField>
+
+## Response
+
+<ResponseField name="results" type="object[]">
+  Best first.
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">The memory's id.</ResponseField>
+    <ResponseField name="memory" type="object">The memory: content, namespace, tags, metadata, dates.</ResponseField>
+    <ResponseField name="similarity" type="number">Closeness in meaning to the query, 0 to 1.</ResponseField>
+    <ResponseField name="keywordScore" type="number">Keyword match, 0 to 1.</ResponseField>
+    <ResponseField name="hybridScore" type="number">The score the results are ordered by.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="count" type="integer">Number of results.</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.piyapi.cloud/api/v1/search/hybrid \
   -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "query": "SOC2 audit report requests",
-    "limit": 5,
-    "alpha": 0.7,
-    "tags": ["compliance"],
-    "min_score": 0.25
-  }'
+  -d '{ "query": "which programming language does the user like", "namespace": "user_123", "limit": 5 }'
 ```
+
+```typescript TypeScript
+const { results } = await client.search.hybrid("which programming language does the user like", {
+  namespace: "user_123",
+  limit: 5,
+});
+```
+
+```python Python
+results = client.hybrid_search("which programming language does the user like", namespace="user_123", limit=5)
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "results": [
+    {
+      "id": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+      "memory": {
+        "id": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+        "content": "Prefers concise answers and TypeScript code samples.",
+        "namespace": "user_123"
+      },
+      "similarity": 0.71,
+      "keywordScore": 0.0,
+      "hybridScore": 1.0
+    }
+  ],
+  "query": "which programming language does the user like",
+  "count": 1
+}
+```
+
+</ResponseExample>

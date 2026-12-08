@@ -1,29 +1,85 @@
 ---
-title: "Memory as an API Tool (Function Calling)"
-description: "Expose atomic memory storage and recall tools to OpenAI, Anthropic, and Gemini function calling."
+title: "Memory as a tool the model calls"
+sidebarTitle: "Memory as a tool"
+description: "Let the model decide when to store and recall: Claude's memory tool backed by PiyAPI, or your own function tools."
 icon: "wrench"
 ---
 
-## OpenAI Tools Definition Schema
+Instead of reading memory on every turn, you can give the model tools and let it decide when to remember and when to
+look something up.
 
-```json JSON — Tool Definition
-{
-  "tools": [
-    {
-      "type": "function",
-      "function": {
-        "name": "store_memory",
-        "description": "Store a user fact or preference into long-term bitemporal memory.",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "content": { "type": "string", "description": "The atomic fact to store." },
-            "tags": { "type": "array", "items": { "type": "string" } }
-          },
-          "required": ["content"]
-        }
+## Claude's memory tool, backed by PiyAPI
+
+Claude's memory tool works on files under `/memories`. `PiyAPIMemoryTool` from `@piyapi/sdk` stores each file as a
+PiyAPI memory, so the files are versioned, searchable and kept per namespace.
+
+```typescript
+import Anthropic from "@anthropic-ai/sdk";
+import { betaMemoryTool } from "@anthropic-ai/sdk/helpers/beta/memory";
+import { PiyAPIMemoryTool } from "@piyapi/sdk";
+
+const memory = betaMemoryTool(
+  new PiyAPIMemoryTool({ apiKey: process.env.PIYAPI_API_KEY, namespace: "user_123" }),
+);
+
+const runner = new Anthropic().beta.messages.toolRunner({
+  model: "claude-sonnet-5-5",
+  max_tokens: 2048,
+  tools: [memory],
+  messages: [{ role: "user", content: "Remember that I'm vegetarian, then suggest a dinner." }],
+});
+```
+
+## Your own function tools (any model)
+
+Two tools cover most uses. The schemas below are in OpenAI's format; other providers take the same JSON Schema
+`parameters`.
+
+```json
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "store_memory",
+      "description": "Save one lasting fact about the user, such as a preference, a decision or a date.",
+      "parameters": {
+        "type": "object",
+        "properties": { "content": { "type": "string", "description": "The fact, in one sentence." } },
+        "required": ["content"]
       }
     }
-  ]
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "recall_memory",
+      "description": "Look up what is known about the user that bears on a question.",
+      "parameters": {
+        "type": "object",
+        "properties": { "query": { "type": "string" } },
+        "required": ["query"]
+      }
+    }
+  }
+]
+```
+
+Run each call against PiyAPI, with the namespace set by your code, not by the model:
+
+```typescript
+async function runTool(name: string, args: { content?: string; query?: string }, namespace: string) {
+  if (name === "store_memory") {
+    await client.memories.create({ content: args.content!, namespace });
+    return "Saved.";
+  }
+  if (name === "recall_memory") {
+    const context = await client.context.retrieve(args.query!, { namespace, maxTokens: 1500 });
+    return context.content || "Nothing stored about that.";
+  }
+  throw new Error(`Unknown tool ${name}`);
 }
 ```
+
+<Card title="MCP server" icon="plug" href="/integrations/mcp">
+  For Claude Code, Cursor and other MCP clients, the MCP server gives the model these tools and more.
+</Card>

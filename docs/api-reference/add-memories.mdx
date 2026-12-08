@@ -1,31 +1,132 @@
 ---
-title: "Add Memories"
-description: "Store new information, agent interactions, and bitemporal facts into persistent memory."
+title: "Add a memory"
+description: "POST /memories stores text for one user or project. It is searchable as soon as the call returns."
 icon: "plus"
 ---
 
-`POST /api/v1/memories`
+`POST https://api.piyapi.cloud/api/v1/memories`
 
-```bash POST /api/v1/memories
+Stores one memory and embeds it before answering, so search, context and ask find it at once. Sending the same text
+to the same namespace again returns the stored memory with `duplicate: true` instead of a second copy, so a retry
+after a timeout is safe.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField query="async" type="string">
+  `true` stores the memory at once and embeds it in the background (status 202): use it for large imports. Search finds
+  the memory a few seconds later.
+</ParamField>
+
+<ParamField body="content" type="string" required>
+  The text to remember. Up to 10,000 characters on Free (20,000 Starter, 50,000 Pro, 100,000 Team). Stored exactly as
+  sent.
+</ParamField>
+
+<ParamField body="namespace" type="string" default="default">
+  Whose memory this is: one namespace per end user or project. Up to 100 characters.
+</ParamField>
+
+<ParamField body="tags" type="string[]">
+  Up to 20 tags, each up to 50 characters. List, filter and forget by tag.
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Your own key-value pairs (under 16 KB). Search, ask and forget can filter on top-level keys.
+</ParamField>
+
+<ParamField body="session_id" type="string">
+  The conversation this memory belongs to (up to 255 characters). Retrieval groups memories of one session and shows
+  them in order.
+</ParamField>
+
+<ParamField body="event_time" type="string">
+  When it happened, as ISO 8601 (`2026-11-03T14:00:00Z`). Questions about time ("last week", "before the move") use
+  it; without it, the time the memory was stored counts.
+</ParamField>
+
+<ParamField body="valid_at" type="string">
+  When the fact became true, if that differs from `event_time`. With `invalid_at`, when it stopped being true.
+</ParamField>
+
+<ParamField body="memory_type" type="string">
+  One of `user`, `system`, `conversation`, `document`, `note`, `task`, `event`, `episodic`.
+</ParamField>
+
+<ParamField body="importance_score" type="number">
+  0 to 1: how important the memory is. Lists can be sorted by it.
+</ParamField>
+
+<ParamField body="is_pinned" type="boolean">
+  Pins the memory. Ask with `include_pinned: true` puts the namespace's pinned memories ahead of the ranked ones.
+</ParamField>
+
+## Response
+
+`201` with the new memory, or `200` with `duplicate: true` when the same text is already stored in the namespace.
+
+<ResponseField name="memory" type="object">
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">The memory's id (a UUID).</ResponseField>
+    <ResponseField name="content" type="string">The text, exactly as sent.</ResponseField>
+    <ResponseField name="namespace" type="string" />
+    <ResponseField name="tags" type="string[]" />
+    <ResponseField name="metadata" type="object" />
+    <ResponseField name="session_id" type="string">The conversation it belongs to, when it has one.</ResponseField>
+    <ResponseField name="created_at" type="string" />
+    <ResponseField name="updated_at" type="string" />
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="duplicate" type="boolean">Present and `true` when the text was already stored.</ResponseField>
+
+<RequestExample>
+
+```bash cURL
 curl -X POST https://api.piyapi.cloud/api/v1/memories \
   -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "content": "Client requested SOC2 Type II compliance audit report for Q3 2026.",
-    "tags": ["compliance", "soc2", "audit"],
-    "metadata": { "client_id": "cli_8812", "urgency": "high" },
-    "valid_at": "2026-08-01T00:00:00.000Z"
+    "content": "Prefers concise answers and TypeScript code samples.",
+    "namespace": "user_123",
+    "tags": ["preferences"],
+    "metadata": { "source": "onboarding" }
   }'
 ```
 
-```json JSON
+```typescript TypeScript
+const memory = await client.memories.create({
+  content: "Prefers concise answers and TypeScript code samples.",
+  namespace: "user_123",
+  tags: ["preferences"],
+});
+```
+
+```python Python
+memory = client.create_memory(
+    "Prefers concise answers and TypeScript code samples.",
+    namespace="user_123",
+    metadata={"source": "onboarding"},
+)
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
 {
   "memory": {
     "id": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
-    "content": "Client requested SOC2 Type II compliance audit report for Q3 2026.",
-    "namespace": "default",
-    "tags": ["compliance", "soc2", "audit"],
-    "created_at": "2026-08-03T15:10:00.000Z"
+    "content": "Prefers concise answers and TypeScript code samples.",
+    "namespace": "user_123",
+    "tags": ["preferences"],
+    "metadata": { "source": "onboarding" },
+    "created_at": "2026-12-08T09:30:00.000Z",
+    "updated_at": "2026-12-08T09:30:00.000Z"
   }
 }
 ```
+
+</ResponseExample>

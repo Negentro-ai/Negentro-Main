@@ -1,14 +1,52 @@
 ---
-title: "Batch Delete Memories"
-description: "Bulk delete memories matching specific tag criteria, category filters, or time boundaries."
+title: "Delete memories in a batch"
+sidebarTitle: "Delete in a batch"
+description: "DELETE /memories/batch deletes up to 100 memories by id and reports each one that failed."
 icon: "trash-2"
 ---
 
-`POST /api/v1/bulk/memories/delete`
+`DELETE https://api.piyapi.cloud/api/v1/memories/batch`
 
-```bash POST /api/v1/bulk/memories/delete
-curl -X POST https://api.piyapi.cloud/api/v1/bulk/memories/delete \
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField body="memoryIds" type="string[]" required>1 to 100 memory ids.</ParamField>
+
+## Response
+
+<ResponseField name="successful" type="string[]">The ids deleted.</ResponseField>
+
+<ResponseField name="failed" type="object[]">Ids not deleted, each with `memoryId` and `error`.</ResponseField>
+
+<ResponseField name="summary" type="object">`total`, `successful` and `failed` counts.</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE https://api.piyapi.cloud/api/v1/memories/batch \
   -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "tags": ["deprecated", "temporary"] }'
+  -d '{ "memoryIds": ["8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d", "1f0c2a9e-5b6d-4c3a-9e8f-7a6b5c4d3e2f"] }'
 ```
+
+```typescript TypeScript
+await client.memories.batchDelete([
+  "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+  "1f0c2a9e-5b6d-4c3a-9e8f-7a6b5c4d3e2f",
+]);
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "successful": ["8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d", "1f0c2a9e-5b6d-4c3a-9e8f-7a6b5c4d3e2f"],
+  "failed": [],
+  "summary": { "total": 2, "successful": 2, "failed": 0 }
+}
+```
+
+</ResponseExample>

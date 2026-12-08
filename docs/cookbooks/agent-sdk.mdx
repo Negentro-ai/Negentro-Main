@@ -1,22 +1,41 @@
 ---
-title: "Memory-Powered Agent SDK (TypeScript, Python, LangChain)"
-sidebarTitle: "Memory"
-description: "Standardized SDK integrations for autonomous agent frameworks."
+title: "Memory in a LangChain app"
+sidebarTitle: "LangChain"
+description: "Use piyapi-langchain as a vector store and retriever, so a LangChain chain reads from PiyAPI memory."
 icon: "cpu"
 ---
 
-## LangChain Adapter Integration
+`piyapi-langchain` makes PiyAPI a LangChain vector store. Documents you add are stored as memories in a namespace, and
+the retriever searches them. Without an `embedding`, PiyAPI embeds the text itself.
 
-```python Python — LangChain Adapter
-from piyapi_langchain import PiyAPIMemoryRetriever
+```bash
+pip install piyapi-langchain
+```
 
-retriever = PiyAPIMemoryRetriever(
-    api_key="sk_live_your_api_key_here",
-    top_k=5
-)
+```python
+import os
+from langchain_core.documents import Document
+from piyapi_langchain import PiyAPIVectorStore
 
-# Retrieve relevant documents as LangChain Document objects
-docs = retriever.get_relevant_documents("user database preferences")
-for doc in docs:
+store = PiyAPIVectorStore(api_key=os.environ["PIYAPI_API_KEY"], namespace="user_123")
+
+store.add_documents([
+    Document(page_content="Prefers PostgreSQL over MySQL for new services.", metadata={"source": "chat"}),
+])
+
+retriever = store.as_retriever(search_kwargs={"k": 5})
+for doc in retriever.invoke("Which database should the new service use?"):
     print(doc.page_content, doc.metadata)
 ```
+
+The retriever plugs into any chain that takes one. For the full adapter, with scores and the key-value store, see
+the [LangChain integration](/integrations/langchain).
+
+<CardGroup cols={2}>
+  <Card title="LangGraph" icon="git-fork" href="/integrations/langgraph">
+    PiyAPI as a LangGraph store.
+  </Card>
+  <Card title="Vercel AI SDK" icon="triangle" href="/integrations/vercel-ai">
+    Memory tools for the AI SDK.
+  </Card>
+</CardGroup>

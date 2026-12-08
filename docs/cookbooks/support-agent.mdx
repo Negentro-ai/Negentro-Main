@@ -1,25 +1,44 @@
 ---
-title: "Memory-Powered Customer Support Agent"
-sidebarTitle: "Memory"
-description: "Ingest customer ticket streams and empower support agents with continuous historical context."
+title: "Support agent with customer history"
+sidebarTitle: "Support agent"
+description: "Store each ticket conversation under the customer, then answer new tickets with what earlier ones settled."
 icon: "headphones"
 ---
 
-`POST /api/v1/conversations/ingest`
+Give each customer a namespace. Store every ticket conversation there when it closes, and every new ticket starts with
+what earlier tickets already settled.
 
-## Continuous Sliding-Window Conversation Ingestion
+## When a ticket closes: store the conversation
 
-```bash POST /api/v1/conversations/ingest
+The customer's messages are `user` and your agent's replies are `assistant`.
+
+```bash
 curl -X POST https://api.piyapi.cloud/api/v1/conversations/ingest \
-  -H "Authorization: Bearer sk_live_prod_key_here" \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "conversation_id": "conv_support_8910",
-    "customer_id": "cust_3312",
-    "channel": "zendesk",
-    "turns": [
-      { "speaker": "customer", "text": "Our SSO setup fails with error ADFS_INVALID_ASSERTION." },
-      { "speaker": "agent", "text": "Checking certificate thumbprint validity in your tenant config." }
+    "namespace": "customer_3312",
+    "conversation_id": "ticket_8910",
+    "tags": ["support", "sso"],
+    "messages": [
+      { "role": "user", "content": "Our SSO sign-in fails with ADFS_INVALID_ASSERTION.", "timestamp": "2026-12-01T10:02:00Z" },
+      { "role": "assistant", "content": "Your token-signing certificate expired on 28 November. Upload the new one under Settings, then SSO." },
+      { "role": "user", "content": "Uploaded it and sign-in works again. Thanks." }
     ]
   }'
 ```
+
+Also store the resolution as one memory of its own ("SSO failed because the ADFS token-signing certificate expired;
+fixed by uploading the new one, 1 Dec 2026"). The next agent finds a one-line fact faster than a conversation.
+
+## When a new ticket opens: answer with the history
+
+```typescript
+const result = await client.ask("SSO sign-in is failing again. What happened last time?", {
+  namespace: "customer_3312",
+});
+console.log(result.answer); // result.sources lists the memories the answer used
+```
+
+To draft with your own model instead, call `client.context.retrieve` with the same namespace and put `content` in
+your prompt.

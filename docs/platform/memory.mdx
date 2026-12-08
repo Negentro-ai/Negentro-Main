@@ -1,59 +1,51 @@
 ---
-title: "Give your AI a memory that persists"
+title: "Memory"
 sidebarTitle: "Memory"
-description: "Memory lets your application retain useful information beyond a single request or session. Instead of treating every interaction as a blank slate, your system can refer to relevant facts, preferences, and decisions when they matter."
+description: "What a memory holds, and how to store, correct, pin and delete it, with the endpoint for each step."
 icon: "database"
 ---
 
-## What is persistent memory?
+A memory is one piece of text worth keeping: a preference, a decision, a fact, or a window of a conversation. Each
+memory lives in a namespace, usually one per end user, and carries:
 
-Persistent memory is information your application stores for potential future use. It may include user preferences, project context, recurring instructions, summaries, or facts extracted from previous interactions.
+| Field | What it is for |
+| --- | --- |
+| `content` | The text, up to 10,000 characters on Free and up to 250,000 on Enterprise |
+| `namespace` | Whose memory it is; reads only see the namespaces they name |
+| `tags`, `metadata` | Labels and key-value data to filter reads (up to 20 tags; metadata under 16 KB) |
+| `event_time` | When it happened, if that is not when you stored it |
+| `session_id` | The conversation it came from |
+| `memory_type`, `importance_score` | What kind of memory it is, and how much it matters (lists can be sorted by it) |
+| `is_pinned` | Added ahead of the ranked memories when `/ask` is called with `include_pinned: true` |
 
-Memory is not the same as a complete conversation log. A well-designed memory system preserves information that has future value and makes it available when the application needs it.
+## Operations
 
-## Core memory operations
+| Step | Endpoint |
+| --- | --- |
+| Store one, or up to 100 at once | [`POST /memories`](/api-reference/add-memories), [`POST /memories/batch`](/api-reference/add-memories-batch) |
+| Store a conversation | `POST /conversations/ingest` (see [Across sessions](/cookbooks/multi-session)) |
+| Read and list | [`GET /memories/:id`](/api-reference/get-memory), [`GET /memories`](/api-reference/get-memories) |
+| Correct | [`PATCH /memories/:id`](/api-reference/update-memory); the old text is kept as a [version](/api-reference/memory-history) |
+| Pin and unpin | `POST` and `DELETE /memories/:id/pin` (up to 20 pinned memories per account) |
+| Record which memories helped | [`POST /feedback/positive`](/api-reference/feedback) and `/feedback/negative` |
+| Delete | [`DELETE /memories/:id`](/api-reference/delete-memory), [by id list](/api-reference/batch-delete), [by filter](/api-reference/delete-memories) |
+| Export | [`GET /export/memories`](/api-reference/export-memories) |
 
-<CardGroup cols={2}>
-  <Card title="store()" icon="database">
-    Save a new memory or piece of information for later retrieval.
-  </Card>
-  <Card title="retrieve()" icon="brain-circuit">
-    Find existing memories relevant to a query, task, or user request.
-  </Card>
-  <Card title="update()" icon="refresh-ccw">
-    Revise stored information when it changes or becomes more precise.
-  </Card>
-  <Card title="delete()" icon="delete">
-    Remove information according to user requests, retention rules, or application policy.
-  </Card>
-  <Card title="merge()" icon="merge">
-    Combine overlapping or related information when consolidation is appropriate.
-  </Card>
-  <Card title="summarize()" icon="sticky-note-check">
-    Condense a larger body of information into a shorter representation for downstream use.
-  </Card>
-  <Card title="pin()" icon="pin">
-    Mark selected information for special treatment, if supported by the configured implementation.
-  </Card>
-  <Card title="verify()" icon="check">
-    Check stored information against a defined source or validation process, where supported.
-  </Card>
-</CardGroup>
+## A memory's life
 
-## A practical memory lifecycle
+1. **Stored.** The text is embedded and indexed for meaning and for exact words. With `?async=true` the call answers
+   202 at once and the memory is searchable moments later.
+2. **Read.** Searches, context and answers find it when it bears on a question in its namespace.
+3. **Corrected.** An update replaces the text and keeps the earlier text as a version you can list and roll back to.
+4. **Deleted.** A delete hides it from every read. A namespace can also delete memories after a set number of days
+   (see [Data management](/platform/data)).
 
-## What belongs in memory?
+## What belongs in memory
 
-- Explicit user preferences.
-- Long-running project decisions.
-- Stable facts needed across sessions.
-- Task state that must survive process restarts.
-- Summaries of prior work that are relevant to future requests.
+- Preferences and standing instructions ("answers in Spanish", "never book red-eye flights").
+- Decisions and the reasons for them.
+- Facts that stay true across sessions: names, places, accounts, constraints.
+- Conversations you may need to quote later, stored in windows with `/conversations/ingest`.
 
-## Scope and ownership
-
-Memory should be associated with a clearly defined owner and access scope. Your application should establish who can read, update, and delete each item, and ensure that one user's information cannot be retrieved by another without authorization.
-
-## Memory quality
-
-Persistent memory is only useful when it remains relevant and trustworthy. Establish rules for resolving conflicting facts, refreshing stale information, distinguishing user-provided facts from model-generated inferences, and honoring deletion requests.
+Store one fact per memory where you can. A short fact is found more reliably than the same fact inside a long log, and
+it can be corrected on its own.

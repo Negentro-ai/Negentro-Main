@@ -1,23 +1,28 @@
 ---
 title: "OpenClaw"
-description: "OpenClaw agents run autonomous web scrapers and RSS monitors. The Negentro connector provides dedicated webhook ingest tokens to stream unstructured web findings directly into your memory graph."
+description: "Give OpenClaw agents long-term memory with PiyAPI, by calling the REST API from a tool or skill."
 icon: "cpu"
 ---
 
-## Authentication & Webhook Token
+An OpenClaw agent can use PiyAPI from any tool or skill that makes HTTP requests: store what the agent learns, and
+retrieve the relevant memories before the model answers. Use one namespace per user, or per agent.
 
-Configure your OpenClaw agent runtime with a dedicated webhook ingest token from Section 7.2 of the Negentro platform:
+```bash
+# Remember a finding
+curl -X POST https://api.piyapi.cloud/api/v1/memories \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "content": "The vendor changelog moved to /releases on 3 December.", "namespace": "agent_research", "metadata": { "source": "web" } }'
 
-```json JSON
-{
-  "connector": "open_claw",
-  "purpose": "Web scrapers & RSS feeds",
-  "auth_schema": {
-    "webhook_ingest_token": "whsec_live_9a8b7c6d5e4f3a2b1c"
-  }
-}
+# Before answering: the relevant memories, within a token budget
+curl -X POST https://api.piyapi.cloud/api/v1/context/retrieve \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "query": "Where is the vendor changelog?", "namespace": "agent_research", "max_tokens": 2000 }'
 ```
 
-## CDC Ingestion Pipeline
+Put the `content` field of the second answer in the model's prompt. Get an API key at
+[piyapi.cloud](https://piyapi.cloud); the Free plan needs no card.
 
-Scraped pages are chunked, embedded with bitemporal valid-time timestamps, and evaluated with the UnifiedScorer for automatic recency decay and deduplication.
+If your OpenClaw setup can start MCP servers, the [MCP server](/integrations/mcp) gives the agent the same calls as
+tools.

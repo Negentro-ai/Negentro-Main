@@ -1,48 +1,64 @@
 ---
-title: "Keep context scoped to the right user"
+title: "Users and sessions"
 sidebarTitle: "Users & Sessions"
-description: "AI applications often serve many users, devices, conversations, and workspaces. A clear identity and session model helps your application retrieve the right information while preventing accidental data leakage across scopes."
+description: "Keep each user's memories apart with namespaces, track conversations, scope API keys, and give browsers short-lived tokens."
 icon: "users"
 ---
 
 <CardGroup cols={3}>
-  <Card title="Users" icon="users">
-    Represent the identity or account to which persistent information belongs. User scope lets information remain available across separate conversations.
-  </Card>
-  <Card title="Sessions" icon="users">
-    Represent a particular conversation, workflow, or period of activity. Helps maintain short-term continuity without treating every detail as permanent.
-  </Card>
   <Card title="Namespaces" icon="users">
-    Represent a higher-level isolation boundary, such as an organization, workspace, or customer account, when supported by the deployment.
+    Whose memories they are. One per end user is the usual choice.
+  </Card>
+  <Card title="Sessions" icon="message-square">
+    Which conversation a memory came from, as `session_id`.
+  </Card>
+  <Card title="Keys and tokens" icon="key-round">
+    Which namespaces a caller may reach, and with which rights.
   </Card>
 </CardGroup>
 
-## Users and sessions serve different purposes
+## One namespace per user
 
-## Recommended scope model
+Every read names the namespaces it covers and sees nothing else, so a namespace per end user keeps one user's
+memories out of another user's prompt. Use a stable id from your own system, such as `user_123`. Names can hold
+letters, digits, `.`, `_`, `:` and `-`, up to 100 characters.
 
-- Use a stable application-level identifier for each user.
-- Create or resolve a session identifier for each conversation or workflow.
-- Associate requests with the correct tenant or namespace when multi-tenant isolation is required.
+When one user has separate spaces, such as a personal and a work assistant, nest them: `user_123.work`.
 
-## Example identity model
+## Sessions are part of the memory, not a boundary
 
-## Data isolation
+A memory's `session_id` (or the `conversation_id` you give `/conversations/ingest`) records which conversation it came
+from. Reads still cover every session in the namespace, which is the point: what a user said last month reaches
+today's conversation.
 
-- Authenticate every request.
-- Authorize access to the requested user, session, and tenant.
-- Validate scope identifiers on the server.
-- Prevent one tenant from querying another tenant's information.
-- Apply consistent access rules to retrieval, updates, and deletion.
-- Avoid logging secrets or unnecessary personal information.
-- Test cross-user and cross-tenant access boundaries.
+## Scoped API keys
 
-## Session lifecycle
+When you create a key in the dashboard you can limit it:
 
-A typical application can create or resolve a session when a conversation begins, attach relevant events to that session, retrieve session context during the interaction, and apply a retention or cleanup policy when the session ends.
+- **To a namespace prefix.** A key limited to `tenant_acme` reaches `tenant_acme` and the namespaces under it
+  (`tenant_acme.user_1`) and nothing else.
+- **To read-only access.** For a service that only searches and answers.
 
-## Privacy and retention
+Give each service the narrowest key that does its job, and keep keys on your servers.
 
-Give users appropriate control over their stored information. Define retention periods, deletion behavior, access policies, and any process for exporting or correcting data where required.
+## Browser access: end-user tokens
 
-## Testing checklist
+Code in a user's browser must not hold an API key. Your server issues a short-lived token instead, for one namespace
+and the rights you choose:
+
+```bash
+curl -X POST https://api.piyapi.cloud/api/v1/end-user-tokens \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "namespace": "user_123", "rights": ["read", "correct", "forget"], "ttl_seconds": 600 }'
+```
+
+The token (`pyeu_...`, valid for at most 15 minutes) works only on the `/end-user` routes, which let the user see,
+correct, export and delete their own memories, and nothing outside that namespace.
+
+## Isolation checklist
+
+- Derive the namespace on your server from the signed-in user, never from a value the browser sends.
+- Use one namespace per user, and a key limited to your app's prefix.
+- Test that user A's question cannot return user B's memory.
+- Delete a user's namespace when they close their account (see [Data management](/platform/data)).

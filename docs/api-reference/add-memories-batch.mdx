@@ -1,0 +1,68 @@
+---
+title: "Add memories in a batch"
+sidebarTitle: "Add in a batch"
+description: "POST /memories/batch stores up to 100 memories in one request and reports each one that failed."
+icon: "layers"
+---
+
+`POST https://api.piyapi.cloud/api/v1/memories/batch`
+
+Stores up to 100 memories in one call. Each item takes the same fields as [Add a memory](/api-reference/add-memories).
+One bad item does not stop the others: it is listed in `failed` with its position.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField body="memories" type="object[]" required>
+  1 to 100 memories, each with `content` and optionally `namespace`, `tags`, `metadata`, `session_id`, `event_time`
+  and the other fields of a single add.
+</ParamField>
+
+## Response
+
+<ResponseField name="successful" type="object[]">The memories stored, in order.</ResponseField>
+
+<ResponseField name="failed" type="object[]">
+  Items that were not stored: `index` (position in your list) and `error`.
+</ResponseField>
+
+<ResponseField name="summary" type="object">`total`, `successful` and `failed` counts.</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.piyapi.cloud/api/v1/memories/batch \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "memories": [
+      { "content": "Moved to Berlin in March 2026.", "namespace": "user_123" },
+      { "content": "Works as a data engineer at a logistics company.", "namespace": "user_123" }
+    ]
+  }'
+```
+
+```typescript TypeScript
+const result = await client.memories.batchCreate([
+  { content: "Moved to Berlin in March 2026.", namespace: "user_123" },
+  { content: "Works as a data engineer at a logistics company.", namespace: "user_123" },
+]);
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "successful": [
+    { "id": "1f0c...", "content": "Moved to Berlin in March 2026.", "namespace": "user_123" },
+    { "id": "7b2e...", "content": "Works as a data engineer at a logistics company.", "namespace": "user_123" }
+  ],
+  "failed": [],
+  "summary": { "total": 2, "successful": 2, "failed": 0 }
+}
+```
+
+</ResponseExample>

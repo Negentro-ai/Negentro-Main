@@ -1,15 +1,50 @@
 ---
-title: "Adaptive Feedback API"
+title: "Feedback and pinning"
 sidebarTitle: "Feedback"
-description: "Train the UnifiedScorer ranking engine with positive and negative retrieval feedback."
+description: "Record which memories helped or misled an answer, and pin memories so ask can put them first."
 icon: "thumbs-up"
 ---
 
-`POST /api/v1/feedback/positive`
+`POST https://api.piyapi.cloud/api/v1/feedback/positive`
 
-```bash POST /api/v1/feedback/positive
+Record which memories helped (`/feedback/positive`) or misled (`/feedback/negative`) an answer, so you can review
+them later. Pin a memory with `POST /api/v1/memories/:id/pin` (`DELETE` unpins it): an [ask](/api-reference/ask)
+with `include_pinned: true` then puts the namespace's pinned memories ahead of the ranked ones.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField body="memoryIds" type="string[]" required>The memories the feedback is about.</ParamField>
+
+<ParamField body="signalType" type="string" default="used_in_response">
+  Positive: `used_in_response`, `no_correction` or `follow_up_success`. Negative: `immediate_requery`,
+  `correction_pattern` or `explicit_rejection`.
+</ParamField>
+
+## Response
+
+<ResponseField name="success" type="boolean">`true` when the feedback was recorded.</ResponseField>
+
+<ResponseField name="recorded" type="object">`type`, `signalType` and `memoryCount`.</ResponseField>
+
+<RequestExample>
+
+```bash Positive
 curl -X POST https://api.piyapi.cloud/api/v1/feedback/positive \
   -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "memory_id": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d", "query": "database preferences" }'
+  -d '{ "memoryIds": ["8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d"], "signalType": "used_in_response" }'
 ```
+
+```bash Pin
+curl -X POST https://api.piyapi.cloud/api/v1/memories/8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d/pin \
+  -H "Authorization: Bearer $PIYAPI_API_KEY"
+```
+
+```typescript TypeScript
+await client.feedback.recordPositive(["8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d"], "used_in_response");
+await client.feedback.pin("8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d");
+```
+
+</RequestExample>

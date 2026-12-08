@@ -1,21 +1,52 @@
 ---
-title: "AI Agents with Unified 8-Operator Memory Surface"
-sidebarTitle: "AI Agents with Unified 8"
-description: "Standardized lifecycle operators: store, retrieve, update, delete, merge, summarize, pin, verify."
+title: "Memory in an agent loop"
+sidebarTitle: "Agent loop"
+description: "Recall before the agent plans, store what it learned after each step, and correct facts that turn out wrong."
 icon: "bot"
 ---
 
-`POST /api/v1/memory/op`
+An agent that remembers does three things on every task: it reads what it already knows, it writes down what it
+learned, and it fixes what turned out to be wrong. Each is one call.
 
-## Direct 8-Operator Dispatch
+```typescript
+import { PiyAPIClient } from "@piyapi/sdk";
 
-```bash POST /api/v1/memory/op
-curl -X POST https://api.piyapi.cloud/api/v1/memory/op \
-  -H "Authorization: Bearer sk_live_prod_key_here" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "operator": "summarize",
-    "filter": { "tags": ["project_alpha"] },
-    "max_tokens": 500
-  }'
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY });
+const namespace = "agent_deploys";
+
+async function runTask(task: string) {
+  // 1. Read: what do we already know that bears on this task?
+  const context = await client.context.retrieve(task, { namespace, maxTokens: 3000 });
+
+  const result = await yourAgent.run({ task, memory: context.content });
+
+  // 2. Write: keep what the agent learned, not the whole transcript
+  for (const finding of result.findings) {
+    await client.memories.create({ content: finding, namespace, tags: ["finding"] });
+  }
+
+  // 3. Correct: a stored fact turned out wrong; the old text stays as a version
+  for (const fix of result.corrections) {
+    await client.memories.update(fix.memoryId, { content: fix.newContent });
+  }
+}
 ```
+
+## Notes
+
+- **Store findings, not transcripts.** One fact per memory ("The staging database is `db-stg-2` since 3 December")
+  retrieves better than a pasted log. To keep a whole conversation, use
+  [`/conversations/ingest`](/cookbooks/multi-session), which stores it in overlapping windows.
+- **Pin the rules it must always see.** A pinned memory goes ahead of the ranked ones when `/ask` is called with
+  `include_pinned: true` (see [Persistent persona](/cookbooks/persistent-persona)).
+- **Writes can be asynchronous.** `POST /memories?async=true` answers 202 at once and stores in the background, so a
+  write does not slow the agent's next step.
+
+<CardGroup cols={2}>
+  <Card title="Memory as a tool" icon="wrench" href="/cookbooks/api-tool">
+    Let the model decide when to store and recall.
+  </Card>
+  <Card title="Several agents" icon="users" href="/cookbooks/multi-agent">
+    Private and shared memory for a team of agents.
+  </Card>
+</CardGroup>

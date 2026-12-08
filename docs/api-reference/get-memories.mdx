@@ -1,12 +1,89 @@
 ---
-title: "Get Memories"
-description: "List stored memories scoped to your user or project with tag and date range filtering."
+title: "List memories"
+description: "GET /memories lists stored memories, newest first, filtered by namespace, tags, text, dates or session."
 icon: "list"
 ---
 
-`GET /api/v1/memories`
+`GET https://api.piyapi.cloud/api/v1/memories`
 
-```bash GET /api/v1/memories
-curl -X GET "https://api.piyapi.cloud/api/v1/memories?limit=10&tags=compliance" \
+Lists memories page by page. To find memories by meaning, use [search](/api-reference/search-memories) instead.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField query="namespace" type="string">
+  One namespace, or a pattern such as `acme.*`. Without it, every namespace of the account is listed.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="100">Memories per page, at most 100.</ParamField>
+
+<ParamField query="cursor" type="string">`pagination.nextCursor` from the previous page.</ParamField>
+
+<ParamField query="tags" type="string">Comma-separated tags: `tags=work,urgent`.</ParamField>
+
+<ParamField query="tags_match" type="string" default="all">`all` (every tag) or `any` (at least one).</ParamField>
+
+<ParamField query="q" type="string">Keyword filter over the memory text.</ParamField>
+
+<ParamField query="session_id" type="string">Only the memories of one conversation.</ParamField>
+
+<ParamField query="created_after" type="string">ISO 8601 time or a date (`2026-11-01`).</ParamField>
+
+<ParamField query="created_before" type="string">ISO 8601 time or a date.</ParamField>
+
+<ParamField query="sort" type="string" default="created_at">
+  `created_at`, `updated_at`, `importance_score`, `confidence_score`, `token_count` or `access_count`.
+</ParamField>
+
+<ParamField query="sort_order" type="string" default="desc">`asc` or `desc`.</ParamField>
+
+<ParamField query="latest_only" type="string">
+  `true` leaves out memories that a newer memory replaced.
+</ParamField>
+
+<ParamField query="fields" type="string">Only these fields: `fields=id,content,namespace`.</ParamField>
+
+## Response
+
+<ResponseField name="memories" type="object[]">The memories of this page.</ResponseField>
+
+<ResponseField name="pagination" type="object">
+  `total`, `limit`, `has_more` and `nextCursor` (pass it as `cursor` for the next page).
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://api.piyapi.cloud/api/v1/memories?namespace=user_123&tags=preferences&limit=20" \
   -H "Authorization: Bearer $PIYAPI_API_KEY"
 ```
+
+```typescript TypeScript
+const page = await client.memories.list({ namespace: "user_123", limit: 20 });
+```
+
+```python Python
+page = client.list_memories(namespace="user_123", limit=20)
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "memories": [
+    {
+      "id": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+      "content": "Prefers concise answers and TypeScript code samples.",
+      "namespace": "user_123",
+      "tags": ["preferences"],
+      "created_at": "2026-12-08T09:30:00.000Z"
+    }
+  ],
+  "pagination": { "total": 1, "limit": 20, "has_more": false, "nextCursor": null }
+}
+```
+
+</ResponseExample>

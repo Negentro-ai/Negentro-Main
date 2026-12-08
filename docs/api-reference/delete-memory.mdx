@@ -1,12 +1,47 @@
 ---
-title: "Delete Memory"
-description: "Soft-delete a memory record or remove it from the active context assembly graph."
+title: "Delete a memory"
+description: "DELETE /memories/:id removes one memory from search, context and answers."
 icon: "trash"
 ---
 
-`DELETE /api/v1/memories/:id`
+`DELETE https://api.piyapi.cloud/api/v1/memories/:id`
 
-```bash DELETE /api/v1/memories/:id
+The memory stops appearing in lists, search, context and answers at once. To delete many memories, use
+[batch delete](/api-reference/batch-delete) (by id) or [forget](/api-reference/delete-memories) (by filter).
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField path="id" type="string" required>The memory's id.</ParamField>
+
+## Response
+
+<ResponseField name="deleted" type="boolean">`true`.</ResponseField>
+
+<ResponseField name="id" type="string">The deleted memory's id.</ResponseField>
+
+<RequestExample>
+
+```bash cURL
 curl -X DELETE https://api.piyapi.cloud/api/v1/memories/8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d \
   -H "Authorization: Bearer $PIYAPI_API_KEY"
 ```
+
+```typescript TypeScript
+await client.memories.delete("8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d");
+```
+
+```python Python
+client.delete_memory("8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d")
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{ "deleted": true, "id": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d" }
+```
+
+</ResponseExample>

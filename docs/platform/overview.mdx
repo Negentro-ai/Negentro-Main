@@ -1,184 +1,79 @@
 ---
-title: "Platform Overview"
-description: "Everything you need to build, manage, and scale persistent intelligence with PiyAPI."
+title: "Platform overview"
+sidebarTitle: "Overview"
+description: "What PiyAPI stores, the three ways to read it back, and where each part of the platform is documented."
 icon: "cloud"
 ---
 
-`POST /api/v1/context/retrieve`
+PiyAPI is a memory API for AI applications. You store what your users tell your AI as memories; when a user asks
+something, PiyAPI finds the memories that bear on it and returns them for your model's prompt, or answers from them.
 
-## Core Concepts
+## The three ways to read
+
+| Call | Returns | Use it when |
+| --- | --- | --- |
+| `POST /context/retrieve` | The relevant memories as one block of text, within a token budget | Your own model writes the reply |
+| `POST /ask` | An answer, with the memories it used as `sources` | You want the answer from PiyAPI |
+| `POST /search/hybrid` | A ranked list of memories with scores | You show or process the matches yourself |
+
+## Concepts
 
 <CardGroup cols={2}>
-  <Card title="Persistent Memory" icon="database">
-    Long-term storage referenced via memory_id . Backed by the Unified 8-Operator Surface .
+  <Card title="Memory" icon="database" href="/platform/memory">
+    What a memory holds, and how to store, correct, pin and delete it.
   </Card>
-  <Card title="Context" icon="layers">
-    Assembled data passed via context object. Token-budget-aware context assembly for LLM system prompts via POST /api/v1/context/retrieve .
+  <Card title="Context" icon="layers" href="/platform/context">
+    How the relevant memories become a prompt within a token budget.
   </Card>
-  <Card title="Users & Sessions" icon="users">
-    Scoped via user_id identifiers. Enterprise multi-tenancy enforced via strict namespace isolation ( X-Namespace-Prefix header) and automated PHI/PII privacy redaction.
+  <Card title="Retrieval" icon="search" href="/platform/retrieval">
+    Semantic, keyword and hybrid search, and the filters that narrow them.
   </Card>
-  <Card title="Retrieval" icon="brain-circuit">
-    Query via client.search() . Hybrid search engine combining dense vector similarity (HNSW via pgvector ) and BM25 trigram full-text search, fused using Reciprocal Rank Fusion ( RRF_K=30 ).
+  <Card title="Users and sessions" icon="users" href="/platform/users">
+    Namespaces, conversations, scoped keys and end-user tokens.
   </Card>
-  <Card title="Knowledge" icon="network">
-    Structured domain data accessible through knowledge.query() . PiyGraph Knowledge Graph tracking real-world validity ( valid_at ) separately from system recording time ( system_at ).
+  <Card title="Data management" icon="hard-drive" href="/platform/data">
+    Versions, retention, deletion, export and import.
+  </Card>
+  <Card title="Architecture" icon="network" href="/platform/architecture">
+    What happens to a request, from your app to the database and back.
   </Card>
 </CardGroup>
 
-## Architecture
-
-PiyAPI decouples cognitive and storage workloads to deliver sub-millisecond retrieval alongside durable state management across millions of concurrent users.
-
-```mermaid
-flowchart TD
-
-    subgraph CLIENT["CLIENT LAYER"]
-        direction LR
-        TS["TypeScript SDK"]
-        PY["Python SDK"]
-        MCP["MCP Server"]
-        CU["cURL"]
-    end
-
-    subgraph GATEWAY["PIYAPI REST GATEWAY"]
-        direction LR
-        NS["Namespace Scoping"]
-        RL["Rate Limiter"]
-        AG["Auth & BYOK Guard"]
-    end
-
-    subgraph ME["MEMORY ENGINE"]
-        ME1["8-Operators"]
-        ME2["Bitemporal"]
-        ME3["Branching"]
-    end
-
-    subgraph CE["COGNITIVE ENG."]
-        CE1["Hybrid RAG"]
-        CE2["PiyGraph KG"]
-        CE3["UnifiedScrr"]
-    end
-
-    subgraph IN["INTEGRATIONS"]
-        IN1["BYOK Mgr"]
-        IN2["12 CDC Conn"]
-        IN3["30 MCP Tools"]
-    end
-
-    subgraph SUBSTRATE["DATA & VECTOR SUBSTRATE"]
-        direction LR
-        DB["PostgreSQL + pgvector"]
-        KG["Bitemporal KG"]
-        RC["Redis Cache"]
-    end
-
-    CLIENT   --> GATEWAY
-    GATEWAY  --> ME
-    GATEWAY  --> CE
-    GATEWAY  --> IN
-    ME       --> SUBSTRATE
-    CE       --> SUBSTRATE
-    IN       --> SUBSTRATE
-
-    linkStyle default stroke:#9370DB,stroke-width:2px
-
-    %% Subgraph containers — lavender background
-    style CLIENT    fill:#EDE7FF,stroke:#9370DB,stroke-width:2px,color:#3B1F6B
-    style GATEWAY   fill:#EDE7FF,stroke:#7C3AED,stroke-width:2px,color:#3B1F6B
-    style ME        fill:#EDE7FF,stroke:#9370DB,stroke-width:1.5px,color:#3B1F6B
-    style CE        fill:#EDE7FF,stroke:#9370DB,stroke-width:1.5px,color:#3B1F6B
-    style IN        fill:#EDE7FF,stroke:#9370DB,stroke-width:1.5px,color:#3B1F6B
-    style SUBSTRATE fill:#EDE7FF,stroke:#6D28D9,stroke-width:2px,color:#3B1F6B
-
-    %% All individual nodes — white fill, purple border
-    style TS   fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style PY   fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style MCP  fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style CU   fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-
-    style NS   fill:#FFFFFF,stroke:#7C3AED,color:#3B1F6B
-    style RL   fill:#FFFFFF,stroke:#7C3AED,color:#3B1F6B
-    style AG   fill:#FFFFFF,stroke:#7C3AED,color:#3B1F6B
-
-    style ME1  fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style ME2  fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style ME3  fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style CE1  fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style CE2  fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style CE3  fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style IN1  fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style IN2  fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-    style IN3  fill:#FFFFFF,stroke:#9370DB,color:#3B1F6B
-
-    %% Substrate nodes — white fill, deeper purple border
-    style DB   fill:#FFFFFF,stroke:#6D28D9,color:#3B1F6B
-    style KG   fill:#FFFFFF,stroke:#6D28D9,color:#3B1F6B
-    style RC   fill:#FFFFFF,stroke:#6D28D9,color:#3B1F6B
-```
-
-## Initialize the Client
-
-Connect to PiyAPI through our official SDKs or raw REST requests. Supply your API key generated from the dashboard.
+## Set up a client
 
 <CodeGroup>
 
-```javascript client.js
-import { PiyAPIClient } from '@piyapi/sdk';
+```typescript TypeScript
+import { PiyAPIClient } from "@piyapi/sdk";
 
-const client = new PiyAPIClient({
-  apiKey: process.env.PIYAPI_API_KEY || 'sk_live_...'
-});
+const client = new PiyAPIClient({ apiKey: process.env.PIYAPI_API_KEY });
 ```
 
-```python client.py
+```python Python
+import os
 from piyapi_memory import PiyAPIClient
 
-client = PiyAPIClient(api_key="sk_live_your_key_here")
+client = PiyAPIClient(api_key=os.environ["PIYAPI_API_KEY"])
 ```
 
-```bash verify.sh
-curl -s https://api.piyapi.cloud/api/v1/verify \
-  -H "Authorization: Bearer sk_live_..."
-
-# Response: {"status":"valid","key_id":"...","scopes":["memory:read","memory:write"]}
-```
-
-</CodeGroup>
-
-| **#** | **Step** | **Description** |
-| :-- | :-- | :-- |
-| 01 | Capture | Conversational or event data enters the system via API, SDK, or one of 12 native CDC connectors (Google Drive, Notion, GitHub, Slack, Jira, Gmail, and more). |
-| 02 | Store | Relevant information is persisted as memory in PostgreSQL + pgvector , tagged and indexed for instant retrieval. |
-| 03 | Retrieve | The UnifiedScorer evaluates 11 signals in a single pass — including vector similarity, BM25 text score, recency decay, entity overlap, contradiction penalty, and pin weight. |
-| 04 | Compose context | Retrieved memory is assembled into a token-budget-aware context payload via POST /api/v1/context/retrieve . |
-| 05 | Generate response | Context is passed to the model for output. Route through BYOK to use your own OpenAI, Anthropic, Gemini, or DeepSeek keys natively. |
-
-## Store and Retrieve Context
-
-A typical lifecycle integrates continuous memory persistence with targeted contextual recall before each model completion:
-
-<CodeGroup>
-
-```javascript example.js
-const memory = await client.memories.create({
-  content: 'User prefers dark mode UI and works primarily with React and TypeScript.',
-  tags: ['preferences', 'tech-stack'],
-  metadata: { source: 'onboarding_chat', user_id: 'usr_9918' }
-});
-```
-
-```javascript example.js
-const results = await client.search.semantic('What frontend framework does the user prefer?', {
-  limit: 5,
-  minSimilarity: 0.25,
-});
+```bash cURL
+# A 200 means the key works
+curl -s "https://api.piyapi.cloud/api/v1/memories?limit=1" \
+  -H "Authorization: Bearer $PIYAPI_API_KEY"
 ```
 
 </CodeGroup>
 
-## How PiyAPI Works
+Create keys in the dashboard at [piyapi.cloud](https://piyapi.cloud); keep them on your server. For code that runs in
+a user's browser, issue a short-lived [end-user token](/platform/users#browser-access-end-user-tokens) instead.
 
-The five-stage pipeline transforms raw multi-turn dialogue into high-signal context vectors with bitemporal validity:
+## Next
 
-## What's Next?
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="zap" href="/platform/quickstart">
+    Store and read back a memory in a few lines.
+  </Card>
+  <Card title="Cookbooks" icon="compass" href="/cookbooks/overview">
+    Recipes for companions, tutors, support agents and agent loops.
+  </Card>
+</CardGroup>

@@ -1,17 +1,70 @@
 ---
-title: "Update Memory"
-description: "Modify content, tags, or bitemporal validity of an existing memory record, generating a new revision version."
+title: "Update a memory"
+description: "PATCH /memories/:id changes a memory's text, tags, metadata or namespace. The old text stays in its version history."
 icon: "pencil"
 ---
 
-`PATCH /api/v1/memories/:id`
+`PATCH https://api.piyapi.cloud/api/v1/memories/:id`
 
-```bash PATCH /api/v1/memories/:id
+Send only the fields to change. A new text is embedded again, and the previous version stays in the
+[version history](/api-reference/memory-history), from which you can roll back.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer sk_live_...`: your API key.
+</ParamField>
+
+<ParamField path="id" type="string" required>The memory's id.</ParamField>
+
+<ParamField body="content" type="string">The new text (same length limit as when adding).</ParamField>
+
+<ParamField body="tags" type="string[]">Replaces the tags: up to 20, each up to 50 characters.</ParamField>
+
+<ParamField body="metadata" type="object">Replaces the metadata (under 16 KB).</ParamField>
+
+<ParamField body="namespace" type="string">Moves the memory to another namespace.</ParamField>
+
+<ParamField body="expected_version" type="integer">
+  The version you read. When the memory changed since, the update is refused with `409` instead of overwriting the
+  newer text.
+</ParamField>
+
+## Response
+
+`200` with the updated memory, `404` when it does not exist, `409` on a version conflict.
+
+<ResponseField name="memory" type="object">
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">The memory's id (a UUID).</ResponseField>
+    <ResponseField name="content" type="string">The text, exactly as sent.</ResponseField>
+    <ResponseField name="namespace" type="string" />
+    <ResponseField name="tags" type="string[]" />
+    <ResponseField name="metadata" type="object" />
+    <ResponseField name="session_id" type="string">The conversation it belongs to, when it has one.</ResponseField>
+    <ResponseField name="created_at" type="string" />
+    <ResponseField name="updated_at" type="string" />
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
 curl -X PATCH https://api.piyapi.cloud/api/v1/memories/8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d \
   -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "content": "Updated compliance audit report status: Approved.",
-    "tags": ["compliance", "soc2", "approved"]
-  }'
+  -d '{ "content": "Prefers concise answers and Python code samples.", "tags": ["preferences"] }'
 ```
+
+```typescript TypeScript
+await client.memories.update("8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d", {
+  content: "Prefers concise answers and Python code samples.",
+});
+```
+
+```python Python
+client.update_memory(
+    "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+    content="Prefers concise answers and Python code samples.",
+)
+```
+
+</RequestExample>

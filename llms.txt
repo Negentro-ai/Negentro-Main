@@ -3,55 +3,55 @@
 > PiyAPI by Negentro is the memory layer for AI agents: it remembers every user across sessions and sends your model only what each answer needs. Store, search and recall context via SDK, REST API or Model Context Protocol (MCP). 84.1% on BEAM-1M (mem0 70.1%), 468 of 500 on LongMemEval-S at 4.1k tokens per read, 97% fewer tokens than the full history; results at https://www.negentro.tech/research. PiyAPI is a product of Negentro (negentro.tech); it is not PiAPI (piapi.ai).
 
 ## Getting Started
-- [Build AI Applications With Negentro Memory and Context](https://docs.negentro.tech/index.md): Introduction to Negentro's memory, context, and developer infrastructure.
-- [Quickstart](https://docs.negentro.tech/quickstart.md): Give your AI agent long-term memory in five minutes with @piyapi/sdk or piyapi-memory.
-- [Pricing](https://docs.negentro.tech/pricing.md): Free, Starter $18 a month, Pro $58, Team $158, Enterprise custom; memories, searches, storage and documents per plan.
-- [Platform Overview](https://docs.negentro.tech/platform/overview.md): Architecture, memory models, context assembly, and hybrid retrieval engine.
-- [Benchmarks](https://docs.negentro.tech/benchmarks.md): 84.1% on BEAM-1M (mem0 70.1%), 80.5% on BEAM-10M (mem0 50.5%), 93.6% on LongMemEval-S at 4.1k tokens per read (Mastra 93.6% at ~30k), 99.4% recall@10, 96.0% on LoCoMo's correctly keyed questions (mem0 93.3%), and 97% fewer tokens than the full history, each under the competitor's own protocol.
+- [PiyAPI docs: memory for AI agents](https://docs.negentro.tech/index.md): PiyAPI by Negentro is the memory layer for AI agents: it remembers each user across sessions and sends your model only what each answer needs.
+- [Quickstart](https://docs.negentro.tech/quickstart.md): Give your AI agent long-term memory in five minutes: install @piyapi/sdk or piyapi-memory, store a memory and retrieve the context each answer needs.
+- [Pricing](https://docs.negentro.tech/pricing.md): PiyAPI plans: Free; Starter, Pro and Team at 18, 58 and 158 US dollars a month; Enterprise custom. Memories, searches, storage and documents per plan.
+- [Platform overview](https://docs.negentro.tech/platform/overview.md): What PiyAPI stores, the three ways to read it back, and where each part of the platform is documented.
+- [Benchmarks](https://docs.negentro.tech/benchmarks.md): 84.1% on BEAM-1M, 93.6% on LongMemEval-S, 99.4% recall@10, 96.0% on LoCoMo and 97% fewer tokens than the full history, each under the competitor's own protocol.
 
 ## Core Platform & Architecture
-- [Architecture](https://docs.negentro.tech/platform/architecture.md): Understand bitemporal graphs, bitemporal facts, and O(1) constant-time latency.
-- [Persistent Memory](https://docs.negentro.tech/platform/memory.md): Create, store, and manage stateful agent memory across conversations and sessions.
-- [Context Assembly](https://docs.negentro.tech/platform/context.md): Token-budget-aware context assembly for LLM system prompts.
-- [Retrieval Engine](https://docs.negentro.tech/platform/retrieval.md): Hybrid search combining dense vectors (HNSW) and sparse BM25 trigrams.
-- [Users & Identity](https://docs.negentro.tech/platform/users.md): Multi-tenant isolation and user-scoped context.
-- [Data Management](https://docs.negentro.tech/platform/data.md): Data lifecycle, privacy redaction, updates, and retention.
-- [Platform Integrations](https://docs.negentro.tech/platform/integrations.md): Connect Negentro to your existing AI stack.
-- [Analytics](https://docs.negentro.tech/platform/analytics.md): Measure memory hit rate, retrieval latency, and token consumption.
+- [Architecture](https://docs.negentro.tech/platform/architecture.md): What happens to a request, from your app through PiyAPI's API, retrieval and storage, and back to your model.
+- [Memory](https://docs.negentro.tech/platform/memory.md): What a memory holds, and how to store, correct, pin and delete it, with the endpoint for each step.
+- [Context](https://docs.negentro.tech/platform/context.md): How PiyAPI turns a user's stored memories into the few thousand tokens a single answer needs.
+- [Retrieval](https://docs.negentro.tech/platform/retrieval.md): Semantic, keyword and hybrid search over a user's memories, the filters that narrow them, and how to check quality.
+- [Users and sessions](https://docs.negentro.tech/platform/users.md): Keep each user's memories apart with namespaces, track conversations, scope API keys, and give browsers short-lived tokens.
+- [Data management](https://docs.negentro.tech/platform/data.md): Versions, retention, deletion, export and import: how memories change over time and how to remove or move them.
+- [Integrations](https://docs.negentro.tech/platform/integrations.md): Ways to connect PiyAPI: SDKs, the REST API, the MCP server, agent frameworks, voice platforms and webhooks.
+- [Analytics](https://docs.negentro.tech/platform/analytics.md): Track usage against your plan, and measure retrieval quality, latency and reliability from your own app.
 
 ## Open source and deployment
-- [Open source and deployment](https://docs.negentro.tech/open-source/overview.md): How PiyAPI runs (hosted at piyapi.cloud; dedicated infrastructure on the Enterprise plan) and what is open source (MIT client libraries, MCP server, benchmark data).
-- [Python SDK](https://docs.negentro.tech/open-source/python-sdk.md): pip install piyapi-memory; store memories, retrieve the context an answer needs, ask and search, sync or async.
-- [Node.js and TypeScript](https://docs.negentro.tech/open-source/nodejs-quickstart.md): npm install @piyapi/sdk; store memories, retrieve the context an answer needs, ask and search.
-- [REST API](https://docs.negentro.tech/open-source/rest-api.md): Call PiyAPI over HTTPS at api.piyapi.cloud: store memories, search them, retrieve the context an answer needs, and ask.
-- [LLMs & Model Routing](https://docs.negentro.tech/open-source/llms.md): Configure inference engines for fact extraction and context generation.
-- [Vector Databases](https://docs.negentro.tech/open-source/vector-databases.md): Configure vector storage powering semantic memory recall.
-- [Embeddings](https://docs.negentro.tech/open-source/embeddings.md): Configure dense vector representations across local and cloud models.
-- [UnifiedScorer & Reranking](https://docs.negentro.tech/open-source/reranking.md): Combine dense vectors, sparse BM25, recency decay, and cross-encoders.
-- [Multimodal Memory](https://docs.negentro.tech/open-source/multimodal.md): Store and retrieve memories across images, audio transcripts, and documents.
+- [Open source and deployment](https://docs.negentro.tech/open-source/overview.md): What is open source in PiyAPI, and how it runs: the hosted API, dedicated infrastructure for enterprises, and MIT-licensed client libraries and MCP server.
+- [Python SDK](https://docs.negentro.tech/open-source/python-sdk.md): Add long-term memory to a Python app with piyapi-memory: store memories, retrieve the context an answer needs, ask, and search.
+- [Node.js and TypeScript](https://docs.negentro.tech/open-source/nodejs-quickstart.md): Add long-term memory to a Node.js or TypeScript app with @piyapi/sdk: store memories, retrieve the context an answer needs, and ask.
+- [REST API](https://docs.negentro.tech/open-source/rest-api.md): Call PiyAPI from any language over HTTPS: store memories, search them, retrieve the context an answer needs, and ask.
 
 ## Agent Plugins & Coding Agents
-- [Claude Code](https://docs.negentro.tech/agent-plugins/claude-code.md): Give Claude Code long-term memory with one command: npx -y @piyapi/mcp-server install claude-code --api-key YOUR_PIYAPI_API_KEY.
-- [Cursor IDE Integration](https://docs.negentro.tech/agent-plugins/cursor.md): Stateful memory and context integration for Cursor via MCP.
-- [Model Context Protocol (MCP)](https://docs.negentro.tech/integrations/mcp.md): Official stdio/SSE MCP server with 30 memory tools and context resources.
+- [Claude Code](https://docs.negentro.tech/agent-plugins/claude-code.md): Give Claude Code long-term memory with PiyAPI: one command installs the PiyAPI MCP server, so what Claude learns in one session is there in the next.
+- [Cursor](https://docs.negentro.tech/agent-plugins/cursor.md): Give Cursor long-term memory with PiyAPI, through the MCP server: one command, or one JSON block.
+- [Model Context Protocol (MCP) Server](https://docs.negentro.tech/integrations/mcp.md): @piyapi/mcp-server gives Claude Code, Cursor, Codex and other MCP clients long-term memory: 63 tools, or 6 in the core profile.
 
 ## Integrations
-- [Integrations Overview](https://docs.negentro.tech/integrations/overview.md): Connect Negentro with frameworks, developer tools, and infrastructure.
-- [LangChain Integration](https://docs.negentro.tech/integrations/langchain.md): Official LangChain adapter for persistent bitemporal memory retrieval.
-- [REST API Integration](https://docs.negentro.tech/integrations/rest-api.md): Direct HTTP access to memory CRUD, vector search, and context assembly.
-- [Client SDKs](https://docs.negentro.tech/integrations/sdks.md): Official client libraries for TypeScript (@piyapi/sdk) and Python (piyapi-memory).
-- [Webhooks](https://docs.negentro.tech/integrations/webhooks.md): Real-time HTTP callbacks for memory mutations with HMAC-SHA256 signatures.
-- [PostgreSQL & pgvector](https://docs.negentro.tech/integrations/postgresql.md): Bitemporal storage substrate and dense vector indexes.
-- [Redis Semantic Caching](https://docs.negentro.tech/integrations/redis.md): Low-latency semantic caching layer and token acceleration.
-- [Hybrid Search Engine](https://docs.negentro.tech/integrations/vectordbs.md): Multi-signal retrieval combining dense vector search and BM25.
+- [Integrations Overview](https://docs.negentro.tech/integrations/overview.md): Connect PiyAPI to the frameworks, agents and voice platforms you use: packages for LangChain, LangGraph, LlamaIndex, the Vercel AI SDK and MCP.
+- [LangChain Integration](https://docs.negentro.tech/integrations/langchain.md): PiyAPI as a LangChain vector store and retriever: piyapi-langchain stores documents in PiyAPI and retrieves them in chains.
+- [Client SDKs (TypeScript & Python)](https://docs.negentro.tech/integrations/sdks.md): Official PiyAPI client libraries: @piyapi/sdk for TypeScript and Node.js, piyapi-memory for Python.
+- [Webhooks](https://docs.negentro.tech/integrations/webhooks.md): Get an HTTP POST when memories are created, updated, deleted or become searchable, signed with your secret.
 
 ## API Reference
-- [API Reference Overview](https://docs.negentro.tech/api-reference/overview.md): REST API reference for the Negentro platform.
-- [Add Memories](https://docs.negentro.tech/api-reference/add-memories.md): Endpoint for storing new memory objects.
-- [Get Memories](https://docs.negentro.tech/api-reference/get-memories.md): Endpoint for listing memories.
-- [Search Memories](https://docs.negentro.tech/api-reference/search-memories.md): Endpoint for hybrid search across memories.
-- [Update Memory](https://docs.negentro.tech/api-reference/update-memory.md): Endpoint for modifying an existing memory record.
-- [Delete Memory](https://docs.negentro.tech/api-reference/delete-memory.md): Endpoint for removing a memory record.
+- [API reference](https://docs.negentro.tech/api-reference/overview.md): The PiyAPI REST API: base URL, authentication, namespaces, limits, errors and every endpoint for storing, searching and answering.
+- [Add a memory](https://docs.negentro.tech/api-reference/add-memories.md): POST /memories stores text for one user or project. It is searchable as soon as the call returns.
+- [Add memories in a batch](https://docs.negentro.tech/api-reference/add-memories-batch.md): POST /memories/batch stores up to 100 memories in one request and reports each one that failed.
+- [List memories](https://docs.negentro.tech/api-reference/get-memories.md): GET /memories lists stored memories, newest first, filtered by namespace, tags, text, dates or session.
+- [Get a memory](https://docs.negentro.tech/api-reference/get-memory.md): GET /memories/:id returns one memory with its text, namespace, tags and metadata.
+- [Update a memory](https://docs.negentro.tech/api-reference/update-memory.md): PATCH /memories/:id changes a memory's text, tags, metadata or namespace. The old text stays in its version history.
+- [Delete a memory](https://docs.negentro.tech/api-reference/delete-memory.md): DELETE /memories/:id removes one memory from search, context and answers.
+- [Delete memories in a batch](https://docs.negentro.tech/api-reference/batch-delete.md): DELETE /memories/batch deletes up to 100 memories by id and reports each one that failed.
+- [Forget memories by filter](https://docs.negentro.tech/api-reference/delete-memories.md): POST /memories/forget finds the memories matching a topic, tags, metadata or dates, shows them, then deletes them.
+- [Version history and rollback](https://docs.negentro.tech/api-reference/memory-history.md): GET /memories/:id/versions lists earlier versions of a memory, newest first; rollback restores one of them.
+- [Search memories](https://docs.negentro.tech/api-reference/search-memories.md): POST /search/hybrid finds memories by meaning and by keywords together and returns them ranked, with scores.
+- [Retrieve context](https://docs.negentro.tech/api-reference/context-retrieve.md): POST /context/retrieve returns the memories an answer needs, grouped and ordered, within your token budget.
+- [Ask](https://docs.negentro.tech/api-reference/ask.md): POST /ask answers a question from the user's memories and lists the memories it used, or returns the prompt for your model.
+- [Feedback and pinning](https://docs.negentro.tech/api-reference/feedback.md): Record which memories helped or misled an answer, and pin memories so ask can put them first.
+- [Export memories](https://docs.negentro.tech/api-reference/export-memories.md): GET /export/memories writes every memory of the account (or one namespace) to a JSON file you can download.
 
 ## Optional
 - [Full Documentation Snapshot](https://docs.negentro.tech/llms-full.txt): Complete documentation corpus compiled into a single text snapshot.

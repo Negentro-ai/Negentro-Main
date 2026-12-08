@@ -1,21 +1,49 @@
 ---
-title: "Personal Context Search & RAG Summaries"
-description: "High-throughput hybrid search fused with Reciprocal Rank Fusion (RRF_K=30) and token-budget context assembly."
+title: "Search a user's memories"
+sidebarTitle: "Personal search"
+description: "Hybrid search over one user's memories: meaning and exact words together, with date and metadata filters."
 icon: "search"
 ---
 
-`POST /api/v1/search`
+`POST /search/hybrid` finds memories by meaning and by exact words at once, so "where do they deploy?" finds "Our
+servers run in Frankfurt" and a search for an order number finds the memory that contains it.
 
-## Executing Hybrid Search
+<CodeGroup>
 
-```bash POST /api/v1/search
-curl -X POST https://api.piyapi.cloud/api/v1/search \
-  -H "Authorization: Bearer sk_live_your_api_key_here" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "user preferred deployment region and cloud provider",
-    "limit": 5,
-    "min_score": 0.65,
-    "include_metadata": true
-  }'
+```typescript TypeScript
+const found = await client.search.hybrid("where does the user deploy", {
+  namespace: "user_123",
+  limit: 5,
+});
+for (const r of found.results) console.log(r.hybridScore.toFixed(2), r.memory.content);
 ```
+
+```python Python
+for r in client.hybrid_search("where does the user deploy", namespace="user_123", limit=5):
+    print(round(r.score, 2), r.content)
+```
+
+```bash cURL
+curl -X POST https://api.piyapi.cloud/api/v1/search/hybrid \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "query": "where does the user deploy", "namespace": "user_123", "limit": 5 }'
+```
+
+</CodeGroup>
+
+## Narrow the search
+
+- **By date:** `startDate` and `endDate` (ISO 8601) keep memories from that period.
+- **By metadata:** `metadataFilters: { "source": "support_chat" }` keeps memories whose metadata has those values.
+- **By score:** `minSimilarity` (0 to 1) drops weak matches. Leave it out at first and look at the scores you get.
+
+Leave `semanticWeight` and `keywordWeight` out and the server picks the balance per query.
+
+## Search, context or answer?
+
+| You want | Call |
+| --- | --- |
+| A list of matching memories to show or process | `POST /search/hybrid` |
+| The relevant memories as one block of text for your own model's prompt | `POST /context/retrieve` |
+| An answer to the question, with the memories it used | `POST /ask` |

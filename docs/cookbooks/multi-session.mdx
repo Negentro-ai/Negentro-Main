@@ -1,22 +1,62 @@
 ---
-title: "Multi-Session Research Agent"
-sidebarTitle: "Multi"
-description: "Execute asynchronous, long-horizon research workflows without context degradation using the Session Mining Engine."
+title: "Research agent across sessions"
+sidebarTitle: "Across sessions"
+description: "Store each session's conversation in overlapping windows, then start the next session from what bears on it."
 icon: "history"
 ---
 
-`POST /api/v1/sessions/mine`
+A long research job runs over many sessions. Store each session when it ends, and start the next one with the parts
+of earlier sessions that bear on the new question, instead of pasting every old transcript into the prompt.
 
-## Extracting Unstructured Session Insights
+## When a session ends: store the conversation
 
-```bash POST /api/v1/sessions/mine
-curl -X POST https://api.piyapi.cloud/api/v1/sessions/mine \
-  -H "Authorization: Bearer sk_live_prod_key_here" \
+`/conversations/ingest` stores a conversation as overlapping windows of messages (5 messages overlapping by 2 unless
+you set `window_size` and `overlap`), one memory per window, dated by the messages' own timestamps. The SDKs send a
+long conversation in as many requests as it needs.
+
+<CodeGroup>
+
+```typescript TypeScript
+await client.conversations.ingest({
+  messages: session.messages, // [{ role: "user" | "assistant", content, timestamp? }, ...]
+  namespace: "research_qec",
+  conversation_id: session.id,
+});
+```
+
+```python Python
+client.ingest_conversation(
+    session_messages,  # [{"role": "user" | "assistant", "content": ..., "timestamp": ...}, ...]
+    namespace="research_qec",
+    conversation_id=session_id,
+)
+```
+
+```bash cURL
+curl -X POST https://api.piyapi.cloud/api/v1/conversations/ingest \
+  -H "Authorization: Bearer $PIYAPI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
+    "namespace": "research_qec",
+    "conversation_id": "session_7",
     "messages": [
-      { "role": "user", "content": "I am analyzing quantum error correction benchmarks on neutral atom hardware." },
-      { "role": "assistant", "content": "Neutral atom systems typically leverage Rydberg blockade gates." }
+      { "role": "user", "content": "Which neutral-atom results report logical error rates below threshold?", "timestamp": "2026-12-02T09:14:00Z" },
+      { "role": "assistant", "content": "Two of the papers we read do; I noted both with their error rates." }
     ]
   }'
 ```
+
+</CodeGroup>
+
+Store the session's conclusions as memories of their own as well ("We ruled out paper X: its benchmark used
+post-selection"). A one-line fact is easier to find later than the window it was said in.
+
+## When a session starts: read what bears on it
+
+```typescript
+const context = await client.context.retrieve(firstQuestion, { namespace: "research_qec", maxTokens: 4000 });
+// context.content holds the relevant windows and facts from every earlier session, with their dates
+```
+
+Sending the same `conversation_id` again stores only the windows that are new, so storing a session twice does not
+duplicate it.

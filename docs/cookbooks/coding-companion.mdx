@@ -1,23 +1,53 @@
 ---
-title: "Build a Coding Companion with MCP & TypeScript"
-description: "Integrate persistent repository memory directly into Cursor, Windsurf, Claude Desktop, and VS Code."
+title: "Coding assistant with project memory"
+sidebarTitle: "Coding companion"
+description: "Connect Claude Code, Cursor or another MCP client to PiyAPI, so decisions and conventions carry across sessions."
 icon: "code"
 ---
 
-## IDE MCP Configuration
+Coding assistants forget your project between sessions. Connected to PiyAPI through MCP, the assistant can store what
+it learns (conventions, decisions, the reason a workaround exists) and read it back in the next session.
 
-Configure your IDE to connect to the @piyapi/mcp-server with standard stdio transport:
+## 1. Connect your editor
 
-```json mcpServers Configuration (claude_desktop_config.json / Cursor)
+The installer writes the configuration for your client. Replace `cursor` with `claude-code`, `vscode`, `windsurf`,
+`codex`, `zed` or another client (`--list` shows them all).
+
+```bash
+npx -y @piyapi/mcp-server install cursor --api-key YOUR_PIYAPI_API_KEY
+```
+
+Clients that take a JSON block accept this one instead:
+
+```json
 {
   "mcpServers": {
     "piyapi": {
       "command": "npx",
       "args": ["-y", "@piyapi/mcp-server"],
-      "env": {
-        "PIYAPI_API_KEY": "sk_live_your_api_key_here"
-      }
+      "env": { "PIYAPI_API_KEY": "YOUR_PIYAPI_API_KEY", "PIYAPI_MCP_PROFILE": "core" }
     }
   }
 }
 ```
+
+`PIYAPI_MCP_PROFILE=core` serves six memory tools instead of all of them, which keeps the tool list, and the tokens
+it costs in every request, small.
+
+## 2. Tell the assistant when to use memory
+
+Add rules like these to your project's instructions file (`CLAUDE.md`, `AGENTS.md` or `.cursor/rules`):
+
+```markdown
+- At the start of a task, call get_memory_context with the task and namespace "repo-acme-web".
+- When we settle a convention or a decision, or find why something is the way it is, store it with
+  store_memory in namespace "repo-acme-web", one fact per memory.
+- When a stored fact turns out wrong, update it with update_memory instead of storing a new one.
+```
+
+One namespace per repository keeps projects apart; your teammates can share it by using the same namespace with
+their own keys on the same account.
+
+<Card title="MCP server reference" icon="plug" href="/integrations/mcp">
+  Every tool, profile, prompt and resource the server offers.
+</Card>

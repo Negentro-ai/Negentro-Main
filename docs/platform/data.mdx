@@ -1,34 +1,56 @@
 ---
-title: "Manage information throughout its lifecycle"
+title: "Data management"
 sidebarTitle: "Data Management"
-description: "Reliable AI memory depends on more than storing records. Your application needs a consistent approach to data quality, updates, access, retention, deletion, and recovery."
+description: "Versions, retention, deletion, export and import: how memories change over time and how to remove or move them."
 icon: "hard-drive"
 ---
 
-## The data lifecycle
+## Versions
 
-## Organize data with metadata
+Updating a memory (`PATCH /memories/:id`) keeps the earlier text as a version. List them with
+`GET /memories/:id/versions` and go back to one with `POST /memories/:id/rollback/:version`. See
+[Memory history](/api-reference/memory-history).
 
-| Field | Purpose |
-| :-- | :-- |
-| type | Record type or category for classification and filtering. |
-| source | Source identifier for provenance tracking. |
-| created_at / updated_at | Timestamps for freshness evaluation. |
-| user_id / session_id | User, session, or tenant scope association. |
-| project_id | Project or workflow identifier for contextual grouping. |
-| retention_category | Classification for applying retention and deletion rules. |
-| version / status | Version or lifecycle status tracking. |
+## Labels for filtering and provenance
 
-## Data quality and consistency
+| Field | Use |
+| --- | --- |
+| `tags` | Categories you filter on, such as `billing` or `preferences` |
+| `metadata` | Key-value data, such as `{ "source": "support_chat", "ticket": "8910" }` |
+| `event_time` | When the thing happened, so time questions use the right date |
+| `session_id` | The conversation the memory came from |
 
-Define how your application handles duplicate records, conflicting facts, outdated values, and updates from multiple sources. Where information changes over time, preserve enough provenance to explain where a fact came from and when it was observed.
+Record where a memory came from in `metadata.source`. When two memories disagree, it tells you which to trust.
 
-## Retention and deletion
+## Per-namespace settings
 
-Create clear rules for how long different types of information should remain available. A deletion workflow should account for the authoritative record, derived summaries, search indexes, caches, and other copies where applicable.
+`PATCH /namespaces/{ns}/settings` sets rules for one namespace, or for every namespace with `*`. Read the settings
+with `GET` first and send back their `version`, so two changes cannot overwrite each other.
 
-## Backups and recovery
+- `retention_days`: delete memories older than this many days.
+- `exclude_categories`: kinds of personal data the namespace must not store: `health`, `government_id`,
+  `payment_card`, `contact_details`, `credentials`.
+- `merge_on_write`: a new memory that restates an older one supersedes it; the older one is kept and linked to it.
+- `policy_mode`: the switch for retention and exclusions. `off` (the default) applies neither; `report_only` records
+  what they would do; `enforce` refuses excluded writes and deletes memories past `retention_days`.
 
-Document backup frequency, retention periods, restore procedures, recovery objectives, and the responsibilities of your team versus your infrastructure provider.
+Start with `report_only`, read what it records, then switch to `enforce`.
 
-## Operational checklist
+## Deletion
+
+| To delete | Call |
+| --- | --- |
+| One memory | `DELETE /memories/:id` |
+| Up to 100 by id | `DELETE /memories/batch` |
+| What matches a topic, tags, metadata or dates | `POST /memories/forget` (a dry run first, then a confirm) |
+| A whole namespace | `DELETE /memories/namespace/{namespace}`; add `?hard=true` to erase it with its versions |
+
+A deleted memory leaves every read at once. Without `hard=true`, a namespace delete can be undone memory by memory.
+
+## Export and import
+
+- **Export:** `GET /export/memories?namespace=user_123` returns a namespace's memories as JSON.
+- **Import:** `POST /import` takes a PiyAPI export, Mem0 `get_all` JSON or JSONL. Each item goes through the normal
+  write path, and importing the same file twice does not duplicate it.
+
+Export regularly if you need a copy of your data outside PiyAPI.

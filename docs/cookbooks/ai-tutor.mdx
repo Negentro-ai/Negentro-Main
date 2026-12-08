@@ -1,26 +1,46 @@
 ---
-title: "Personalized AI Tutor with Adaptive Feedback"
-description: "Maintain student progress state, track mastery curves, and adjust curriculum pacing dynamically."
+title: "A tutor that remembers each student"
+sidebarTitle: "AI tutor"
+description: "Keep each student's progress as memories, update them as mastery changes, and start every lesson from them."
 icon: "graduation-cap"
 ---
 
-`POST /api/v1/memories`
+One namespace per student holds what the tutor knows about them: what they have mastered, where they struggle and how
+they like to learn.
 
-## 1. Tracking Student Mastery Facts
+## Record what you learn about the student
 
-Store discrete facts about student performance, strengths, and areas requiring remediation:
-
-```bash POST /api/v1/memories
-curl -X POST https://api.piyapi.cloud/api/v1/memories \
-  -H "Authorization: Bearer sk_live_prod_key_here" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "content": "Student mastered quadratic factoring with real roots, but struggles with imaginary numbers.",
-    "tags": ["math", "algebra", "mastery"],
-    "metadata": { "student_id": "stu_4021", "level": "grade-10" }
-  }'
+```typescript
+await client.memories.create({
+  content: "Factors quadratics with real roots reliably; still stuck on complex roots.",
+  namespace: "student_4021",
+  tags: ["math", "algebra"],
+  metadata: { level: "grade-10" },
+});
 ```
 
-## 2. Reinforcement via Adaptive Feedback API
+## Update it as the student improves
 
-When the student confirms an explanation was helpful, submit positive feedback to boost that concept's retrieval weight via POST /api/v1/feedback/positive .
+Update the memory rather than adding a second one that contradicts it. Each change is kept as a version, so the
+history of the memory is the student's progress.
+
+```typescript
+await client.memories.update(memoryId, {
+  content: "Factors quadratics with real and complex roots; ready for the quadratic formula.",
+});
+
+const history = await fetch(
+  `https://api.piyapi.cloud/api/v1/memories/${memoryId}/versions`,
+  { headers: { Authorization: `Bearer ${process.env.PIYAPI_API_KEY}` } },
+).then((r) => r.json());
+```
+
+## Start each lesson from what you know
+
+```typescript
+const context = await client.context.retrieve(`Plan today's algebra lesson`, {
+  namespace: "student_4021",
+  maxTokens: 2000,
+});
+// Put context.content in the tutor's prompt: it holds the student's current level and sticking points
+```

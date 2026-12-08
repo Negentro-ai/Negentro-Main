@@ -1,50 +1,45 @@
 ---
-title: "Understand how your memory system performs"
+title: "Analytics"
 sidebarTitle: "Analytics"
-description: "Measure the quality, speed, and cost of memory and retrieval workflows so you can improve the experience of your AI application over time."
+description: "Track usage against your plan, and measure retrieval quality, latency and reliability from your own app."
 icon: "chart-line"
 ---
 
-## What to measure
+## Usage
+
+The dashboard at [piyapi.cloud](https://piyapi.cloud) shows memories stored and requests made against your plan's
+limits. The same figures come from the API:
+
+```bash
+curl https://api.piyapi.cloud/api/v1/usage/dashboard \
+  -H "Authorization: Bearer $PIYAPI_API_KEY"
+```
+
+## What to measure in your app
 
 <CardGroup cols={2}>
-  <Card title="Retrieval quality" icon="database-search">
-    Understand whether the system returns relevant and useful information for representative queries. Use labeled examples and task-specific evaluations to assess result quality.
+  <Card title="Retrieval quality" icon="search">
+    Whether the right memory reaches the answer. Measure it on a fixed set of real questions (see
+    [Retrieval](/platform/retrieval#checking-quality)).
   </Card>
-  <Card title="Latency" icon="cloud-cog">
-    Track end-to-end response time and, where instrumentation permits, separate the time spent in retrieval, context assembly, storage operations, and downstream model calls.
-  </Card>
-  <Card title="Usage" icon="file-text">
-    Measure request volume, records stored, retrieval frequency, context size, and other usage dimensions exposed by your deployment.
+  <Card title="Latency" icon="timer">
+    Time each read from your server. Most of it is the network round trip, so measure from where your app runs.
   </Card>
   <Card title="Reliability" icon="shield">
-    Monitor errors, timeouts, retries, empty results, and dependency failures. Segment failures by operation and environment to identify recurring issues.
+    Count errors, timeouts and retries by endpoint. A 429 means you hit a rate limit: back off and retry.
   </Card>
-  <Card title="Cost and efficiency" icon="badge-dollar-sign">
-    Where cost data is available, evaluate the relationship between retrieval quality, token usage, infrastructure consumption, and overall application cost.
+  <Card title="Context size" icon="layers">
+    Tokens of context per request. If answers are good with less, lower `max_tokens` and save model cost.
   </Card>
 </CardGroup>
 
-## Suggested dashboard layout
+## Measure quality, not only activity
 
-### Overview metrics
+Many reads do not mean good reads. Keep a set of real questions, each with the memory that should answer it, and
+run it after any change to what you store or how you read. Look at the misses: a missing memory is usually a
+namespace, wording or storage problem, not a search problem.
 
-## Evaluate quality, not just activity
+## Logs and privacy
 
-A high number of retrievals does not necessarily mean retrieval is working well. Build a representative evaluation set from your real use cases and measure whether the system returns the information needed to complete each task.
-
-Review false positives, missed information, stale records, and conflicting results. Use the findings to improve data quality, metadata, retrieval settings, and context selection.
-
-## Monitor latency end to end
-
-Measure the full request lifecycle as well as individual stages. A slow response may originate in retrieval, storage, a model provider, or another dependency.
-
-Track median and tail latency rather than relying only on averages. Set alerts based on the needs of your application and establish a clear process for investigating regressions.
-
-## Observability and privacy
-
-Logs and analytics should help diagnose system behavior without unnecessarily exposing user content. Prefer structured events, operation identifiers, latency measurements, and carefully controlled diagnostic samples.
-
-Apply access controls and retention policies to telemetry. Redact sensitive values where appropriate and document which metrics are collected, where they are stored, and who can access them.
-
-## From measurement to improvement
+Log request ids, endpoints, status codes and timings, not memory text or questions. Memory content is your users'
+data; keep it out of logs you would not show them.
