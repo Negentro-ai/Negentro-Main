@@ -104,7 +104,7 @@ export const APP_PAGES: SitePage[] = [
 		source: "pages/pricing.md",
 		title: "PiyAPI pricing: free to start, then $18, $58 or $158 a month",
 		description:
-			"PiyAPI plans: Free, Starter $18 a month (25,000 memories), Pro $58 (100,000), Team $158 (500,000 and unlimited searches), Enterprise custom. 97% fewer input tokens than the full history.",
+			"PiyAPI plans: Free, Starter $18 a month (25,000 memories), Pro $58 (100,000), Team $158 (500,000 and unlimited searches) and custom Enterprise.",
 	},
 	{
 		url: "/use-cases",
@@ -112,7 +112,7 @@ export const APP_PAGES: SitePage[] = [
 		title:
 			"What teams build with PiyAPI: memory for agents, copilots and support",
 		description:
-			"Customer memory, support and onboarding assistants, document workflows, multi-agent systems, meeting recordings and coding agents: AI that remembers each user across sessions.",
+			"Support and onboarding assistants, customer memory, document workflows, multi-agent systems, meetings and coding agents: AI that remembers each user.",
 	},
 	{
 		url: "/company",
@@ -120,7 +120,7 @@ export const APP_PAGES: SitePage[] = [
 		title:
 			"Negentro: the company behind PiyAPI, the memory layer for AI agents",
 		description:
-			"Negentro builds PiyAPI, the memory layer for AI agents, with TypeScript and Python SDKs, an MCP server and published benchmark results. Not affiliated with PiAPI or negentro.com.",
+			"Negentro builds PiyAPI, the memory layer for AI agents, with TypeScript and Python SDKs, an MCP server and published benchmarks. Not PiAPI or negentro.com.",
 	},
 	{
 		url: "/blog",
@@ -139,10 +139,9 @@ export const STANDALONE_PAGES: SitePage[] = [
 	{
 		url: "/compare",
 		source: "compare/index.md",
-		title:
-			"PiyAPI vs mem0, Mastra, Supermemory, past.dev and Zep: memory benchmarks compared",
+		title: "PiyAPI vs mem0, Mastra, Supermemory, past.dev and Zep",
 		description:
-			"PiyAPI under each vendor's own protocol: +30 points over mem0 on BEAM-10M, Mastra's LongMemEval score with 7× less context, 397 vs 359 against past.dev's retrieval with one reader, 99.4% recall@10, and 6.1× fewer tokens than Supermemory on its own xAFS benchmark.",
+			"PiyAPI under each vendor's own protocol: +30 points over mem0 on BEAM-10M, Mastra's LongMemEval score with 7× less context, 6.1× fewer tokens than Supermemory.",
 		crumbs: [],
 	},
 	{
@@ -174,10 +173,9 @@ export const STANDALONE_PAGES: SitePage[] = [
 	{
 		url: "/compare/past-dev",
 		source: "compare/past-dev.md",
-		title:
-			"PiyAPI vs past.dev: with one reader for both, PiyAPI's memory passes 397 BEAM questions to 359",
+		title: "PiyAPI vs past.dev: 397 vs 359 BEAM questions, one reader",
 		description:
-			"Same answering model, prompt and judge: PiyAPI's memory passes 397 of 500 BEAM-1M questions against 359 for past.dev's published retrieval. past.dev's 85.0 headline was produced with the answer key's annotations in the prompt.",
+			"Same model, prompt and judge: PiyAPI's memory passes 397 of 500 BEAM-1M questions to past.dev's 359. past.dev's 85.0 had the answer key's notes in its prompt.",
 		crumbs: [COMPARE],
 	},
 	{

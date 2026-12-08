@@ -100,7 +100,7 @@ export function industryRoutes(contentDate: string): DataRoute[] {
 		return {
 			file: `industries/${p.slug}/index.html`,
 			url,
-			title: `PiyAPI for ${p.name}: ${p.heroTitle.replace(/\.$/, "")}`,
+			title: `PiyAPI for ${p.name}: memory for AI agents`,
 			description: p.heroDescription,
 			body: industryBody(p),
 			jsonLd: [

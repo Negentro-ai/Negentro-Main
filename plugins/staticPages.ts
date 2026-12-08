@@ -162,7 +162,7 @@ function routes(md: string, contentRoot: string): Route[] {
 			url: `${SITE}/`,
 			title: "PiyAPI by Negentro: the memory layer for AI agents",
 			description:
-				"PiyAPI remembers every user across sessions and sends your model only what each answer needs: 84.1% on BEAM-1M, 93.6% on LongMemEval and 97% fewer tokens than the full history. Every answer is published.",
+				"PiyAPI remembers each user across sessions and sends your model only what each answer needs: 84.1% on BEAM-1M, 93.6% on LongMemEval, every answer published.",
 			body: homeBody(summary),
 			jsonLd: [SOFTWARE],
 		},
@@ -172,7 +172,7 @@ function routes(md: string, contentRoot: string): Route[] {
 			title:
 				"PiyAPI benchmark results: BEAM, LongMemEval, LoCoMo, ConvoMem, xAFS",
 			description:
-				"PiyAPI on five long-term memory benchmarks under each competitor's own protocol: 80.5% on BEAM-10M against mem0's 50.5%, 468 of 500 on LongMemEval-S at 4.1k tokens per read, 99.4% recall@10, 96.0% on LoCoMo. Every answer and verdict is published.",
+				"PiyAPI on five memory benchmarks, each under its vendor's protocol: 80.5% on BEAM-10M vs mem0's 50.5%, 468 of 500 on LongMemEval-S, every answer published.",
 			body: research,
 			jsonLd: [
 				{
