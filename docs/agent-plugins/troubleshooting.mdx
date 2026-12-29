@@ -4,12 +4,12 @@ description: "Fixes for common PiyAPI MCP server problems: missing or invalid ke
 icon: "wrench"
 ---
 
-Run `npx -y @piyapi/mcp-server doctor` first: it checks the key, the API URL and each agent configuration the
-installer wrote. `npx -y @piyapi/mcp-server status` shows which apps are set up.
+Run `npx -y @piyapi/mcp-server@latest doctor` first: it checks the key, the API URL and each agent configuration the
+installer wrote. `npx -y @piyapi/mcp-server@latest status` shows which apps are set up.
 
 | Error or symptom | Cause | Fix |
 | :-- | :-- | :-- |
-| `Missing PIYAPI_API_KEY environment variable` | The key is not in the `env` block of the agent's MCP configuration. | Run `npx -y @piyapi/mcp-server install <app> --api-key <key>`, or add `PIYAPI_API_KEY` to the `env` block. |
+| `Missing PIYAPI_API_KEY environment variable` | The key is not in the `env` block of the agent's MCP configuration. | Run `npx -y @piyapi/mcp-server@latest install <app> --login --force`, or add `PIYAPI_API_KEY` to the `env` block. |
 | `401 Unauthorized: <reason>` | The key is missing, invalid, revoked or expired (the reason is the server's). | Check the key in the MCP configuration; create a new key in the dashboard if it expired. |
 | `429 Rate limit exceeded` | Your plan's request rate was reached. | Pace batch writes; the response says when to retry. |
 | `503 EMBEDDING_QUEUE_FULL` | The server's embedding backlog is full; the write was refused before anything was stored. | The server retries once after 30 seconds; otherwise retry later. Nothing is lost. |

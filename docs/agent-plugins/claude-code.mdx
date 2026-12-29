@@ -9,15 +9,15 @@ memories and come back when they matter.
 
 ## Install
 
-Get an API key at [piyapi.cloud](https://piyapi.cloud), then run:
+Run this. It opens a sign-in page and makes a key for Claude Code, so you need no API key first:
 
 ```bash
-npx -y @piyapi/mcp-server install claude-code --api-key YOUR_PIYAPI_API_KEY
+npx -y @piyapi/mcp-server@latest install claude-code --login
 ```
 
 The installer adds a `piyapi` server to Claude Code's configuration (`~/.claude.json`). Restart Claude Code to load it.
 
-You can also add it with Claude Code's own command:
+You can also add it with Claude Code's own command and a key from [piyapi.cloud](https://piyapi.cloud):
 
 ```bash
 claude mcp add piyapi --scope user -e PIYAPI_API_KEY=YOUR_PIYAPI_API_KEY -e PIYAPI_MCP_PROFILE=core -- npx -y @piyapi/mcp-server
@@ -26,11 +26,11 @@ claude mcp add piyapi --scope user -e PIYAPI_API_KEY=YOUR_PIYAPI_API_KEY -e PIYA
 ## Check the setup
 
 ```bash
-npx -y @piyapi/mcp-server status
+npx -y @piyapi/mcp-server@latest status
 ```
 
 `status` shows every app's PiyAPI entry, its tool profile and the package version it runs.
-`npx -y @piyapi/mcp-server doctor --offline` checks the local setup without a network call.
+`npx -y @piyapi/mcp-server@latest doctor --offline` checks the local setup without a network call.
 
 ## What Claude Code gets
 

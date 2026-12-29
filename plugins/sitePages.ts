@@ -472,6 +472,7 @@ ${IDENTITY}
 
 ## Product
 
+- [Setup for coding agents](https://piyapi.cloud/setup.md): a coding agent follows it to give itself PiyAPI memory, or to add it to a program; the person approves one sign-in
 - [Pricing](${a("/pricing")}): Free, Starter $18 a month, Pro $58, Team $158, Enterprise custom
 - [Documentation](${DOCS}) and [quickstart](${DOCS}/quickstart)
 - [Sign up](${SIGNUP})

@@ -9,10 +9,10 @@ answer from them, so what it learns in one session is there in the next.
 
 ## Connect
 
-The installer writes Cursor's MCP configuration for you:
+The installer opens a sign-in page, makes a key for Cursor and writes its MCP configuration:
 
 ```bash
-npx -y @piyapi/mcp-server install cursor --api-key YOUR_PIYAPI_API_KEY
+npx -y @piyapi/mcp-server@latest install cursor --login
 ```
 
 Or add it by hand to `.cursor/mcp.json` in your project, or to Cursor's global MCP settings:
@@ -29,7 +29,7 @@ Or add it by hand to `.cursor/mcp.json` in your project, or to Cursor's global M
 }
 ```
 
-Get an API key at [piyapi.cloud](https://piyapi.cloud); the Free plan needs no card.
+For that, get an API key at [piyapi.cloud](https://piyapi.cloud); the Free plan needs no card.
 
 ## What Cursor gets
 

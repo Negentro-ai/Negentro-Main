@@ -24,13 +24,13 @@ Add PiyAPI as an MCP server in Codex's MCP settings. The server runs as `npx -y 
 }
 ```
 
-Or let the installer write Codex's configuration for you:
+Or let the installer do it. It opens a sign-in page, makes a key for Codex and writes the configuration:
 
 ```bash
-npx -y @piyapi/mcp-server install codex --api-key YOUR_PIYAPI_API_KEY
+npx -y @piyapi/mcp-server@latest install codex --login
 ```
 
-Get an API key at [piyapi.cloud](https://piyapi.cloud); the Free plan needs no card.
+For the block above, get an API key at [piyapi.cloud](https://piyapi.cloud); the Free plan needs no card.
 
 ## Check it works
 

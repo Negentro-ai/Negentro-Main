@@ -27,18 +27,18 @@ interface CategoryInfo {
  * (PiyAPIClient: memories.create / batchCreate, search.semantic, context.retrieve; type-checked
  * against 1.1.0 on 2 December 2026, and 1.1.1 has the same types), `piyapi-memory` 0.3.1 on PyPI
  * (PiyAPIClient: create_memory, hybrid_search) and `@piyapi/mcp-server` 2.3.2 (whose installer
- * supports 20 apps). Check a sample against those packages before changing it: the copy button
+ * supports 20 apps; `--login` needs 2.7.0). Check a sample against those packages before changing it: the copy button
  * hands it to developers as is.
  */
-const MCP_SAMPLE = `# Give your coding agent a memory, in one line
-npx -y @piyapi/mcp-server install cursor --api-key YOUR_PIYAPI_API_KEY
+const MCP_SAMPLE = `# Give your coding agent a memory, in one line: it signs you in, no API key needed
+npx -y @piyapi/mcp-server@latest install cursor --login
 
 # The same for Claude Code, Codex, VS Code, Windsurf, Zed and 13 more apps
-npx -y @piyapi/mcp-server install claude-code --api-key YOUR_PIYAPI_API_KEY
-npx -y @piyapi/mcp-server install --list
+npx -y @piyapi/mcp-server@latest install claude-code --login
+npx -y @piyapi/mcp-server@latest install --list
 
 # See the change to an app's config before it is made
-npx -y @piyapi/mcp-server install codex --dry-run`
+npx -y @piyapi/mcp-server@latest install codex --dry-run`
 
 const SAMPLES: Record<CategoryType, Record<LangType, string>> = {
 	sdk: {

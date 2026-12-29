@@ -78,13 +78,21 @@ answer = client.ask("How should I explain this topic?", namespace="user_123")
 
 ## 4. Give your coding agent memory
 
-One command adds PiyAPI to Claude Code, Cursor, Codex, VS Code, Windsurf, Zed and other MCP clients:
+Paste this into Claude Code, Codex, Cursor or another coding agent. It sets PiyAPI up for itself, and you approve one sign-in in your browser:
 
-```bash
-npx -y @piyapi/mcp-server install claude-code --api-key YOUR_PIYAPI_API_KEY
+```text
+Set up PiyAPI memory for me in the app you are running in. Read https://piyapi.cloud/setup.md and follow part A step by step.
+When you have a sign-in link and a code, show me both and wait: I approve it in my browser.
+If you cannot open that page, run this and go on from there: npx -y @piyapi/mcp-server@latest install --help
 ```
 
-Replace `claude-code` with your app, or run `npx -y @piyapi/mcp-server install --list` to see every supported app.
+Or run one command yourself. It signs you in and needs no API key:
+
+```bash
+npx -y @piyapi/mcp-server@latest install claude-code --login
+```
+
+Replace `claude-code` with your app, or run `npx -y @piyapi/mcp-server@latest install --list` to see every supported app.
 
 ## Next steps
 

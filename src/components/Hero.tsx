@@ -1,9 +1,9 @@
 import type React from "react"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import gsap from "gsap"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, Check, Copy } from "lucide-react"
 import { useLanguage } from "@/lib/i18n"
-import { DOCS_URL, SIGNUP_URL } from "@/lib/links"
+import { AGENT_PROMPT, DOCS_URL, SIGNUP_URL } from "@/lib/links"
 
 export interface HeroProps {
 	onOpenConsole?: () => void
@@ -18,6 +18,19 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResearch }) => {
 	const headingRef = useRef<HTMLHeadingElement | null>(null)
 	const sublineRef = useRef<HTMLParagraphElement | null>(null)
 	const ctaRef = useRef<HTMLDivElement | null>(null)
+	const promptRef = useRef<HTMLButtonElement | null>(null)
+	const [copied, setCopied] = useState(false)
+
+	const copyPrompt = async () => {
+		try {
+			await navigator.clipboard.writeText(AGENT_PROMPT)
+			setCopied(true)
+			window.setTimeout(() => setCopied(false), 6000)
+		} catch {
+			// No clipboard here: the page the prompt points to says the same.
+			window.open("https://piyapi.cloud/setup.md", "_blank", "noopener")
+		}
+	}
 
 	useEffect(() => {
 		if (!headingRef.current || !sublineRef.current) return
@@ -72,6 +85,12 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResearch }) => {
 				},
 				0.95,
 			)
+		}
+
+		// "Copy agent prompt" reveal
+		if (promptRef.current) {
+			gsap.set(promptRef.current, { opacity: 0, y: 8 })
+			tl.to(promptRef.current, { opacity: 1, y: 0, duration: 0.7 }, 1.1)
 		}
 
 		// Proof line reveal (measured results, linked to /research)
@@ -131,6 +150,23 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResearch }) => {
 					{t.hero.ctaDocs}
 				</a>
 			</div>
+
+			{/* For people who work with a coding agent: it does the setup, they approve one sign-in */}
+			<button
+				ref={promptRef}
+				type="button"
+				onClick={copyPrompt}
+				className="pointer-events-auto mt-4 sm:mt-5 mx-auto flex w-fit items-center justify-center gap-2 text-sm sm:text-[15px] text-[#b9becf] transition-colors duration-200 hover:text-[#eef0f6]"
+			>
+				{copied ? (
+					<Check aria-hidden="true" className="h-4 w-4" />
+				) : (
+					<Copy aria-hidden="true" className="h-4 w-4" />
+				)}
+				<span aria-live="polite">
+					{copied ? t.hero.copiedPrompt : t.hero.copyPrompt}
+				</span>
+			</button>
 
 			{/* Proof line: measured results, each one detailed on /research */}
 			<a

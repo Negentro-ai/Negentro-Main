@@ -16,7 +16,7 @@ from them. Reads combine search by meaning with exact-word search.
 
 - TypeScript SDK: `@piyapi/sdk` (`npm install @piyapi/sdk`)
 - Python SDK: `piyapi-memory` (`pip install piyapi-memory`)
-- MCP server: `npx -y @piyapi/mcp-server` (installer: `npx -y @piyapi/mcp-server install <client> --api-key <key>`)
+- MCP server: `npx -y @piyapi/mcp-server` (installer: `npx -y @piyapi/mcp-server@latest install <client> --login`)
 - API base: `https://api.piyapi.cloud/api/v1`, with `Authorization: Bearer sk_live_...`
 - Docs: `https://docs.negentro.tech`
 

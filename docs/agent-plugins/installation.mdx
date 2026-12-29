@@ -7,25 +7,28 @@ icon: "download"
 ## One command
 
 ```bash
-npx -y @piyapi/mcp-server install cursor --api-key YOUR_PIYAPI_API_KEY
+npx -y @piyapi/mcp-server@latest install cursor --login
 ```
 
-Replace `cursor` with your app, or name several (`install cursor vscode codex`). To see every supported app:
+It opens a sign-in page and makes a key for that app, so you need no API key first. A coding agent can do the whole
+setup from [this page](https://piyapi.cloud/setup.md).
+
+Replace `cursor` with your app. Several at once (`install cursor vscode codex`) need a key in `PIYAPI_API_KEY`. To see every supported app:
 
 ```bash
-npx -y @piyapi/mcp-server install --list
+npx -y @piyapi/mcp-server@latest install --list
 ```
 
 To find the apps on this machine and preview the changes:
 
 ```bash
-npx -y @piyapi/mcp-server install --detect --dry-run
+npx -y @piyapi/mcp-server@latest install --detect --dry-run
 ```
 
 ## Check
 
 ```bash
-npx -y @piyapi/mcp-server status
+npx -y @piyapi/mcp-server@latest status
 ```
 
 ## Manual configuration

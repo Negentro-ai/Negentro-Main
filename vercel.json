@@ -1,5 +1,6 @@
 {
 	"redirects": [
+		{ "source": "/setup.md", "destination": "https://piyapi.cloud/setup.md", "permanent": false },
 		{ "source": "/benchmarks", "destination": "/research", "permanent": true },
 		{ "source": "/industries/publishing", "destination": "/industries/ecommerce", "permanent": true },
 		{ "source": "/industries/recruiting", "destination": "/industries/hr", "permanent": true },

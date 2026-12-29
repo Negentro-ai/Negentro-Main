@@ -26,6 +26,8 @@ export interface TranslationDictionary {
 		proof: string
 		ctaStart: string
 		ctaDocs: string
+		copyPrompt: string
+		copiedPrompt: string
 	}
 	partner: {
 		supportedBy: string
@@ -413,6 +415,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"99.4% recall@10 on LongMemEval · 84.1% on BEAM-1M · 97% fewer tokens than full history",
 			ctaStart: "Start for free",
 			ctaDocs: "Read the docs",
+			copyPrompt: "Copy agent prompt",
+			copiedPrompt: "Copied. Paste it into your coding agent.",
 			invalidEmailMsg: "Please enter a valid email address.",
 		},
 		partner: {
@@ -860,6 +864,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"99,4 % de recall@10 en LongMemEval · 84,1 % en BEAM-1M · 97 % menos tokens que el historial completo",
 			ctaStart: "Empieza gratis",
 			ctaDocs: "Leer la documentación",
+			copyPrompt: "Copiar el prompt para tu agente",
+			copiedPrompt: "Copiado. Pégalo en tu agente de código.",
 			invalidEmailMsg: "Por favor, introduce un correo electrónico válido.",
 		},
 		partner: {
@@ -1313,6 +1319,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"99,4 % de recall@10 sur LongMemEval · 84,1 % sur BEAM-1M · 97 % de tokens en moins que l'historique complet",
 			ctaStart: "Commencer gratuitement",
 			ctaDocs: "Lire la documentation",
+			copyPrompt: "Copier le prompt pour votre agent",
+			copiedPrompt: "Copié. Collez-le dans votre agent de code.",
 			invalidEmailMsg: "Veuillez entrer une adresse email valide.",
 		},
 		partner: {
@@ -1770,6 +1778,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"99,4 % Recall@10 bei LongMemEval · 84,1 % bei BEAM-1M · 97 % weniger Tokens als der gesamte Verlauf",
 			ctaStart: "Kostenlos starten",
 			ctaDocs: "Dokumentation lesen",
+			copyPrompt: "Prompt für Ihren Agenten kopieren",
+			copiedPrompt: "Kopiert. Fügen Sie ihn in Ihren Coding-Agenten ein.",
 			invalidEmailMsg: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
 		},
 		partner: {
@@ -2221,6 +2231,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 				"99,4 % recall@10 в LongMemEval · 84,1 % в BEAM-1M · на 97 % меньше токенов, чем вся история",
 			ctaStart: "Начать бесплатно",
 			ctaDocs: "Документация",
+			copyPrompt: "Скопировать промпт для агента",
+			copiedPrompt: "Скопировано. Вставьте его в своего агента для кода.",
 			invalidEmailMsg:
 				"Пожалуйста, введите корректный адрес электронной почты.",
 		},
