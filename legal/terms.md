@@ -29,7 +29,8 @@ you pay for, we will tell you in advance.
 
 - **It is yours.** You keep all rights in the content you store. You give us the permission we need to host, process
   and transmit it in order to run PiyAPI for you, including sending it to the providers listed in the Privacy Policy.
-  That permission ends when you delete the content, except for copies in backups until they expire.
+  That permission ends when you delete the content, except until it is erased for good and backups with it expire, as
+  described in the Privacy Policy.
 - **We do not train AI models on your content**, and we do not sell it.
 - **You are responsible for what you store.** You must have the right to store it.
 

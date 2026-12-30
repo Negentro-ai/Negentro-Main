@@ -154,18 +154,18 @@ requires it, transfers use the safeguards the law allows, such as standard contr
 
 ## 7. How long we keep it
 
-| Data                                | How long                                                                                                                                                                       |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Account information                 | While your account is open. Deleting your account erases your memories, files, keys and activity records at once; your sign-in record (email, name) is erased 90 days later    |
-| Memories                            | Until you or your app delete them                                                                                                                                              |
-| Deleted memories                    | Hidden from search and answers at once. The text stays as a deleted record until it is erased for good: through the API, when you ask us, or when you delete your account      |
-| Database backups                    | 7 days on the server, 14 days with Cloudflare, 30 days with AWS. The two copies made before the latest updates stay until newer ones replace them                              |
-| Trail of changes                    | 7 days                                                                                                                                                                         |
-| Request records                     | 90 days. The entries that count towards your plan's limits stay while your account is open                                                                                     |
-| Security records                    | At least 1 year. Deleting your account removes your account number, IP address and browser details from them                                                                   |
-| Dashboard sign-in                   | Ends when you sign out, or after 30 days without use                                                                                                                           |
-| Apps connected with sign-in (OAuth) | Access tokens last 1 hour. Refresh tokens are replaced on every use and end after 30 days without use, or 180 days at the latest. Expired tokens are deleted about a day later |
-| Newsletter address                  | Until you ask us to remove it                                                                                                                                                  |
+| Data                                | How long                                                                                                                                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account information                 | While your account is open. Deleting your account erases your memories, files, keys and activity records at once; your sign-in record (email, name) is erased 90 days later                         |
+| Memories                            | Until you or your app delete them. Four kinds end by themselves unless pinned: chats saved as `conversation` after 1 year, `system` after 180 days, `ephemeral` after 30 days, `cache` after 7 days |
+| Deleted memories                    | Hidden from search and answers at once and erased for good 30 days after deletion. Sooner through the API, when you ask us, or when you delete your account                                         |
+| Database backups                    | 7 days on the server, 14 days with Cloudflare, 30 days with AWS. The two copies made before the latest updates stay until newer ones replace them                                                   |
+| Trail of changes                    | 7 days                                                                                                                                                                                              |
+| Request records                     | 90 days. The entries that count towards your plan's limits stay while your account is open                                                                                                          |
+| Security records                    | At least 1 year. Deleting your account removes your account number, IP address and browser details from them                                                                                        |
+| Dashboard sign-in                   | Ends when you sign out, or after 30 days without use                                                                                                                                                |
+| Apps connected with sign-in (OAuth) | Access tokens last 1 hour. Refresh tokens are replaced on every use and end after 30 days without use, or 180 days at the latest. Expired tokens are deleted about a day later                      |
+| Newsletter address                  | Until you ask us to remove it                                                                                                                                                                       |
 
 ## 8. Your choices and rights
 
