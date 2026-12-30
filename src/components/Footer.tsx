@@ -384,6 +384,17 @@ export const Footer: React.FC<FooterProps> = ({
 						<div className="text-[11px] sm:text-xs text-[#8F9FA3] leading-snug">
 							<div>{t.footer.copyright}</div>
 							<div>{t.footer.rightsReserved}</div>
+							<div className="mt-1 flex gap-3">
+								<a
+									href="/privacy"
+									className="hover:text-white transition-colors"
+								>
+									{t.footer.privacyLink}
+								</a>
+								<a href="/terms" className="hover:text-white transition-colors">
+									{t.footer.termsLink}
+								</a>
+							</div>
 						</div>
 					</div>
 

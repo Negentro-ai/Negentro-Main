@@ -13,6 +13,8 @@
 import fs from "node:fs"
 import path from "node:path"
 import { type Plugin, type ResolvedConfig, loadEnv } from "vite"
+import { draftNotice, legalHtml, openPoints } from "../src/lib/legalText"
+import { markdownToHtml } from "../src/lib/markdownToHtml"
 import {
 	articleRoutes,
 	fetchPublishedArticles,
@@ -42,86 +44,6 @@ const escapeHtml = (s: string) =>
 	s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 const attr = (s: string) => escapeHtml(s).replace(/"/g, "&quot;")
 
-/** Inline markdown: code, links, bold, italics. Input is already HTML-escaped. */
-function inline(s: string): string {
-	return s
-		.replace(/`([^`]+)`/g, "<code>$1</code>")
-		.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text, href) => {
-			const url = href.startsWith("public/") ? `/${href.slice(7)}` : href
-			return `<a href="${url}">${text}</a>`
-		})
-		.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-		.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:]|$)/g, "$1<em>$2</em>")
-		.replace(/\\@/g, "@")
-}
-
-/** The subset of markdown benchmark.md uses: headings, paragraphs, pipe tables and bullet lists. */
-export function markdownToHtml(md: string): string {
-	const lines = md.replace(/\r\n/g, "\n").split("\n")
-	const out: string[] = []
-	let i = 0
-	while (i < lines.length) {
-		const line = lines[i]
-		if (!line.trim()) {
-			i++
-			continue
-		}
-		const h = /^(#{1,4})\s+(.*)$/.exec(line)
-		if (h) {
-			const level = h[1].length
-			out.push(`<h${level}>${inline(escapeHtml(h[2]))}</h${level}>`)
-			i++
-			continue
-		}
-		if (line.startsWith("|")) {
-			const rows: string[][] = []
-			while (i < lines.length && lines[i].startsWith("|")) {
-				const cells = lines[i]
-					.trim()
-					.replace(/^\||\|$/g, "")
-					.split("|")
-					.map((c) => c.trim())
-				if (!cells.every((c) => /^:?-{3,}:?$/.test(c))) rows.push(cells)
-				i++
-			}
-			const [head, ...body] = rows
-			out.push(
-				`<table><thead><tr>${head.map((c) => `<th>${inline(escapeHtml(c))}</th>`).join("")}</tr></thead><tbody>${body
-					.map(
-						(r) =>
-							`<tr>${r.map((c) => `<td>${inline(escapeHtml(c))}</td>`).join("")}</tr>`,
-					)
-					.join("")}</tbody></table>`,
-			)
-			continue
-		}
-		if (/^[-*]\s+/.test(line)) {
-			const items: string[] = []
-			while (i < lines.length && /^\s*([-*]\s+|\s{2,}\S)/.test(lines[i])) {
-				if (/^[-*]\s+/.test(lines[i]))
-					items.push(lines[i].replace(/^[-*]\s+/, ""))
-				else items[items.length - 1] += ` ${lines[i].trim()}`
-				i++
-			}
-			out.push(
-				`<ul>${items.map((it) => `<li>${inline(escapeHtml(it))}</li>`).join("")}</ul>`,
-			)
-			continue
-		}
-		const para: string[] = []
-		while (
-			i < lines.length &&
-			lines[i].trim() &&
-			!/^(#{1,4}\s|\||[-*]\s)/.test(lines[i])
-		) {
-			para.push(lines[i].trim())
-			i++
-		}
-		out.push(`<p>${inline(escapeHtml(para.join(" ")))}</p>`)
-	}
-	return out.join("\n")
-}
-
 interface Route {
 	/** Output file inside the build directory. */
 	file: string
@@ -130,6 +52,8 @@ interface Route {
 	description: string
 	body: string
 	jsonLd: object[]
+	/** A robots meta value, e.g. "noindex" while a legal text is still a draft. */
+	robots?: string
 }
 
 function homeBody(results: string): string {
@@ -150,7 +74,36 @@ ${results}
 </section>`
 }
 
+/** /privacy or /terms: the text from legal/*.md, kept out of search while it still has open points. */
+function legalRoute(
+	slug: "privacy" | "terms",
+	md: string,
+	title: string,
+	description: string,
+): Route {
+	const notice = draftNotice(md)
+	return {
+		file: `${slug}/index.html`,
+		url: `${SITE}/${slug}`,
+		title,
+		description,
+		body: `${notice ? `<p><strong>${notice}</strong></p>\n` : ""}${legalHtml(md)}`,
+		jsonLd: [
+			{
+				"@context": "https://schema.org",
+				"@type": "WebPage",
+				name: title,
+				url: `${SITE}/${slug}`,
+				publisher: ORGANIZATION,
+			},
+		],
+		robots: openPoints(md) > 0 ? "noindex" : undefined,
+	}
+}
+
 function routes(md: string, contentRoot: string): Route[] {
+	const legal = (file: string) =>
+		fs.readFileSync(path.resolve(contentRoot, file), "utf8")
 	const research = markdownToHtml(md)
 	// The summary (headline line, paragraph, table and footnote): from the bold headline line to the first section.
 	const intro = md.split("\n## ")[0]
@@ -231,6 +184,18 @@ function routes(md: string, contentRoot: string): Route[] {
 			body: markdownToHtml(readContent(contentRoot, page.source)),
 			jsonLd: [SOFTWARE],
 		})),
+		legalRoute(
+			"privacy",
+			legal("legal/privacy.md"),
+			"PiyAPI Privacy Policy · Negentro",
+			"What PiyAPI collects, why, who else handles it, how long it is kept, and how to see, export and delete your data, including through the PiyAPI connectors in Claude and ChatGPT.",
+		),
+		legalRoute(
+			"terms",
+			legal("legal/terms.md"),
+			"PiyAPI Terms of Service · Negentro",
+			"The terms for using PiyAPI: the API, the dashboard, the hosted MCP server and the PiyAPI connectors in Claude and ChatGPT.",
+		),
 	]
 }
 
@@ -294,7 +259,10 @@ function render(shell: string, route: Route): string {
 			(o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`,
 		)
 		.join("\n")
-	html = html.replace("</head>", () => `${ld}\n</head>`)
+	const robots = route.robots
+		? `<meta name="robots" content="${attr(route.robots)}" />\n`
+		: ""
+	html = html.replace("</head>", () => `${robots}${ld}\n</head>`)
 	const rootStart = html.indexOf('<div id="root">')
 	if (rootStart < 0)
 		throw new Error("staticPages: no #root in the built index.html")
@@ -360,11 +328,14 @@ export function staticPages(): Plugin {
 			]
 			for (const route of dataRoutes) write(route.file, render(shell, route))
 			const pages = [
-				...all.map((r) => ({
-					loc: r.url,
-					priority: r.url === `${SITE}/` ? "1.0" : "0.8",
-					lastmod: CONTENT_DATE,
-				})),
+				// A page that asks not to be indexed (a legal text still in draft) stays out of the sitemap.
+				...all
+					.filter((r) => !r.robots)
+					.map((r) => ({
+						loc: r.url,
+						priority: r.url === `${SITE}/` ? "1.0" : "0.8",
+						lastmod: CONTENT_DATE,
+					})),
 				...STANDALONE_PAGES.map((p) => ({
 					loc: `${SITE}${p.url}`,
 					priority: "0.9",
