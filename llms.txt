@@ -29,10 +29,11 @@
 ## Agent Plugins & Coding Agents
 - [Claude Code](https://docs.negentro.tech/agent-plugins/claude-code.md): Give Claude Code long-term memory with PiyAPI: one command installs the PiyAPI MCP server, so what Claude learns in one session is there in the next.
 - [Cursor](https://docs.negentro.tech/agent-plugins/cursor.md): Give Cursor long-term memory with PiyAPI, through the MCP server: one command, or one JSON block.
-- [Model Context Protocol (MCP) Server](https://docs.negentro.tech/integrations/mcp.md): @piyapi/mcp-server gives Claude Code, Cursor, Codex and other MCP clients long-term memory: 63 tools, or 6 in the core profile.
+- [Model Context Protocol (MCP) Server](https://docs.negentro.tech/integrations/mcp.md): @piyapi/mcp-server gives Claude Code, Cursor, Codex and other MCP clients long-term memory: five memory tools by default, every tool in the full profile.
 
 ## Integrations
 - [Integrations Overview](https://docs.negentro.tech/integrations/overview.md): Connect PiyAPI to the frameworks, agents and voice platforms you use: packages for LangChain, LangGraph, LlamaIndex, the Vercel AI SDK and MCP.
+- [PiyAPI in Claude and ChatGPT](https://docs.negentro.tech/integrations/chatgpt-claude.md): Connect your PiyAPI memory to Claude and ChatGPT: sign in once, then look up and save memories from any chat.
 - [LangChain Integration](https://docs.negentro.tech/integrations/langchain.md): PiyAPI as a LangChain vector store and retriever: piyapi-langchain stores documents in PiyAPI and retrieves them in chains.
 - [Client SDKs (TypeScript & Python)](https://docs.negentro.tech/integrations/sdks.md): Official PiyAPI client libraries: @piyapi/sdk for TypeScript and Node.js, piyapi-memory for Python.
 - [Webhooks](https://docs.negentro.tech/integrations/webhooks.md): Get an HTTP POST when memories are created, updated, deleted or become searchable, signed with your secret.

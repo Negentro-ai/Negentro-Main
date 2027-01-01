@@ -29,6 +29,7 @@
 
 ## Framework & Tool Integrations
 - [Integrations Overview](https://docs.negentro.tech/integrations/overview.md): Connect PiyAPI to the frameworks, agents and voice platforms you use: packages for LangChain, LangGraph, LlamaIndex, the Vercel AI SDK and MCP.
+- [PiyAPI in Claude and ChatGPT](https://docs.negentro.tech/integrations/chatgpt-claude.md): Connect your PiyAPI memory to Claude and ChatGPT: sign in once, then look up and save memories from any chat.
 - [LangChain Integration](https://docs.negentro.tech/integrations/langchain.md): PiyAPI as a LangChain vector store and retriever: piyapi-langchain stores documents in PiyAPI and retrieves them in chains.
 - [LangGraph Integration](https://docs.negentro.tech/integrations/langgraph.md): Long-term memory for LangGraph: piyapi-langgraph is a LangGraph BaseStore backed by PiyAPI.
 - [LlamaIndex Integration](https://docs.negentro.tech/integrations/llamaindex.md): Long-term memory for LlamaIndex agents: piyapi-llamaindex is a memory block for LlamaIndex's Memory.
@@ -40,7 +41,7 @@
 - [LiveKit Integration](https://docs.negentro.tech/integrations/livekit.md): Give LiveKit Agents long-term memory with PiyAPI, so voice agents remember callers.
 - [Pipecat](https://docs.negentro.tech/integrations/pipecat.md): Give Pipecat long-term memory with PiyAPI, so voice agents remember callers.
 - [ElevenLabs](https://docs.negentro.tech/integrations/elevenlabs.md): Give ElevenLabs agents long-term memory with PiyAPI, so voice agents remember callers.
-- [Model Context Protocol (MCP) Server](https://docs.negentro.tech/integrations/mcp.md): @piyapi/mcp-server gives Claude Code, Cursor, Codex and other MCP clients long-term memory: 63 tools, or 6 in the core profile.
+- [Model Context Protocol (MCP) Server](https://docs.negentro.tech/integrations/mcp.md): @piyapi/mcp-server gives Claude Code, Cursor, Codex and other MCP clients long-term memory: five memory tools by default, every tool in the full profile.
 - [Client SDKs (TypeScript & Python)](https://docs.negentro.tech/integrations/sdks.md): Official PiyAPI client libraries: @piyapi/sdk for TypeScript and Node.js, piyapi-memory for Python.
 - [Webhooks](https://docs.negentro.tech/integrations/webhooks.md): Get an HTTP POST when memories are created, updated, deleted or become searchable, signed with your secret.
 
@@ -53,8 +54,8 @@
 - [Cline](https://docs.negentro.tech/agent-plugins/cline.md): Give Cline long-term memory with PiyAPI, through the MCP server.
 - [Kimi Code](https://docs.negentro.tech/agent-plugins/kimi-code.md): Give Kimi Code long-term memory with PiyAPI, through the MCP server.
 - [Antigravity](https://docs.negentro.tech/agent-plugins/antigravity.md): Give Antigravity long-term memory with PiyAPI, through the MCP server.
-- [OpenClaw](https://docs.negentro.tech/agent-plugins/openclaw.md): Give OpenClaw agents long-term memory with PiyAPI, by calling the REST API from a tool or skill.
-- [Hermes Agent](https://docs.negentro.tech/agent-plugins/hermes-agent.md): Give Hermes Agent long-term memory with PiyAPI, through the MCP server.
+- [OpenClaw](https://docs.negentro.tech/agent-plugins/openclaw.md): Give OpenClaw agents long-term memory with PiyAPI: add the hosted server and sign in through the browser.
+- [Hermes Agent](https://docs.negentro.tech/agent-plugins/hermes-agent.md): Give Hermes Agent long-term memory with PiyAPI: one command, sign in through the browser, no key to paste.
 - [Pi Agent](https://docs.negentro.tech/agent-plugins/pi-agent.md): Give Pi Agent long-term memory with PiyAPI, through the TypeScript SDK.
 - [DeepSeek Harness](https://docs.negentro.tech/agent-plugins/deepseek-harness.md): Use your own DeepSeek key for PiyAPI's answers, and give a DeepSeek-based agent long-term memory.
 - [LiveKit](https://docs.negentro.tech/agent-plugins/livekit.md): Give LiveKit Agents long-term memory with PiyAPI, so voice agents remember callers.
