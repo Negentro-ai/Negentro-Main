@@ -1,32 +1,55 @@
 ---
 title: "Hermes Agent"
-description: "Give Hermes Agent long-term memory with PiyAPI, through the MCP server."
+description: "Give Hermes Agent long-term memory with PiyAPI: one command, sign in through the browser, no key to paste."
 icon: "bot"
 ---
 
-Hermes Agent connects to PiyAPI through PiyAPI's MCP server. The agent gets tools to store and search
-memories and to answer from them, so what it learns in one session is there in the next.
+Hermes Agent connects to PiyAPI's hosted server. The agent gets tools to look up and save memories, so what it learns in
+one session is there in the next, and in every other app you connect to PiyAPI.
 
 ## Connect
 
-Add PiyAPI as an MCP server in Hermes Agent's MCP settings. The server runs as `npx -y @piyapi/mcp-server` with your key in
-`PIYAPI_API_KEY`; MCP clients that take a JSON block accept this one:
-
-```json
-{
-  "mcpServers": {
-    "piyapi": {
-      "command": "npx",
-      "args": ["-y", "@piyapi/mcp-server"],
-      "env": { "PIYAPI_API_KEY": "YOUR_PIYAPI_API_KEY" }
-    }
-  }
-}
+```bash
+hermes mcp add piyapi --url https://mcp.piyapi.cloud/mcp --auth oauth
 ```
 
-Get an API key at [piyapi.cloud](https://piyapi.cloud); the Free plan needs no card.
+A PiyAPI page opens in your browser. Sign in or create an account, check what Hermes may do (read, save, delete) and press
+**Allow**. Hermes then shows PiyAPI's tools; keep them all. Start a new session to use them.
+
+If the sign-in did not finish, run it again:
+
+```bash
+hermes mcp login piyapi
+```
+
+**Hermes on a server without a browser:** run the same command. Hermes prints the sign-in address. Open it on your own
+computer and press **Allow**. The page you land on shows a connection error, which is expected: copy its address and paste
+it into the terminal.
+
+## Or use an API key
+
+Get a key at [piyapi.cloud](https://piyapi.cloud), under **API keys**. Put it in `~/.hermes/.env` as `PIYAPI_API_KEY=…`,
+then add this to `~/.hermes/config.yaml`:
+
+```yaml
+mcp_servers:
+  piyapi:
+    url: "https://mcp.piyapi.cloud/mcp"
+    headers:
+      Authorization: "Bearer ${PIYAPI_API_KEY}"
+```
 
 ## Check it works
 
-Tell the agent a preference ("I prefer tabs over spaces"), start a new session, and ask what it remembers about your
-preferences.
+```bash
+hermes mcp test piyapi
+```
+
+Then tell the agent a preference ("Remember that I prefer tabs over spaces"), start a new session, and ask what it
+remembers about your preferences.
+
+## Good to know
+
+This adds PiyAPI as tools the agent calls. Hermes's own memory keeps working beside it. To stop, run
+`hermes mcp remove piyapi`, and disconnect Hermes at [piyapi.cloud](https://piyapi.cloud) under **API keys → Connected
+apps**.

@@ -34,18 +34,17 @@ npx -y @piyapi/mcp-server@latest status
 
 ## What Claude Code gets
 
-The core profile gives Claude six tools:
+Claude gets five tools:
 
 | Tool | What it does |
 | :-- | :-- |
 | `get_memory_context` | The context a question needs: dated memories, ready to answer from |
 | `search_memories` | Search stored memories |
 | `store_memory` | Remember something new |
-| `ask_memory` | Answer a question from memory, with the memories used |
 | `update_memory` | Correct a memory |
 | `delete_memory` | Forget a memory |
 
-Set `PIYAPI_MCP_PROFILE=full` for all 63 tools.
+Set `PIYAPI_MCP_PROFILE=full` for every tool.
 
 Try: "Remember that this repo uses pnpm and Vitest." Later, in a new session: "Which test runner do we use?"
 

@@ -72,7 +72,8 @@
 						"group": "Overview",
 						"icon": "compass",
 						"pages": [
-							"integrations/overview"
+							"integrations/overview",
+							"integrations/chatgpt-claude"
 						]
 					},
 					{

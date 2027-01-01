@@ -14,7 +14,7 @@ need them.
 | :-- | :-- | :-- |
 | `PIYAPI_API_KEY` | required | Your PiyAPI secret key (`sk_live_...` or `sk_test_...`). |
 | `PIYAPI_BASE_URL` | `https://api.piyapi.cloud` | The PiyAPI API the server calls. The key is only ever sent to this URL. |
-| `PIYAPI_MCP_PROFILE` | `full` | `core` offers six memory tools (`get_memory_context`, `search_memories`, `store_memory`, `ask_memory`, `update_memory`, `delete_memory`): about 1,100 tokens of tool definitions per request instead of about 6,500. `research` offers `search` and `fetch` for ChatGPT deep research. |
+| `PIYAPI_MCP_PROFILE` | `core` | `core` offers five memory tools (`get_memory_context`, `search_memories`, `store_memory`, `update_memory`, `delete_memory`): about 1,000 tokens of tool definitions per request. `full` offers every tool: about 11,200. `research` offers `search` and `fetch` for ChatGPT deep research. |
 | `PIYAPI_MCP_TOOLS` | unset | Comma-separated tool names to offer. Overrides the profile. |
 | `PIYAPI_MCP_PURPOSE` | unset | `agent` for hosts that act for the user: every `get_memory_context` call returns the agent context. A call can also pass `purpose: "agent"` itself. |
 | `PIYAPI_MCP_END_USER_ID` | unset | The person this install serves, in a namespace several people share. It fills every call that names no `end_user_id`. |

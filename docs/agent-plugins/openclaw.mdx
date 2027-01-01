@@ -1,8 +1,34 @@
 ---
 title: "OpenClaw"
-description: "Give OpenClaw agents long-term memory with PiyAPI, by calling the REST API from a tool or skill."
+description: "Give OpenClaw agents long-term memory with PiyAPI: add the hosted server and sign in through the browser."
 icon: "cpu"
 ---
+
+OpenClaw connects to PiyAPI's hosted server. The agent gets tools to look up and save memories, and the same memories are
+there in every other app you connect to PiyAPI.
+
+## Connect
+
+```bash
+openclaw mcp add piyapi --url https://mcp.piyapi.cloud/mcp --transport streamable-http --auth oauth
+openclaw mcp login piyapi
+```
+
+The second command opens a PiyAPI page. Sign in or create an account, check what OpenClaw may do (read, save, delete) and
+press **Allow**. Check it with:
+
+```bash
+openclaw mcp status --verbose
+```
+
+If it says `authorization-required`, run the login again.
+
+## Check it works
+
+Tell the agent a preference ("Remember that I prefer window seats"), start a new session, and ask what it remembers about
+your travel.
+
+## Or call the API from your own skill
 
 An OpenClaw agent can use PiyAPI from any tool or skill that makes HTTP requests: store what the agent learns, and
 retrieve the relevant memories before the model answers. Use one namespace per user, or per agent.
@@ -23,6 +49,3 @@ curl -X POST https://api.piyapi.cloud/api/v1/context/retrieve \
 
 Put the `content` field of the second answer in the model's prompt. Get an API key at
 [piyapi.cloud](https://piyapi.cloud); the Free plan needs no card.
-
-If your OpenClaw setup can start MCP servers, the [MCP server](/integrations/mcp) gives the agent the same calls as
-tools.

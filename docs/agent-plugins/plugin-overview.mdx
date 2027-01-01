@@ -24,10 +24,10 @@ machine, shows every file it will change and asks once before adding PiyAPI to e
 - `get_memory_context`: the dated memories a question needs, oldest first, in a small token budget. Agents call it
   first for questions about the user or the project.
 - `store_memory`, `update_memory`, `delete_memory`: write and correct memories.
-- `search_memories` and `ask_memory`: find memories, or get an answer that cites them.
+- `search_memories`: find memories by meaning and by keywords.
 
-`PIYAPI_MCP_PROFILE=core` limits the agent to these six tools (about 1,100 tokens of tool definitions per request
-instead of about 6,500).
+These five are the default (about 1,000 tokens of tool definitions per request). `PIYAPI_MCP_PROFILE=full` offers every
+tool (about 11,200).
 
 <CardGroup cols={2}>
   <Card title="Installation" icon="download" href="/agent-plugins/installation" />

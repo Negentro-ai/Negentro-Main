@@ -1,7 +1,7 @@
 ---
 title: "Model Context Protocol (MCP) Server"
 sidebarTitle: "MCP"
-description: "@piyapi/mcp-server gives Claude Code, Cursor, Codex and other MCP clients long-term memory: 63 tools, or 6 in the core profile."
+description: "@piyapi/mcp-server gives Claude Code, Cursor, Codex and other MCP clients long-term memory: five memory tools by default, every tool in the full profile."
 icon: "puzzle"
 ---
 
@@ -31,9 +31,22 @@ Or add it by hand. MCP clients that take a JSON block accept this one:
 
 Get a key at [piyapi.cloud](https://piyapi.cloud); the Free plan needs no card.
 
+## Or connect to the hosted server
+
+Apps that take a URL need nothing installed. Give them `https://mcp.piyapi.cloud/mcp` and sign in with OAuth when they ask.
+Apps that cannot sign in can send an API key as `Authorization: Bearer YOUR_PIYAPI_API_KEY`.
+
+```bash
+claude mcp add --transport http piyapi https://mcp.piyapi.cloud/mcp   # then /mcp in Claude Code to sign in
+codex mcp add piyapi --url https://mcp.piyapi.cloud/mcp
+```
+
+Step by step: [Claude and ChatGPT](/integrations/chatgpt-claude), [Hermes Agent](/agent-plugins/hermes-agent),
+[OpenClaw](/agent-plugins/openclaw).
+
 ## Profiles
 
-The full profile serves all 63 tools. `PIYAPI_MCP_PROFILE=core` serves the six memory tools below, which keeps the tool list, and the tokens it costs in every request, small.
+The server offers the five core tools below by default, which keeps the tool list, and the tokens it costs in every request, small. `PIYAPI_MCP_PROFILE=full` offers the rest, except the experimental branch tools (`full,branches`). The hosted server also offers `search` and `fetch`, which ChatGPT uses for deep research.
 
 ## Core tools
 
@@ -41,7 +54,6 @@ The full profile serves all 63 tools. `PIYAPI_MCP_PROFILE=core` serves the six m
 | --- | --- | --- |
 | `get_memory_context` | `query` (required), `namespace`, `top_k`, `context_mode`, `max_context_tokens`, `include_deprecated`, … | Call this first for any question about the user, their projects or past events |
 | `search_memories` | `query` (required), `namespace`, `limit`, `threshold`, `as_of`, `project`, … | Hybrid search (semantic + keyword) across memories |
-| `ask_memory` | `query`, `question`, `namespace`, `ref`, `refs_any`, `end_user_id` | Ask a question against stored memories |
 | `store_memory` | `content` (required), `namespace`, `project`, `topic`, `memory_type`, `importance_score`, … | Store a new memory in PiyAPI |
 | `update_memory` | `memory_id`, `content`, `namespace`, `project`, `topic`, `memory_type`, … | Update an existing memory |
 | `delete_memory` | `memory_id` | Delete a memory by ID (soft delete) |

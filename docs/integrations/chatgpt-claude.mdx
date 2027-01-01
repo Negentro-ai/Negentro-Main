@@ -1,0 +1,119 @@
+---
+title: "PiyAPI in Claude and ChatGPT"
+sidebarTitle: "Claude and ChatGPT"
+description: "Connect your PiyAPI memory to Claude and ChatGPT: sign in once, then look up and save memories from any chat."
+icon: "messages"
+---
+
+PiyAPI connects to Claude and ChatGPT as a connector. You sign in with your PiyAPI account. The assistant can then look up
+what you have saved and save new memories when you ask it to. The same memories are available in every other app you
+connect to PiyAPI, such as Cursor or your own agents.
+
+## Connect
+
+<Tabs>
+  <Tab title="Claude">
+    <Steps>
+      <Step title="Open Claude with PiyAPI filled in">
+        [**Add to Claude**](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=PiyAPI&connectorUrl=https%3A%2F%2Fmcp.piyapi.cloud%2Fmcp)
+
+        By hand: in Claude, open **Settings → Connectors → Add custom connector** and enter `https://mcp.piyapi.cloud/mcp`.
+      </Step>
+      <Step title="Press Add, then Connect">
+        A PiyAPI page opens. Sign in or create an account, check what Claude may do (read, save, delete) and press
+        **Allow**.
+      </Step>
+      <Step title="Use it in a chat">
+        Make sure PiyAPI is switched on in the chat's tools menu, then ask: "What have I saved about my projects?"
+      </Step>
+    </Steps>
+
+    Once added, it works in Claude on the web, on the desktop and on your phone. On Team and Enterprise plans an owner
+    adds the connector first.
+  </Tab>
+  <Tab title="ChatGPT">
+    <Steps>
+      <Step title="Add a custom MCP server">
+        Open [chatgpt.com/plugins](https://chatgpt.com/plugins), press **+**, then **Add custom MCP server**. Enter
+        `https://mcp.piyapi.cloud/mcp` and choose **OAuth**.
+      </Step>
+      <Step title="Sign in">
+        A PiyAPI page opens. Sign in or create an account, check the permissions and press **Allow**.
+      </Step>
+      <Step title="Use it in a chat">
+        @-mention PiyAPI, then ask: "What have I saved about my projects?"
+      </Step>
+    </Steps>
+
+    If you do not see **Add custom MCP server**, your plan or your workspace's admin does not allow custom servers.
+  </Tab>
+</Tabs>
+
+You need a PiyAPI account. The free plan works; [create one](https://piyapi.cloud).
+
+## What you can ask
+
+| Ask                                                        | What happens                                                                             |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| "What have I saved about Project Atlas?"                   | Looks up the memories that bear on the question and answers from them, with their dates  |
+| "When is the launch now?"                                  | Later updates are shown after earlier ones, so a moved date is answered with the new one |
+| "Remember that my one-to-one moved to Thursdays at 14:00." | Saves one memory and confirms                                                            |
+| "Search my memories for decisions I made last month."      | Lists matching memories; ChatGPT can open each one and cite it                           |
+| "Delete the memory about my old address."                  | Finds it and deletes it after you confirm                                                |
+
+## The tools
+
+| Tool                 | What it does                                                                                       | Changes data |
+| -------------------- | -------------------------------------------------------------------------------------------------- | ------------ |
+| `get_memory_context` | Returns up to 10 saved memories that bear on a question, oldest first (more if the assistant asks) | No           |
+| `search_memories`    | Searches by meaning and keywords and lists matches with their ids                                  | No           |
+| `search`, `fetch`    | Find memories, and open one in full with a link to it in your dashboard                            | No           |
+| `store_memory`       | Saves a memory when you ask. Refuses payment card numbers, passwords and API keys                  | Adds         |
+| `update_memory`      | Changes a memory; the earlier version is kept in its history                                       | Yes          |
+| `delete_memory`      | Deletes a memory; you can restore it from the dashboard until it is permanently erased             | Yes          |
+
+PiyAPI writes no answers through these connectors: the assistant reads the memories it asked for and answers itself.
+
+## Your data and your controls
+
+- **Permissions.** When you connect, you choose whether the assistant may read, save and delete. You can untick delete.
+- **See everything.** Every memory is in your dashboard at [piyapi.cloud](https://piyapi.cloud), where you can edit,
+  export or delete it. A link in a ChatGPT citation opens that memory there.
+- **Disconnect.** Dashboard → **API keys** → **Connected apps** → **Disconnect**. The assistant's access ends at once.
+- **What PiyAPI receives.** Only what the assistant sends in a tool call: a question, search words, or the text of a
+  memory to save. Not your conversation history, and not the assistant's own memory.
+- **No training, no selling.** PiyAPI does not train AI models on your memories or sell them.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="PiyAPI asks me to confirm my email address">
+    Open the link in the email from PiyAPI and press **Confirm my email**. Then go back to the page that asks for
+    permission and press **Allow** again; it stays open for 30 minutes.
+  </Accordion>
+  <Accordion title="The assistant does not use PiyAPI">
+    Check that the connector is switched on for the chat, then ask by name: "Use PiyAPI to look up
+    …". Claude and ChatGPT have their own built-in memory too, and may answer from it instead.
+  </Accordion>
+  <Accordion title="Sign-in loops or fails">
+    Sign in to [piyapi.cloud](https://piyapi.cloud) in the same browser first, then connect again.
+    If it still fails, remove the connector, add it again, and write to support with the time it
+    happened.
+  </Accordion>
+  <Accordion title='"Not saved: this looks like a payment card number"'>
+    PiyAPI does not keep card numbers, passwords, API keys or other secrets. Save the note without
+    them.
+  </Accordion>
+  <Accordion title="A memory I just saved is not found">
+    New memories are searchable within seconds. If one is still missing after a minute, check it in
+    the dashboard.
+  </Accordion>
+  <Accordion title="Too many requests">
+    The free plan has a daily limit, shown in the dashboard under Usage. It resets daily.
+  </Accordion>
+</AccordionGroup>
+
+## Support
+
+Email [support@piyapi.cloud](mailto:support@piyapi.cloud) or open an issue on
+[GitHub](https://github.com/Negentro-ai/piyapi-sdks/issues).
