@@ -49,6 +49,9 @@ time.
 
 We never see your password for that app, and the app never receives a PiyAPI API key.
 
+An app may also ask to know who you are. If you allow it on the permission page, we give the app your PiyAPI account
+identifier, your email address and whether that address is confirmed. ChatGPT may ask for this. You can untick it.
+
 **What Claude, ChatGPT and other assistants send us.** An assistant sends PiyAPI only what a tool call contains:
 
 - a question or search words, when it looks something up;
