@@ -17,5 +17,11 @@
 		"noUnusedParameters": true,
 		"noFallthroughCasesInSwitch": true
 	},
-	"include": ["vite.config.ts", "plugins/staticPages.ts", "plugins/dataPages.ts"]
+	"include": [
+		"vite.config.ts",
+		"plugins/staticPages.ts",
+		"plugins/dataPages.ts",
+		"src/lib/markdownToHtml.ts",
+		"src/lib/legalText.ts"
+	]
 }

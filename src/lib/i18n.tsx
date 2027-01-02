@@ -210,6 +210,8 @@ export interface TranslationDictionary {
 		contactEmail: string
 		copyright: string
 		rightsReserved: string
+		privacyLink: string
+		termsLink: string
 		languagesLabel: string
 	}
 	pricing: {
@@ -634,6 +636,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			contactEmail: "ceo@negentro.tech",
 			copyright: "© 2026 INFORAVIUM TECHNOLOGIES PRIVATE LIMITED",
 			rightsReserved: "– Copyright All Rights reserved",
+			privacyLink: "Privacy policy",
+			termsLink: "Terms of service",
 			languagesLabel: "Languages",
 		},
 		pricing: {
@@ -1089,6 +1093,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			contactEmail: "ceo@negentro.tech",
 			copyright: "© 2026 INFORAVIUM TECHNOLOGIES PRIVATE LIMITED",
 			rightsReserved: "– Todos los derechos reservados",
+			privacyLink: "Política de privacidad",
+			termsLink: "Términos del servicio",
 			languagesLabel: "Idiomas",
 		},
 		pricing: {
@@ -1544,6 +1550,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			contactEmail: "ceo@negentro.tech",
 			copyright: "© 2026 INFORAVIUM TECHNOLOGIES PRIVATE LIMITED",
 			rightsReserved: "– Tous droits réservés",
+			privacyLink: "Politique de confidentialité",
+			termsLink: "Conditions d'utilisation",
 			languagesLabel: "Langues",
 		},
 		pricing: {
@@ -2001,6 +2009,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			contactEmail: "ceo@negentro.tech",
 			copyright: "© 2026 INFORAVIUM TECHNOLOGIES PRIVATE LIMITED",
 			rightsReserved: "– Alle Rechte vorbehalten",
+			privacyLink: "Datenschutzerklärung",
+			termsLink: "Nutzungsbedingungen",
 			languagesLabel: "Sprachen",
 		},
 		pricing: {
@@ -2454,6 +2464,8 @@ export const translations: Record<Language, TranslationDictionary> = {
 			contactEmail: "ceo@negentro.tech",
 			copyright: "© 2026 INFORAVIUM TECHNOLOGIES PRIVATE LIMITED",
 			rightsReserved: "– Все права защищены",
+			privacyLink: "Политика конфиденциальности",
+			termsLink: "Условия использования",
 			languagesLabel: "Языки",
 		},
 		pricing: {

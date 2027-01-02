@@ -275,6 +275,14 @@
 					{
 						"label": "v1",
 						"href": "/"
+					},
+					{
+						"label": "Privacy",
+						"href": "https://www.negentro.tech/privacy"
+					},
+					{
+						"label": "Terms",
+						"href": "https://www.negentro.tech/terms"
 					}
 				]
 			}
